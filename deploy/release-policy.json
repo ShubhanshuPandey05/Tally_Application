@@ -32,7 +32,7 @@
   "connector": {
     "mandatory": false,
     "min_supported_version": "0.1.0",
-    "notes": "Reads the extra bill details the app needs to print receipts, payments and ledgers in your own format. Nothing needs to be set up again."
+    "notes": "A new computer can now be connected by signing in with an admin's email and password in the connector window, without a phone. Scanning the code from the app still works. Computers already connected need nothing done."
   },
   "android": {
     "mandatory": false,

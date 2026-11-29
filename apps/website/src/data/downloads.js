@@ -15,11 +15,11 @@
 
 export const PUBLISHED = {
   connector: {
-    version: '0.10.0',
-    file: 'PrimeAnalystConnector-Setup-0.10.0.exe',
-    url: '/downloads/PrimeAnalystConnector-Setup-0.10.0.exe',
-    size_bytes: 48622141,
-    sha256: '7059539d7c1ec0fbaf8016a6b11c579e024b23b3b920fad8c843e54f8defad65',
+    version: '0.11.0',
+    file: 'PrimeAnalystConnector-Setup-0.11.0.exe',
+    url: '/downloads/PrimeAnalystConnector-Setup-0.11.0.exe',
+    size_bytes: 49521121,
+    sha256: '45a1bc16af4a48f8aa7576de4f96c60816f214438e4c19fa68d1184ac428ee3f',
   },
   android: {
     version: '0.14.0',

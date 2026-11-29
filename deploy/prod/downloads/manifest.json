@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-07T11:10:20+00:00",
+  "generated_at": "2026-11-29T14:22:16+00:00",
   "connector": {
-    "version": "0.10.0",
-    "file": "PrimeAnalystConnector-Setup-0.10.0.exe",
-    "url": "/downloads/PrimeAnalystConnector-Setup-0.10.0.exe",
-    "sha256": "7059539d7c1ec0fbaf8016a6b11c579e024b23b3b920fad8c843e54f8defad65",
-    "size_bytes": 48622141,
+    "version": "0.11.0",
+    "file": "PrimeAnalystConnector-Setup-0.11.0.exe",
+    "url": "/downloads/PrimeAnalystConnector-Setup-0.11.0.exe",
+    "sha256": "45a1bc16af4a48f8aa7576de4f96c60816f214438e4c19fa68d1184ac428ee3f",
+    "size_bytes": 49521121,
     "mandatory": false,
     "min_supported_version": "0.1.0",
-    "notes": "Reads the extra bill details the app needs to print receipts, payments and ledgers in your own format. Nothing needs to be set up again."
+    "notes": "A new computer can now be connected by signing in with an admin's email and password in the connector window, without a phone. Scanning the code from the app still works. Computers already connected need nothing done."
   },
   "android": {
     "version": "0.14.0",
