@@ -29,7 +29,8 @@ if (hasReleaseKey) {
 
 android {
     namespace = "in.tallyflow.tallyflow"
-    compileSdk = flutter.compileSdkVersion
+    // Must be at least targetSdk (below); see the note there.
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -51,7 +52,10 @@ android {
         // Phones older than that are a vanishing share, and cannot run the
         // current Play services Firebase relies on anyway.
         minSdk = 23
-        targetSdk = flutter.targetSdkVersion
+        // 36 rather than Flutter 3.24's 34: Google Play refuses a new app or
+        // an update that targets less than Android 16 (API 36) since
+        // 31 Aug 2026, so a bundle on Flutter's default cannot be uploaded.
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
