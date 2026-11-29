@@ -76,8 +76,11 @@ Setup:
 4. Starts the connector immediately, and at every logon thereafter
 5. Offers to open the connector's own window, which is where the code is
 
-Then, on the phone: **Tally PCs → Add a PC → Scan the code on that PC**. The
-credentials go from the server to that machine over TLS; nobody sees a secret.
+Then, in that window, an admin signs in with their Prime Analyst email and
+password, and the PC connects. If no admin is at the PC, **Scan a code from the
+app instead** shows a code for **Tally PCs → Add a PC** on the phone. Either
+way the credentials go from the server to that machine over TLS; nobody sees a
+secret, and the password is not saved on the PC.
 
 ### Silent / bulk install
 

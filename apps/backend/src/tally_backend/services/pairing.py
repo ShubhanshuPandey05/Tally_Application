@@ -42,7 +42,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.crypto import SecretBox
 from ..core.errors import ConflictError, NotFound, RateLimited
-from ..db.models import ConnectorClaim, as_utc, utc_now
+from ..core.security import generate_secret
+from ..db.models import Connector, ConnectorClaim, ConnectorStatus, as_utc, utc_now
 
 logger = logging.getLogger(__name__)
 
@@ -164,6 +165,77 @@ class PairingService:
                 ),
             )
         return claim
+
+    async def claim_for_machine(self, *, code: str, token: str) -> ConnectorClaim:
+        """The open claim this PC is showing, proven by the token only it holds.
+
+        The sign-in half of pairing, where an admin types their password into
+        the PC itself instead of scanning. The token is checked here because the
+        code is on a screen anybody in the shop can see: without it, a stranger
+        who photographed the code could sign in with *their own* account and
+        attach this shop's PC to it.
+        """
+        claim = await self._by_code(code)
+        if claim is None or claim.is_expired:
+            raise NotFound(
+                "unknown or expired claim",
+                user_message="This pairing code has expired. Try again in a moment.",
+            )
+        if not secrets.compare_digest(claim.token_hash, _fingerprint(token)):
+            raise NotFound(
+                "claim token does not match",
+                user_message="This pairing code has expired. Try again in a moment.",
+            )
+        if claim.claimed_at is not None:
+            raise ConflictError(
+                "claim was already adopted",
+                user_message="This computer is already being connected.",
+            )
+        return claim
+
+    async def adopt(self, claim: ConnectorClaim, *, org_id: str, name: str) -> Connector:
+        """Create a connector for the machine behind ``claim``, and hand it the secret.
+
+        Shared by the scan and the sign-in, so a PC joins an account the same
+        way whichever of the two somebody used.
+        """
+        secret = generate_secret()
+        connector = Connector(
+            org_id=org_id,
+            name=name,
+            secret_encrypted=self._box.encrypt(secret),
+            status=ConnectorStatus.PENDING,
+            # Taken from the claim rather than left blank until the first
+            # handshake: the machine has already said what it is, and a fleet
+            # list reading "Tally PC / unknown" is one nobody can pick a machine
+            # out of.
+            hostname=claim.hostname or None,
+            os=claim.os or None,
+            connector_version=claim.connector_version or None,
+        )
+        self._session.add(connector)
+        await self._session.flush()
+        await self.fulfil(claim, org_id=org_id, connector_id=connector.id, secret=secret)
+        return connector
+
+    async def readopt(self, claim: ConnectorClaim, connector: Connector) -> None:
+        """Move an existing connector row onto the machine behind ``claim``.
+
+        Keeps the row, so the companies, their history and their sync cursors
+        stay attached; only the credential moves. Whatever still holds the old
+        secret is the caller's to cut off.
+        """
+        secret = generate_secret()
+        connector.secret_encrypted = self._box.encrypt(secret)
+        # PENDING until the machine actually handshakes with the new secret, so
+        # the list never claims a PC is paired when nothing can connect as it.
+        connector.status = ConnectorStatus.PENDING
+        connector.last_tally_online = False
+        connector.hostname = claim.hostname or connector.hostname
+        connector.os = claim.os or connector.os
+        await self.fulfil(
+            claim, org_id=connector.org_id, connector_id=connector.id, secret=secret
+        )
 
     async def fulfil(
         self, claim: ConnectorClaim, *, org_id: str, connector_id: str, secret: str

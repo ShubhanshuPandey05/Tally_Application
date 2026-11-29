@@ -297,7 +297,9 @@ void main() {
   });
 
   group('pairing panel', () {
-    testWidgets('lays out with a code on screen', (WidgetTester tester) async {
+    Future<bool> noSignIn(String email, String password) async => false;
+
+    testWidgets('leads with signing in, not with the code', (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(940, 760));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -306,11 +308,66 @@ void main() {
         rows: _grid,
         busy: false,
         onNewCode: () {},
+        onSignIn: noSignIn,
       )));
+
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(TextField, 'Email'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Password'), findsOneWidget);
+      expect(find.text('Connect this computer'), findsOneWidget);
+      expect(find.textContaining('Point the camera'), findsNothing);
+    });
+
+    testWidgets('sends what was typed, and only once both are filled in',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(940, 760));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final List<String> sent = <String>[];
+
+      await tester.pumpWidget(host(PairingPanel(
+        state: _waiting,
+        rows: _grid,
+        busy: false,
+        onNewCode: () {},
+        onSignIn: (String email, String password) async {
+          sent.add('$email|$password');
+          return true;
+        },
+      )));
+
+      await tester.enterText(find.widgetWithText(TextField, 'Email'), ' owner@shop.in ');
+      await tester.tap(find.text('Connect this computer'));
+      await tester.pump();
+      expect(sent, isEmpty);
+
+      await tester.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
+      await tester.pump();
+      await tester.tap(find.text('Connect this computer'));
+      await tester.pump();
+
+      expect(sent, <String>['owner@shop.in|pw']);
+      // Accepted: the form waits for the pairing rather than inviting a second go.
+      expect(find.text('Connecting...'), findsOneWidget);
+    });
+
+    testWidgets('keeps the code one tap away', (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(940, 760));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(host(PairingPanel(
+        state: _waiting,
+        rows: _grid,
+        busy: false,
+        onNewCode: () {},
+        onSignIn: noSignIn,
+      )));
+      await tester.tap(find.text('Scan a code from the app instead'));
+      await tester.pump();
 
       expect(tester.takeException(), isNull);
       expect(find.textContaining('Point the camera'), findsOneWidget);
       expect(find.text('Show a new code'), findsOneWidget);
+      expect(find.text('Sign in here instead'), findsOneWidget);
     });
 
     testWidgets('lays out before the grid has arrived', (WidgetTester tester) async {
@@ -324,7 +381,10 @@ void main() {
         rows: const <String>[],
         busy: false,
         onNewCode: () {},
+        onSignIn: noSignIn,
       )));
+      await tester.tap(find.text('Scan a code from the app instead'));
+      await tester.pump();
 
       expect(tester.takeException(), isNull);
     });

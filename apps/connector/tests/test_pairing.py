@@ -311,3 +311,117 @@ def test_a_plaintext_development_backend_derives_a_plaintext_api() -> None:
     settings = ConnectorSettings(backend_url="ws://127.0.0.1:8000/v1/connector")
 
     assert settings.api_base_url == "http://127.0.0.1:8000"
+
+
+# --------------------------------------------------------------------------
+# Signing in at this PC instead of scanning
+# --------------------------------------------------------------------------
+
+
+def signing_in(response: httpx.Response, seen: list[dict] | None = None):
+    """A backend that issues a claim and answers the sign-in with ``response``."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/sign-in"):
+            if seen is not None:
+                seen.append(json.loads(request.content))
+            return response
+        return httpx.Response(
+            201, json={"code": "the-code", "token": "the-token", "expires_in_seconds": 900}
+        )
+
+    return handler
+
+
+async def test_signing_in_completes_the_claim_on_screen() -> None:
+    """The sign-in adopts the code already shown, with the token only this PC has."""
+    seen: list[dict] = []
+    client = client_for(
+        signing_in(httpx.Response(200, json={"connector_id": "con_1", "name": "SHOP-PC"}), seen)
+    )
+
+    name = await client.sign_in(
+        await a_claim(client), email="owner@shop.in", password="pw", connector_id="con_old"
+    )
+
+    assert name == "SHOP-PC"
+    assert seen == [
+        {
+            "code": "the-code",
+            "token": "the-token",
+            "email": "owner@shop.in",
+            "password": "pw",
+            "connector_id": "con_old",
+        }
+    ]
+
+
+async def test_a_refused_sign_in_carries_the_backends_words() -> None:
+    client = client_for(
+        signing_in(
+            httpx.Response(401, json={"error": {"message": "Incorrect email or password."}})
+        )
+    )
+
+    with pytest.raises(PairingError, match="Incorrect email or password."):
+        await client.sign_in(await a_claim(client), email="a@b.in", password="nope")
+
+
+async def test_an_older_backend_points_back_to_the_code() -> None:
+    """A backend from before sign-in has no such route; the scan still works."""
+    client = client_for(signing_in(httpx.Response(404, json={"detail": "Not Found"})))
+
+    with pytest.raises(PairingError, match="Scan the code"):
+        await client.sign_in(await a_claim(client), email="a@b.in", password="pw")
+
+
+async def test_the_password_is_not_in_any_message() -> None:
+    """Whatever goes wrong, the window and the log must not repeat it."""
+
+    def unreachable(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/sign-in"):
+            raise httpx.ConnectError("connection refused", request=request)
+        return httpx.Response(
+            201, json={"code": "the-code", "token": "the-token", "expires_in_seconds": 900}
+        )
+
+    client = client_for(unreachable)
+
+    with pytest.raises(PairingError) as raised:
+        await client.sign_in(
+            await a_claim(client), email="a@b.in", password="hunter2-secret"
+        )
+    assert "hunter2-secret" not in str(raised.value)
+
+
+async def test_the_sign_in_button_needs_a_code_on_screen(tmp_path) -> None:
+    """Before the backend has issued a claim there is nothing to sign in to."""
+    supervisor = runner(tmp_path)
+
+    result = await supervisor._action_sign_in({"email": "a@b.in", "password": "pw"})
+
+    assert result["ok"] is False
+
+
+async def test_the_sign_in_button_sends_the_old_pairing_and_saves_nothing(tmp_path) -> None:
+    """The old id lets a re-paired PC keep its row; the password stays in memory."""
+    config = tmp_path / "connector.json"
+    config.write_text(
+        json.dumps({"connector_id": "con_old", "connector_secret": "dead-secret"}),
+        encoding="utf-8",
+    )
+    seen: list[dict] = []
+    client = client_for(
+        signing_in(httpx.Response(200, json={"connector_id": "con_old", "name": "SHOP-PC"}), seen)
+    )
+    supervisor = ConnectorRunner(config_path=config, version="0.3.0")
+    supervisor._pairing_client = client
+    supervisor._claim = await a_claim(client)
+
+    result = await supervisor._action_sign_in(
+        {"email": "owner@shop.in", "password": "hunter2-secret"}
+    )
+
+    assert result["ok"] is True
+    assert seen[0]["connector_id"] == "con_old"
+    assert "hunter2-secret" not in config.read_text(encoding="utf-8")

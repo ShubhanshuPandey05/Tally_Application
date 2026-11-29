@@ -470,11 +470,26 @@ TallyPrime, and the website's footer disclaims any link to Tally Solutions. If
 somebody asks for the logo to be moved closer to Tally's, that is what they are
 asking for and the answer is no.
 
-### Pairing is a camera, not a keyboard
+### Pairing: sign in at the PC, or scan from the phone
 
 The first thing every customer does used to be the worst thing: read a connector
 id and a 43-character secret off a phone, walk across a shop, and type both into
 a Windows machine. That step is gone.
+
+**Signing in at the PC leads** (decided 2026-11-29). The connector window opens
+on an email and password form, and an admin who is standing at the PC connects
+it without a phone. It completes the *same* open claim a scan would
+(`POST /v1/pairing/claims/sign-in`, carrying this PC's code and token), so the
+two are two ways to finish one pairing, never two pairings racing. The password
+goes to the backend once over TLS and is kept nowhere: the PC still ends up
+holding only its own connector secret, collected by the poll it already runs, so
+an admin who changes their password does not take the shop offline. Admins
+only, never on a temporary password, behind the sign-in rate limit, and a PC the
+app asked to re-pair keeps its row (it sends its old `connector_id`).
+
+**The code stays, one tap away.** It is the path for an owner who is *not* at
+the PC: they scan a photo of it from anywhere, rather than reading their
+password out to whoever is at the till.
 
 The **connector shows a code and the phone reads it.** The connector invents a
 `code` and a `token`, registers them with the backend and draws the code as a

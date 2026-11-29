@@ -81,7 +81,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     #: Reset is here because each request can send an email, and because a
     #: code is six digits: the per-code guess limit is the real defence, and
     #: this bucket is what stops it being spread across many requests a minute.
-    _CREDENTIAL_PATHS = ("/v1/auth/login", "/v1/auth/register", "/v1/auth/password-reset")
+    #: The connector's sign-in takes an account password too, so it shares the
+    #: same allowance rather than being a second place to guess one.
+    _CREDENTIAL_PATHS = (
+        "/v1/auth/login",
+        "/v1/auth/register",
+        "/v1/auth/password-reset",
+        "/v1/pairing/claims/sign-in",
+    )
     #: The signup form's live partner-code check. Worth guessing too -- a valid
     #: code names a partner -- but it fires as somebody types, so it gets a
     #: bucket of its own rather than spending the sign-in allowance of the

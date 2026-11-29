@@ -127,26 +127,7 @@ async def claim_connector(
 
     service = PairingService(session, request.app.state.secret_box)
     claim = await service.claimable(payload.code)
-
-    secret = generate_secret()
-    connector = Connector(
-        org_id=principal.org_id,
-        name=payload.name,
-        secret_encrypted=request.app.state.secret_box.encrypt(secret),
-        status=ConnectorStatus.PENDING,
-        # Taken from the claim rather than left blank until the first handshake:
-        # the machine has already said what it is, and a fleet list reading
-        # "Tally PC / unknown" is one nobody can pick a machine out of.
-        hostname=claim.hostname or None,
-        os=claim.os or None,
-        connector_version=claim.connector_version or None,
-    )
-    session.add(connector)
-    await session.flush()
-
-    await service.fulfil(
-        claim, org_id=principal.org_id, connector_id=connector.id, secret=secret
-    )
+    connector = await service.adopt(claim, org_id=principal.org_id, name=payload.name)
 
     await record(
         session,
@@ -194,19 +175,7 @@ async def claim_existing_connector(
 
     service = PairingService(session, request.app.state.secret_box)
     claim = await service.claimable(payload.code)
-
-    secret = generate_secret()
-    connector.secret_encrypted = request.app.state.secret_box.encrypt(secret)
-    # PENDING until the machine actually handshakes with the new secret, so the
-    # list never claims a PC is paired when nothing can connect as it.
-    connector.status = ConnectorStatus.PENDING
-    connector.last_tally_online = False
-    connector.hostname = claim.hostname or connector.hostname
-    connector.os = claim.os or connector.os
-
-    await service.fulfil(
-        claim, org_id=principal.org_id, connector_id=connector.id, secret=secret
-    )
+    await service.readopt(claim, connector)
 
     # Anything still holding the old secret is serving reads on a credential the
     # owner has just replaced. Closing the socket is what makes the replacement

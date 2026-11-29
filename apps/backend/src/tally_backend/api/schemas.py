@@ -364,6 +364,28 @@ class ClaimCollectResponse(BaseModel):
     name: str = ""
 
 
+class ClaimSignInRequest(BaseModel):
+    """An admin signing in at the shop PC, instead of scanning its code.
+
+    ``code`` and ``token`` are the PC's own open claim; ``connector_id`` is the
+    pairing it held before, if any, so that a PC the app asked to re-pair keeps
+    its row rather than forking its companies into a second one.
+    """
+
+    code: str = Field(max_length=200)
+    token: str = Field(max_length=200)
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=200)
+    connector_id: str = Field(default="", max_length=64)
+
+
+class ClaimSignInResponse(BaseModel):
+    """No secret here: the PC collects it on the poll it is already running."""
+
+    connector_id: str
+    name: str
+
+
 class ClaimConnectorRequest(BaseModel):
     """An admin adopting the PC behind a scanned code."""
 

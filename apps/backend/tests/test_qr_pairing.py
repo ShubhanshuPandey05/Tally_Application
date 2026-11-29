@@ -498,3 +498,173 @@ async def test_one_business_cannot_claim_another_businesses_connector(
 
     # 404, not 403: confirming the id exists would be an enumeration oracle.
     assert response.status_code == 404
+
+
+# --------------------------------------------------------------------------
+# Signing in at the PC instead of scanning
+# --------------------------------------------------------------------------
+
+OWNER = {"email": "owner@bhatiastores.in", "password": "a-sufficiently-long-password"}
+
+
+async def sign_in_at_pc(
+    client: AsyncClient, claim: dict, *, token: str | None = None, **overrides
+) -> object:
+    """What the connector sends once somebody types into its window."""
+    return await client.post(
+        "/v1/pairing/claims/sign-in",
+        json={
+            "code": claim["code"],
+            "token": token or claim["token"],
+            **OWNER,
+            **overrides,
+        },
+    )
+
+
+async def collect(client: AsyncClient, claim: dict) -> dict:
+    response = await client.post(
+        "/v1/pairing/claims/collect",
+        json={"code": claim["code"], "token": claim["token"]},
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+async def test_an_admin_signing_in_at_the_pc_pairs_it(
+    registered, client: AsyncClient
+) -> None:
+    """The same outcome as a scan: a connector row, and a secret the PC collects."""
+    claim = await open_claim(client, hostname="COUNTER-PC")
+
+    response = await sign_in_at_pc(client, claim)
+
+    assert response.status_code == 200, response.text
+    # Named after the machine, since nobody was asked for a name.
+    assert response.json()["name"] == "COUNTER-PC"
+    # The reply carries no secret: only the poll that holds the token gets it.
+    assert "secret" not in response.json()
+
+    collected = await collect(client, claim)
+    assert collected["status"] == "ready"
+    assert collected["connector_id"] == response.json()["connector_id"]
+
+    ack = await handshake(client, collected["connector_id"], collected["secret"])
+    assert ack["accepted"] is True
+
+
+async def test_a_wrong_password_pairs_nothing_and_keeps_the_code(
+    registered, client: AsyncClient
+) -> None:
+    """A typo must not cost the person the code they are looking at."""
+    claim = await open_claim(client)
+
+    refused = await sign_in_at_pc(client, claim, password="not-my-password")
+
+    assert refused.status_code == 401
+    assert refused.json()["error"]["message"] == "Incorrect email or password."
+    assert (await collect(client, claim))["status"] == "pending"
+    assert (await sign_in_at_pc(client, claim)).status_code == 200
+
+
+async def test_a_photographed_code_cannot_be_signed_into_another_account(
+    registered, client: AsyncClient
+) -> None:
+    """The code is on a screen anybody can see. Without the token, a stranger
+    could sign in with their own account and take this shop's PC."""
+    claim = await open_claim(client)
+
+    response = await sign_in_at_pc(client, claim, token="not-the-real-token")
+
+    assert response.status_code == 404
+    assert (await collect(client, claim))["status"] == "pending"
+
+
+async def test_staff_cannot_connect_a_pc(registered, client: AsyncClient) -> None:
+    created = await client.post(
+        "/v1/team",
+        json={"email": "staff@bhatiastores.in", "full_name": "Ravi"},
+        headers=registered["headers"],
+    )
+    claim = await open_claim(client)
+
+    response = await sign_in_at_pc(
+        client,
+        claim,
+        email="staff@bhatiastores.in",
+        password=created.json()["temporary_password"],
+    )
+
+    assert response.status_code == 403
+    assert "Only an admin" in response.json()["error"]["message"]
+
+
+async def test_a_pending_account_cannot_connect_a_pc_by_signing_in(
+    signed_up, client: AsyncClient
+) -> None:
+    claim = await open_claim(client)
+
+    assert (await sign_in_at_pc(client, claim)).status_code == 402
+
+
+async def test_signing_in_after_a_re_pair_keeps_the_same_row(
+    app, registered, client: AsyncClient
+) -> None:
+    """Otherwise signing in at the PC would fork the shop's companies in two."""
+    created = await client.post(
+        "/v1/connectors", json={"name": "Shop PC"}, headers=registered["headers"]
+    )
+    connector_id = created.json()["connector_id"]
+    await client.post(
+        f"/v1/connectors/{connector_id}/repair", headers=registered["headers"]
+    )
+
+    claim = await open_claim(client)
+    response = await sign_in_at_pc(client, claim, connector_id=connector_id)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["connector_id"] == connector_id
+    assert (await collect(client, claim))["connector_id"] == connector_id
+    async with app.state.session_factory() as session:
+        rows = (await session.execute(select(Connector))).scalars().all()
+    assert len(rows) == 1
+
+
+async def test_an_old_id_that_is_not_being_re_paired_gets_a_new_row(
+    registered, client: AsyncClient
+) -> None:
+    """A PC that was removed is added again, never revived -- and an id is not
+    enough to take over a row that is working on another machine."""
+    created = await client.post(
+        "/v1/connectors", json={"name": "Shop PC"}, headers=registered["headers"]
+    )
+    connector_id = created.json()["connector_id"]
+
+    claim = await open_claim(client)
+    response = await sign_in_at_pc(client, claim, connector_id=connector_id)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["connector_id"] != connector_id
+
+
+async def test_a_temporary_password_cannot_connect_a_pc(
+    registered, client: AsyncClient
+) -> None:
+    """Whoever issued it has seen it, so it opens the password screen and no more."""
+    created = await client.post(
+        "/v1/team",
+        json={"email": "partner@bhatiastores.in", "full_name": "Asha", "role": "admin"},
+        headers=registered["headers"],
+    )
+    assert created.status_code == 201, created.text
+    claim = await open_claim(client)
+
+    response = await sign_in_at_pc(
+        client,
+        claim,
+        email="partner@bhatiastores.in",
+        password=created.json()["temporary_password"],
+    )
+
+    assert response.status_code == 403
+    assert "Set your own password" in response.json()["error"]["message"]

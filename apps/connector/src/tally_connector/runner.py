@@ -105,6 +105,11 @@ class ConnectorRunner:
         #: of the loop, which is what turns a rejection into a pairing screen
         #: rather than an exit.
         self._needs_pairing = False
+        #: The code on screen and the client polling for it, while there is one.
+        #: Held so the window's sign-in can adopt *this* claim: a sign-in that
+        #: opened a claim of its own would pair a code nobody is looking at.
+        self._claim: PendingClaim | None = None
+        self._pairing_client: PairingClient | None = None
 
         self._session: ConnectorSession | None = None
         self._bridge: UiBridge | None = None
@@ -253,6 +258,7 @@ class ConnectorRunner:
             api_base_url=settings.api_base_url, verify_tls=settings.tls_verified
         )
         probe = asyncio.create_task(self._probe_tally_while_pairing(settings))
+        self._pairing_client = client
         try:
             while not self._stop.is_set() and not self._restart.is_set():
                 claim = await self._open_claim(client, settings)
@@ -265,8 +271,10 @@ class ConnectorRunner:
                     continue
 
                 self._interrupt.clear()
+                self._claim = claim
                 self._report_pairing("", claim=claim)
                 pairing = await client.wait_for_pairing(claim, stop=self._interrupt)
+                self._claim = None
 
                 if pairing is None:
                     # Expired, interrupted, or a new code was asked for. All
@@ -285,6 +293,8 @@ class ConnectorRunner:
                     )
                 return
         finally:
+            self._claim = None
+            self._pairing_client = None
             probe.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await probe
@@ -335,6 +345,7 @@ class ConnectorRunner:
         bridge.register("refresh", self._action_refresh)
         bridge.register("port", self._action_port)
         bridge.register("new-code", self._action_new_code)
+        bridge.register("sign-in", self._action_sign_in)
         bridge.register("sync-speed", self._action_sync_speed)
         bridge.register("entry-mode", self._action_entry_mode)
         bridge.register("remove-company", self._action_remove_company)
@@ -494,6 +505,43 @@ class ConnectorRunner:
             # camera roll must stop working the moment it is replaced on screen.
             self._interrupt.set()
         return {"ok": True, "message": "Showing a new code..."}
+
+    async def _action_sign_in(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Pair this PC with an admin's email and password, typed into the window.
+
+        Completes the claim already on screen, so the scan and the sign-in are
+        two ways to finish one pairing rather than two pairings racing. The
+        backend attaches the secret to the claim and the poll in :meth:`_pair`
+        collects it, as it would after a scan.
+
+        The password is passed straight through and kept nowhere: not in
+        settings, not in the log, not in the answer to the window.
+        """
+        email = str(payload.get("email", "")).strip()
+        password = str(payload.get("password", ""))
+        if not email or not password:
+            return {"ok": False, "message": "Enter the email and password."}
+
+        claim, client = self._claim, self._pairing_client
+        if claim is None or client is None or claim.is_expired:
+            return {
+                "ok": False,
+                "message": "Not connected to Prime Analyst yet. Try again in a moment.",
+            }
+
+        # The pairing this PC held before, if any. The backend keeps that row
+        # only when the app asked for this computer to be re-paired, so it is
+        # safe to send always -- and without it a re-pair would fork the
+        # shop's companies into a second connector.
+        previous = load_settings(self._config_path).connector_id or ""
+        try:
+            name = await client.sign_in(
+                claim, email=email, password=password, connector_id=previous
+            )
+        except PairingError as exc:
+            return {"ok": False, "message": str(exc)}
+        logger.info("signed in at this PC; collecting the pairing for %s", name)
+        return {"ok": True, "message": "Signed in. Connecting this computer..."}
 
     # -- helpers ---------------------------------------------------------
 

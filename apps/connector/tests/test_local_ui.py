@@ -207,7 +207,7 @@ def test_an_unknown_action_is_not_invented(server: LocalUiServer) -> None:
     assert fetch(f"{server.url}api/uninstall", data=b"{}", headers=LOCAL)[0] == 404
 
 
-@pytest.mark.parametrize("action", ["sync-speed", "entry-mode"])
+@pytest.mark.parametrize("action", ["sync-speed", "entry-mode", "sign-in"])
 def test_every_tab_the_window_has_reaches_the_connector(
     server: LocalUiServer, action: str
 ) -> None:

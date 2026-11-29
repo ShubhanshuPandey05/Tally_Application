@@ -72,6 +72,7 @@ ACTIONS = {
     "refresh",
     "port",
     "new-code",
+    "sign-in",
     "sync-speed",
     "entry-mode",
     "remove-company",

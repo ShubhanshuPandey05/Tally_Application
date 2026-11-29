@@ -142,9 +142,10 @@ class _ConnectorWindowState extends State<ConnectorWindow> {
     }
   }
 
-  Future<void> _press(String action, {Map<String, Object?>? payload}) async {
+  /// Resolves to whether the connector did it; it says why in its own words.
+  Future<bool> _press(String action, {Map<String, Object?>? payload}) async {
     if (_busy) {
-      return;
+      return false;
     }
     setState(() => _busy = true);
     final ActionResult result = await _client.invoke(
@@ -152,13 +153,14 @@ class _ConnectorWindowState extends State<ConnectorWindow> {
       payload: payload ?? const <String, Object?>{},
     );
     if (!mounted) {
-      return;
+      return result.ok;
     }
     setState(() => _busy = false);
     _say(result.message, ok: result.ok);
     // Straight away rather than at the next tick: a restart or a new code has
     // already changed what this window should be showing.
     unawaited(_refresh());
+    return result.ok;
   }
 
   void _say(String message, {required bool ok}) {
@@ -260,6 +262,10 @@ class _ConnectorWindowState extends State<ConnectorWindow> {
         rows: _codeRows,
         busy: _busy,
         onNewCode: () => _press('new-code'),
+        onSignIn: (String email, String password) => _press(
+          'sign-in',
+          payload: <String, Object?>{'email': email, 'password': password},
+        ),
       );
     }
 
@@ -398,17 +404,25 @@ class _NotRunning extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Waiting to be scanned
+// Waiting to be paired: sign in here, or scan from the app
 // ---------------------------------------------------------------------------
 
+/// The screen of an unpaired PC.
+///
+/// Sign-in leads (decided 2026-11-29): an admin standing at this PC types their
+/// email and password and it connects, with no phone involved. The code stays
+/// one tap away for the owner who is *not* here -- they can scan a photo of it
+/// from anywhere, which beats them reading their password to whoever is at
+/// the till. Both finish the same claim, so neither can pair a second time.
 @visibleForTesting
-class PairingPanel extends StatelessWidget {
+class PairingPanel extends StatefulWidget {
   const PairingPanel({
     super.key,
     required this.state,
     required this.rows,
     required this.busy,
     required this.onNewCode,
+    required this.onSignIn,
   });
 
   final ConnectorState state;
@@ -416,10 +430,67 @@ class PairingPanel extends StatelessWidget {
   final bool busy;
   final VoidCallback onNewCode;
 
+  /// Resolves to whether the connector accepted the sign-in. The connector
+  /// says why in its own words; this only decides what the form does next.
+  final Future<bool> Function(String email, String password) onSignIn;
+
+  @override
+  State<PairingPanel> createState() => _PairingPanelState();
+}
+
+class _PairingPanelState extends State<PairingPanel> {
+  final TextEditingController _email = TextEditingController();
+  final TextEditingController _password = TextEditingController();
+  bool _scan = false;
+  bool _hidden = true;
+
+  /// Set once the sign-in was accepted. The pairing lands on the connector's
+  /// next poll, a few seconds later, and a second press in that gap would only
+  /// be refused.
+  bool _connecting = false;
+
+  @override
+  void didUpdateWidget(PairingPanel old) {
+    super.didUpdateWidget(old);
+    // A new code means the one signed in against was never collected -- it
+    // expired, or somebody asked for another -- so the form is usable again.
+    if (_connecting && widget.state.pairing.payload != old.state.pairing.payload) {
+      _connecting = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (widget.busy || _connecting) {
+      return;
+    }
+    final String email = _email.text.trim();
+    final String password = _password.text;
+    if (email.isEmpty || password.isEmpty) {
+      return;
+    }
+    final bool ok = await widget.onSignIn(email, password);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _connecting = ok;
+      if (ok) {
+        // Out of memory as soon as it has done its one job.
+        _password.clear();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final int left = state.pairing.secondsLeft;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -431,72 +502,173 @@ class PairingPanel extends StatelessWidget {
             children: <Widget>[
               const Text(
                 'Connect this computer to your Prime Analyst account',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.3),
+                style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3),
               ),
               const SizedBox(height: 4),
               Text(
-                'Nothing is sent anywhere until somebody on the account scans this code.',
-                style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                _scan
+                    ? 'Nothing is sent anywhere until somebody on the account scans this code.'
+                    : 'Sign in with an admin\'s email and password. The password is '
+                        'not saved on this computer.',
+                style:
+                    TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 18),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              if (_scan) _code(context) else _form(context),
+              if (widget.state.pairing.detail.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 10),
+                Text(
+                  widget.state.pairing.detail,
+                  style:
+                      TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: 14),
+              // Wrap, not Row: the window can be narrowed, and this line must
+              // fold under itself rather than run off the edge.
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
-                  // The white ground is the widget's own, not the card's. See
-                  // PairingCodeImage: a symbol that inherited a surface colour is
-                  // one that stops scanning on a dark desktop.
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                      border: Border.all(color: scheme.outlineVariant),
-                    ),
-                    child: PairingCodeImage(rows: rows),
+                  Text(
+                    _scan ? 'At this computer?' : 'Admin not at this computer?',
+                    style: TextStyle(
+                        fontSize: 12.5, color: scheme.onSurfaceVariant),
                   ),
-                  const SizedBox(width: 24),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        const _Step(1, 'Open Prime Analyst on your phone and sign in.'),
-                        const _Step(2, 'Go to Computers, then Add a computer.'),
-                        const _Step(3, 'Point the camera at this code.'),
-                        const SizedBox(height: 18),
-                        if (left > 0)
-                          Text(
-                            'This code stops working in ${_clock(left)}. '
-                            'A new one appears on its own.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.4,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        if (state.pairing.detail.isNotEmpty) ...<Widget>[
-                          const SizedBox(height: 8),
-                          Text(
-                            state.pairing.detail,
-                            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-                          ),
-                        ],
-                        const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: busy ? null : onNewCode,
-                          icon: const Icon(Icons.autorenew, size: 16),
-                          label: const Text('Show a new code'),
-                        ),
-                      ],
+                  TextButton(
+                    onPressed: () => setState(() => _scan = !_scan),
+                    child: Text(
+                      _scan
+                          ? 'Sign in here instead'
+                          : 'Scan a code from the app instead',
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
-              _MachineFacts(state: state),
+              const SizedBox(height: 18),
+              _MachineFacts(state: widget.state),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _form(BuildContext context) {
+    final bool locked = widget.busy || _connecting;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            TextField(
+              controller: _email,
+              enabled: !locked,
+              autofocus: true,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const <String>[AutofillHints.email],
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _password,
+              enabled: !locked,
+              obscureText: _hidden,
+              autofillHints: const <String>[AutofillHints.password],
+              decoration: InputDecoration(
+                labelText: 'Password',
+                suffixIcon: IconButton(
+                  tooltip: _hidden ? 'Show password' : 'Hide password',
+                  icon: Icon(
+                    _hidden
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 18,
+                  ),
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                ),
+              ),
+              onSubmitted: (_) => unawaited(_submit()),
+            ),
+            const SizedBox(height: 14),
+            ListenableBuilder(
+              listenable: Listenable.merge(<Listenable>[_email, _password]),
+              builder: (BuildContext context, Widget? _) => FilledButton(
+                onPressed: locked ||
+                        _email.text.trim().isEmpty ||
+                        _password.text.isEmpty
+                    ? null
+                    : () => unawaited(_submit()),
+                child: Text(
+                  _connecting
+                      ? 'Connecting...'
+                      : widget.busy
+                          ? 'Signing in...'
+                          : 'Connect this computer',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _code(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final int left = widget.state.pairing.secondsLeft;
+    final List<String> rows = widget.rows;
+    final bool busy = widget.busy;
+    final VoidCallback onNewCode = widget.onNewCode;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        // The white ground is the widget's own, not the card's. See
+        // PairingCodeImage: a symbol that inherited a surface colour is
+        // one that stops scanning on a dark desktop.
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: PairingCodeImage(rows: rows),
+        ),
+        const SizedBox(width: 24),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const _Step(1, 'Open Prime Analyst on your phone and sign in.'),
+              const _Step(2, 'Go to Computers, then Add a computer.'),
+              const _Step(3, 'Point the camera at this code.'),
+              const SizedBox(height: 18),
+              if (left > 0)
+                Text(
+                  'This code stops working in ${_clock(left)}. '
+                  'A new one appears on its own.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.4,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: busy ? null : onNewCode,
+                icon: const Icon(Icons.autorenew, size: 16),
+                label: const Text('Show a new code'),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

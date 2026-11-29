@@ -202,6 +202,52 @@ class PairingClient:
             connector_id=connector_id, secret=secret, name=body.get("name") or "Tally PC"
         )
 
+    async def sign_in(
+        self,
+        claim: PendingClaim,
+        *,
+        email: str,
+        password: str,
+        connector_id: str = "",
+    ) -> str:
+        """Adopt this machine's own claim with an admin's email and password.
+
+        The alternative to a scan, for the owner standing at this PC. It does
+        not collect anything: the backend attaches the pairing to the claim and
+        :meth:`wait_for_pairing`, already polling, picks it up a few seconds
+        later. Collecting here as well would race that poll, and the loser of a
+        single-use collection gets a refusal it reads as "still waiting".
+
+        The password goes to the backend over TLS once and is kept nowhere,
+        including in any message raised from here. Returns the name the
+        connector was given.
+        """
+        try:
+            response = await self._ensure_client().post(
+                f"{self._base}/v1/pairing/claims/sign-in",
+                json={
+                    "code": claim.code,
+                    "token": claim.token,
+                    "email": email,
+                    "password": password,
+                    "connector_id": connector_id,
+                },
+            )
+        except httpx.HTTPError as exc:
+            raise PairingError("Could not reach Prime Analyst. Check the internet.") from exc
+
+        if response.status_code == 404 and not _has_message(response):
+            # A backend from before sign-in existed. The code still works.
+            raise PairingError(
+                "Signing in here is not available yet. Scan the code from the app instead."
+            )
+        if response.status_code >= 400:
+            raise PairingError(_message_from(response))
+        try:
+            return str(response.json().get("name") or "Tally PC")
+        except ValueError:
+            return "Tally PC"
+
     async def wait_for_pairing(
         self, claim: PendingClaim, *, stop: asyncio.Event
     ) -> Pairing | None:
@@ -228,6 +274,14 @@ class PairingClient:
             except TimeoutError:
                 continue
         return None
+
+
+def _has_message(response: httpx.Response) -> bool:
+    """Whether a refusal came from our own error handler rather than a router."""
+    try:
+        return bool((response.json().get("error") or {}).get("message"))
+    except (ValueError, AttributeError):
+        return False
 
 
 def _message_from(response: httpx.Response) -> str:
