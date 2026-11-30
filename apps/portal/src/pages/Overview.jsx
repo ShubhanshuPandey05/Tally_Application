@@ -1,291 +1,169 @@
 import { useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
+import Icon from '../components/Icon.jsx';
 import { DailyBars } from '../components/charts.jsx';
 import { Empty, Loading, StatusPill, useLoad } from '../components/ui.jsx';
-import { fmtAgo, fmtCount, fmtDate } from '../format.js';
+import { fmtAgo, fmtCount, fmtDate, initials } from '../format.js';
 import './overview.css';
 
-/** The window the home screen's usage figures cover. The Usage page can change
-    it; here it is fixed, so the same glance means the same thing every day. */
 const USAGE_DAYS = 30;
+const BUCKETS = [
+  { key: 'active', label: 'Active', color: 'var(--accent)' },
+  { key: 'trial', label: 'Free trial', color: 'var(--chart-muted)' },
+  { key: 'pending', label: 'Pending', color: 'var(--wait)' },
+  { key: 'expired', label: 'Expired', color: 'var(--ink-3)' },
+  { key: 'suspended', label: 'Suspended', color: 'var(--stop)' },
+  { key: 'rejected', label: 'Rejected', color: 'var(--surface-3)' },
+];
 
-/**
- * The landing screen: is there work, and is the fleet up.
- *
- * The pending queue is the whole point of the page, so it is a list of real
- * accounts you can act on rather than a number you then have to go and find.
- * Everything else on this screen is context for that decision.
- */
 export default function Overview({ me, onCounts }) {
-  const navigate = useNavigate();
   const stats = useLoad((signal) => api('/stats', { signal }), []);
-  const queue = useLoad(
-    (signal) => api('/accounts?status=pending&limit=8', { signal }),
-    [],
-  );
-
-  // Its own request, and its own failure: the queue above it is what the page
-  // is for, and a slow usage read must not hold a signup back from being seen.
+  const queue = useLoad((signal) => api('/accounts?status=pending&limit=8', { signal }), []);
   const usage = useLoad((signal) => api(`/usage?days=${USAGE_DAYS}`, { signal }), []);
-
   const data = stats.data;
-  useEffect(() => {
-    if (data) onCounts(data.pending || 0);
-  }, [data, onCounts]);
+  const refreshing = stats.loading || queue.loading || usage.loading;
+  useEffect(() => { if (data) onCounts(data.pending || 0); }, [data, onCounts]);
+
+  function refresh() { stats.reload(); queue.reload(); usage.reload(); }
 
   return (
     <>
-      <div className="page-head">
-        <h1>Overview</h1>
-        <p className="muted">
-          {me.role === 'owner'
-            ? 'Every account on the platform.'
-            : 'The accounts you are responsible for.'}
-        </p>
+      <div className="page-head row-between">
+        <div className="stack">
+          <h1>Overview</h1>
+          <p>Welcome back{me.full_name ? `, ${me.full_name.trim().split(' ')[0]}` : ''}. Here’s how {me.role === 'owner' ? 'your platform' : 'your accounts'} look today.</p>
+        </div>
+        <div className="page-actions">
+          <span className="date-label"><Icon name="calendar" size={15} />{fmtDate(new Date().toISOString())}</span>
+          <button className="btn icon-button" type="button" aria-label="Refresh dashboard" title="Refresh dashboard" onClick={refresh} disabled={refreshing}><Icon name="refresh" className={refreshing ? 'is-spinning' : ''} /></button>
+          <Link className="btn btn-primary" to="/accounts">Manage accounts <Icon name="arrow" size={15} /></Link>
+        </div>
       </div>
 
-      {stats.loading && !data ? (
-        <div className="card"><Loading /></div>
-      ) : stats.error ? (
-        <div className="card"><Empty title="Could not load the counters">{stats.error.message}</Empty></div>
-      ) : (
-        <div className="stat-grid">
-          <Stat
-            tone="wait"
-            value={data.pending}
-            label="Awaiting approval"
-            note={data.pending ? 'Needs a decision' : 'Nothing waiting'}
-            to="/accounts?status=pending"
-          />
-          <Stat
-            tone="accent"
-            value={data.trial || 0}
-            label="On free trial"
-            note={data.trial ? 'Worth a call' : null}
-            to="/accounts?status=trial"
-          />
-          <Stat tone="ok" value={data.active} label="Active" to="/accounts?status=active" />
-          {me.role === 'owner' ? (
-            <Stat
-              tone={data.unassigned ? 'wait' : 'plain'}
-              value={data.unassigned || 0}
-              label="No partner yet"
-              note={data.unassigned ? 'Transfer to a partner' : null}
-              to="/accounts?partner=unassigned"
-            />
-          ) : null}
-          <Stat
-            tone={data.expired ? 'stop' : 'plain'}
-            value={data.expired}
-            label="Expired"
-            note={data.expired ? 'Term ran out' : null}
-            to="/accounts?status=active"
-          />
-          <Stat
-            tone={data.suspended ? 'stop' : 'plain'}
-            value={data.suspended}
-            label="Suspended"
-            to="/accounts?status=suspended"
-          />
-          <Stat tone="plain" value={data.companies} label="Companies linked" />
-          <Stat
-            tone="plain"
-            value={data.connectors_online}
-            label="Connectors online"
-            note="Right now"
-          />
-        </div>
-      )}
+      {stats.loading && !data ? <div className="card"><Loading label="Loading your overview…" /></div>
+        : stats.error ? <div className="card"><Empty title="Could not load the overview">{stats.error.message}</Empty></div>
+        : <div className="stat-grid overview-stats" aria-busy={stats.loading}>
+          <Stat icon="accounts" value={data.active} label="Active accounts" note="On a paid subscription" to="/accounts?status=active" />
+          <Stat icon="clock" tone={data.pending ? 'wait' : 'plain'} value={data.pending} label="Awaiting approval" note={data.pending ? 'Ready for your review' : 'You’re all caught up'} to="/accounts?status=pending" />
+          <Stat icon="calendar" value={data.trial} label="On free trial" note="Build your next customer relationship" to="/accounts?status=trial" />
+          <Stat icon="connector" value={data.connectors_online} label="Connectors online" note="Connected at last refresh" to="/logs/connector" />
+        </div>}
 
-      <section className="card">
-        <div className="card-pad row-between">
-          <div className="stack">
-            <h2>Waiting on a decision</h2>
-            <span className="muted" style={{ fontSize: 13 }}>
-              A business that has signed up and can do nothing until somebody says what
-              it covers.
-            </span>
+      <div className="overview-grid">
+        <UsageGlance usage={usage} />
+        <AccountHealth stats={stats} owner={me.role === 'owner'} />
+
+        <section className="card approval-card">
+          <div className="card-pad row-between">
+            <div className="stack">
+              <h2>Approval queue {data?.pending > 0 ? <span className="count-badge">{fmtCount(data.pending)}</span> : null}</h2>
+              <span className="section-sub">New businesses ready to get started.</span>
+            </div>
+            <Link className="text-link" to="/accounts?status=pending">View all <Icon name="arrow" size={14} /></Link>
           </div>
-          <Link className="btn btn-sm" to="/accounts?status=pending">
-            See all
-          </Link>
-        </div>
-        <hr className="divider" />
-
-        {queue.loading ? (
-          <Loading />
-        ) : queue.error ? (
-          <Empty title="Could not load the queue">{queue.error.message}</Empty>
-        ) : !queue.data?.length ? (
-          <Empty title="Nothing waiting">
-            Every signup has been decided. New ones will appear here.
-          </Empty>
-        ) : (
-          <div className="table-wrap">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th>Business</th>
-                  <th>Admin</th>
-                  <th>Signed up</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {queue.data.map((account) => (
-                  <tr
-                    key={account.id}
-                    className="clickable"
-                    onClick={() => navigate(`/accounts?open=${account.id}`)}
-                  >
-                    <td>
-                      <div className="stack">
-                        <strong>{account.name}</strong>
-                        <StatusPill account={account} />
-                      </div>
-                    </td>
-                    <td className="muted">
-                      {account.admins[0]
-                        ? account.admins[0].full_name || account.admins[0].email
-                        : '—'}
-                    </td>
-                    <td className="muted nowrap">
-                      {fmtDate(account.created_at)}
-                      <span className="dim"> · {fmtAgo(account.created_at)}</span>
-                    </td>
-                    <td className="right">
-                      <span className="btn btn-sm btn-primary">Review</span>
-                    </td>
+          {queue.loading && !queue.data ? <Loading /> : queue.error ? <Empty title="Could not load the queue">{queue.error.message}</Empty>
+            : !queue.data?.length ? <div className="queue-clear"><span className="empty-icon"><Icon name="check" size={24} /></span><h3>You’re all caught up</h3><p>New signups will appear here when they’re ready for review.</p><Link className="btn btn-sm" to="/accounts">Browse accounts <Icon name="arrow" size={14} /></Link></div>
+            : <div className="table-wrap">
+              <table className="data queue-table">
+                <thead><tr><th>Business</th><th>Signed up</th><th>Status</th><th><span className="sr-only">Action</span></th></tr></thead>
+                <tbody>{queue.data.map((account) => (
+                  <tr key={account.id}>
+                    <td><div className="row"><span className="business-avatar">{initials(account.name)}</span><div className="stack"><Link className="table-link" to={`/accounts?open=${account.id}`}>{account.name}</Link><span className="dim table-secondary">{account.admins[0]?.full_name || account.admins[0]?.email || 'No admin yet'}</span></div></div></td>
+                    <td className="muted nowrap" title={fmtDate(account.created_at)}>{fmtAgo(account.created_at)}</td>
+                    <td><StatusPill account={account} /></td>
+                    <td className="right"><Link className="btn btn-sm" aria-label={`Review ${account.name}`} to={`/accounts?open=${account.id}`}>Review <Icon name="arrow" size={13} /></Link></td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                ))}</tbody>
+              </table>
+            </div>}
+          <div className="card-foot"><Icon name="partners" size={14} /><span>Review each account to set its plan and access limits.</span></div>
+        </section>
 
-      <UsageGlance usage={usage} />
+        <TopAccounts usage={usage} />
+      </div>
     </>
   );
 }
 
-/**
- * Is the product being used -- the second thing worth knowing on arrival.
- *
- * A glance, not the Usage page: one row of counts, one chart, and the accounts
- * doing the most. Everything that needs a filter or a second look lives behind
- * the link. Counts of what people did, never what they saw.
- */
 function UsageGlance({ usage }) {
   const data = usage.data;
   return (
-    <section className="card">
+    <section className="card usage-glance">
       <div className="card-pad row-between">
-        <div className="stack">
-          <h2>Usage</h2>
-          <span className="muted" style={{ fontSize: 13 }}>
-            Who has been opening the app over the last {USAGE_DAYS} days.
-          </span>
-        </div>
-        <Link className="btn btn-sm" to="/usage">
-          Open usage
-        </Link>
+        <div className="stack"><h2>Product engagement</h2><span className="section-sub">A closer look at who’s using Bizector.</span></div>
+        <span className="period-chip"><Icon name="calendar" size={13} />Last 30 days</span>
       </div>
-      <hr className="divider" />
-
-      {usage.loading && !data ? (
-        <Loading />
-      ) : usage.error ? (
-        <Empty title="Could not load usage">{usage.error.message}</Empty>
-      ) : (
-        <div className="card-pad glance">
-          <div className="glance-figures">
-            <Figure value={data.headline.active_today} label="Active today" />
-            <Figure value={data.headline.active_7d} label="Active in 7 days" />
-            <Figure
-              value={data.headline.active_30d}
-              label="Active in 30 days"
-              note={
-                data.headline.people
-                  ? `of ${fmtCount(data.headline.people)} people`
-                  : null
-              }
-            />
-            <Figure value={data.headline.report_views} label="Reports opened" />
-            <Figure value={data.headline.entries_created} label="Entries made" />
-            <Figure value={data.headline.logins} label="Sign-ins" />
-          </div>
-
-          <div className="glance-split">
-            <div className="stack" style={{ gap: 12 }}>
-              <h3>People active each day</h3>
-              <DailyBars
-                rows={data.series}
-                field="active_users"
-                unit="people active"
-                height={140}
-                detail={[
-                  { field: 'active_accounts', label: 'accounts' },
-                  { field: 'report_views', label: 'reports opened' },
-                  { field: 'entries_created', label: 'entries made' },
-                ]}
-              />
-            </div>
-
-            <div className="stack" style={{ gap: 8 }}>
-              <h3>Most active accounts</h3>
-              {data.top_accounts.length === 0 ? (
-                <span className="muted" style={{ fontSize: 13 }}>
-                  Nobody has used the app in this period.
-                </span>
-              ) : (
-                <ul className="glance-list">
-                  {data.top_accounts.slice(0, 5).map((account) => (
-                    <li key={account.id}>
-                      <Link className="glance-name" to={`/accounts?open=${account.id}`}>
-                        {account.name}
-                      </Link>
-                      <span className="muted nowrap">
-                        {fmtCount(account.active_days)}
-                        <span className="dim"> of {USAGE_DAYS} days</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
+      {usage.loading && !data ? <Loading /> : usage.error ? <Empty title="Could not load usage">{usage.error.message}</Empty> : <>
+        <div className="glance-figures">
+          <Figure value={data.headline.active_today} label="Active today" />
+          <Figure value={data.headline.active_7d} label="Active in 7 days" />
+          <Figure value={data.headline.active_30d} label="Active in 30 days" note={data.headline.people ? `of ${fmtCount(data.headline.people)} people` : null} />
         </div>
-      )}
+        <div className="engagement-chart">
+          <div className="chart-caption"><span><i />Daily active people</span><Link className="text-link" to="/usage">View analytics <Icon name="arrow" size={13} /></Link></div>
+          {data.series?.length ? <DailyBars rows={data.series} field="active_users" unit="people active" height={175} detail={[{ field: 'active_accounts', label: 'accounts' }, { field: 'report_views', label: 'reports opened' }, { field: 'entries_created', label: 'entries made' }]} /> : <Empty title="No usage recorded yet">Daily activity will appear here as people use the app.</Empty>}
+          {data.headline.tracking_since ? <p className="tracking-note">Tracking since {fmtDate(data.headline.tracking_since)}.</p> : null}
+        </div>
+        <div className="engagement-footer">
+          <span><strong>{fmtCount(data.headline.report_views)}</strong> reports opened</span>
+          <span><strong>{fmtCount(data.headline.entries_created)}</strong> entries made</span>
+          <span><strong>{fmtCount(data.headline.logins)}</strong> sign-ins</span>
+        </div>
+      </>}
+    </section>
+  );
+}
+
+function AccountHealth({ stats, owner }) {
+  const data = stats.data;
+  const total = data ? BUCKETS.reduce((sum, bucket) => sum + (data[bucket.key] || 0), 0) : 0;
+  let cursor = 0;
+  const stops = data ? BUCKETS.map((bucket) => {
+    const from = cursor;
+    cursor += total ? (data[bucket.key] || 0) / total * 100 : 0;
+    return `${bucket.color} ${from}% ${cursor}%`;
+  }).join(', ') : '';
+  return (
+    <section className="card health-card">
+      <div className="card-pad row-between"><div className="stack"><h2>Account health</h2><span className="section-sub">Your portfolio at a glance.</span></div><Icon name="accounts" size={18} className="dim" /></div>
+      {stats.loading && !data ? <Loading /> : stats.error ? <Empty title="Account health unavailable">{stats.error.message}</Empty> : <>
+        <div className="health-summary">
+          <div className="health-ring" style={{ background: total ? `conic-gradient(${stops})` : 'var(--surface-3)' }} role="img" aria-label={`${total} accounts; breakdown below`}><div><strong>{fmtCount(total)}</strong><span>Total accounts</span></div></div>
+        </div>
+        <div className="health-legend">{BUCKETS.map((bucket) => <Link key={bucket.key} to={`/accounts?status=${bucket.key === 'expired' ? 'active' : bucket.key}`} title={bucket.key === 'expired' ? 'View active and expired subscriptions' : `View ${bucket.label.toLowerCase()} accounts`}><span><i style={{ background: bucket.color }} />{bucket.label}</span><strong>{fmtCount(data[bucket.key])}</strong></Link>)}</div>
+        <div className="health-footer"><span><Icon name="building" size={15} />Companies linked</span><strong>{fmtCount(data.companies)}</strong></div>
+        {owner ? <Link className={`health-footer health-action${data.unassigned ? ' needs-attention' : ''}`} to="/accounts?partner=unassigned"><span><Icon name="partners" size={15} />Unassigned accounts</span><strong>{fmtCount(data.unassigned)} <Icon name="chevron" size={12} /></strong></Link> : null}
+      </>}
+    </section>
+  );
+}
+
+function TopAccounts({ usage }) {
+  const data = usage.data;
+  return (
+    <section className="card top-accounts">
+      <div className="card-pad row-between"><div className="stack"><h2>Most active accounts</h2><span className="section-sub">Engagement over the last 30 days.</span></div><Icon name="usage" size={18} className="dim" /></div>
+      {usage.loading && !data ? <Loading /> : usage.error ? <Empty title="Usage unavailable">{usage.error.message}</Empty> : !data.top_accounts.length ? <Empty title="A little quiet here">Your most engaged accounts will appear as activity is recorded.</Empty> : <ol className="active-list">
+        {data.top_accounts.slice(0, 5).map((account, index) => <li key={account.id}>
+          <span className="rank">{String(index + 1).padStart(2, '0')}</span>
+          <div className="stack grow"><Link className="table-link" to={`/accounts?open=${account.id}`}>{account.name}</Link><div className="activity-track"><span style={{ width: `${Math.min(100, account.active_days / USAGE_DAYS * 100)}%` }} /></div></div>
+          <span className="active-days"><strong>{fmtCount(account.active_days)}</strong><span> / 30 days</span></span>
+        </li>)}
+      </ol>}
+      <Link to="/usage" className="card-foot text-link">Explore all account activity <Icon name="arrow" size={14} /></Link>
     </section>
   );
 }
 
 function Figure({ value, label, note }) {
-  return (
-    <div className="glance-figure">
-      <span className="glance-value">{fmtCount(value)}</span>
-      <span className="stat-label">{label}</span>
-      {note ? <span className="stat-note">{note}</span> : null}
-    </div>
-  );
+  return <div className="glance-figure"><span className="stat-label">{label}</span><span className="glance-value">{fmtCount(value)}</span>{note ? <span className="stat-note">{note}</span> : null}</div>;
 }
 
-function Stat({ value, label, note, tone = 'plain', to }) {
-  const body = (
-    <>
-      <span className="stat-value">{fmtCount(value)}</span>
-      <span className="stat-label">{label}</span>
-      {note ? <span className="stat-note">{note}</span> : null}
-    </>
-  );
-  const className = `stat card stat-${tone}`;
-  return to ? (
-    <Link className={className} to={to}>
-      {body}
-    </Link>
-  ) : (
-    <div className={className}>{body}</div>
-  );
+function Stat({ value, label, note, icon, tone = 'plain', to }) {
+  return <Link className={`stat card stat-${tone}`} to={to}>
+    <div className="stat-top"><span className="stat-label">{label}</span><span className="stat-icon"><Icon name={icon} size={18} /></span></div>
+    <span className="stat-value">{fmtCount(value)}</span>
+    <div className="stat-bottom"><span className="stat-note">{note}</span><Icon name="arrow" size={14} /></div>
+  </Link>;
 }

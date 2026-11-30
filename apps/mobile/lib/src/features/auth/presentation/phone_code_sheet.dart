@@ -27,7 +27,7 @@ Future<String?> provePhoneIfNeeded(
       // Saying so here beats sending the form to be refused for a step this
       // build cannot show.
       throw const PhoneProofException(
-        'This version of Prime Analyst cannot confirm mobile numbers. '
+        'This version of Bizector cannot confirm mobile numbers. '
         'Please update the app.',
       );
     }

@@ -98,7 +98,7 @@ class _AddPhoneScreenState extends ConsumerState<AddPhoneScreen> {
                       admin && waiting
                           ? 'Add your mobile number to start your free trial. '
                               'It starts counting when you connect your first company.'
-                          : 'Prime Analyst now asks every account for a mobile '
+                          : 'Bizector now asks every account for a mobile '
                               'number, so your partner can reach you if anything '
                               'needs setting up.',
                       textAlign: TextAlign.center,

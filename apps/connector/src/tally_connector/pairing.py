@@ -63,7 +63,7 @@ class PendingClaim:
     token: str
     expires_at: datetime
     #: The host the code was opened against. Carried into the QR so the app can
-    #: say "that PC is pointed at a different Prime Analyst server" instead of
+    #: say "that PC is pointed at a different Bizector server" instead of
     #: failing with a code that looks perfectly valid.
     api_host: str
 
@@ -234,7 +234,7 @@ class PairingClient:
                 },
             )
         except httpx.HTTPError as exc:
-            raise PairingError("Could not reach Prime Analyst. Check the internet.") from exc
+            raise PairingError("Could not reach Bizector. Check the internet.") from exc
 
         if response.status_code == 404 and not _has_message(response):
             # A backend from before sign-in existed. The code still works.

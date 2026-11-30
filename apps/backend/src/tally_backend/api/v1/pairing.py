@@ -118,7 +118,7 @@ async def sign_in_claim(
         raise PermissionDenied(
             "temporary password used to adopt a connector",
             user_message=(
-                "Set your own password in the Prime Analyst app first, then sign "
+                "Set your own password in the Bizector app first, then sign "
                 "in here with it."
             ),
         )

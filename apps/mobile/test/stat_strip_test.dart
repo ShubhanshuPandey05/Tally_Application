@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/widgets/cards.dart';
-import 'package:tallyflow/src/core/widgets/charts.dart';
+import 'package:bizector/src/core/widgets/cards.dart';
+import 'package:bizector/src/core/widgets/charts.dart';
 
 void main() {
   testWidgets('a stat carrying only a chip lays out instead of asserting',

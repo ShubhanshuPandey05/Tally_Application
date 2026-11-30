@@ -504,7 +504,7 @@ async def test_the_retired_shared_login_is_shut(demo_app, demo_settings: Setting
     """Its password was published; a deployment that had it must not keep it open."""
     from tally_backend.services.demo import ensure_demo_company
 
-    email, password = "demo@tallyflow.in", "a-published-password"
+    email, password = "demo@bizector.in", "a-published-password"
     async with demo_app.state.session_factory() as session:
         org = await session.scalar(select(Organisation).where(Organisation.is_demo.is_(True)))
         user = User(email=email, password_hash=hash_password(password))

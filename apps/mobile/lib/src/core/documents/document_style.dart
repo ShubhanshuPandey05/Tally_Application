@@ -190,7 +190,7 @@ class DocumentStyle {
         .replaceAll(RegExp(r'\s+'), '-')
         .replaceAll(RegExp(r'-{2,}'), '-')
         .replaceAll(RegExp(r'^-|-$'), '');
-    return safe.isEmpty ? 'prime-analyst' : safe;
+    return safe.isEmpty ? 'bizector' : safe;
   }
 
   /// A thin black rule, the only ornament on a voucher or ledger print.

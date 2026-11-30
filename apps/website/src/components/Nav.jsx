@@ -21,7 +21,7 @@ export default function Nav() {
   return (
     <header className={`nav ${lined ? 'is-lined' : ''}`}>
       <div className="shell nav-inner">
-        <Link to="/" onClick={close} aria-label="Prime Analyst home">
+        <Link to="/" onClick={close} aria-label="Bizector home">
           <Logo />
         </Link>
 

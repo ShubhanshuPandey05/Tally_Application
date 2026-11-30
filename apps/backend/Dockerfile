@@ -28,7 +28,7 @@ RUN python -m pip install --no-cache-dir --upgrade pip \
 # rather than "nobody ran the migrations".
 FROM python:3.12-slim AS migrator
 
-RUN useradd --create-home --uid 10001 tallyflow
+RUN useradd --create-home --uid 10001 bizector
 
 WORKDIR /app
 COPY --from=builder /wheels /wheels
@@ -37,7 +37,7 @@ RUN python -m pip install --no-cache-dir /wheels/*.whl && rm -rf /wheels
 COPY apps/backend/alembic.ini /app/alembic.ini
 COPY apps/backend/migrations /app/migrations
 
-USER tallyflow
+USER bizector
 ENV PYTHONUNBUFFERED=1
 
 # Runs to completion and exits; it is not a service. Compose should treat a
@@ -49,13 +49,13 @@ FROM python:3.12-slim AS runtime
 
 # Never run as root: a request-handling process should not be able to modify
 # its own code, and the container needs nothing outside its virtualenv.
-RUN useradd --create-home --uid 10001 tallyflow
+RUN useradd --create-home --uid 10001 bizector
 
 WORKDIR /app
 COPY --from=builder /wheels /wheels
 RUN python -m pip install --no-cache-dir /wheels/*.whl && rm -rf /wheels
 
-USER tallyflow
+USER bizector
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
@@ -68,7 +68,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/v1/health',timeout=2).status==200 else 1)"
 
 # One worker per container. Connectors hold long-lived WebSockets to a specific
-# process, so scaling means more containers plus TALLYFLOW_REDIS_URL -- forking
+# process, so scaling means more containers plus BIZECTOR_REDIS_URL -- forking
 # workers inside one container would give each fork a different set of sockets
 # and no way to route between them.
 CMD ["uvicorn", "tally_backend.main:create_app", "--factory", \

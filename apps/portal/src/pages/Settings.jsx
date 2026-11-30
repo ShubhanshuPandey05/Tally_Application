@@ -10,7 +10,7 @@ export default function Settings({ me, onUpdated }) {
     <>
       <div className="page-head">
         <h1>Settings</h1>
-        <p className="muted">Your portal account.</p>
+        <p className="muted">Manage your profile, security, and workspace preferences.</p>
       </div>
 
       <section className="card card-pad row" style={{ gap: 14 }}>

@@ -96,6 +96,8 @@ export default function BackendLogs() {
         });
       },
     }).catch((failure) => {
+      // Navigating away or changing a filter cancels the old stream normally.
+      if (controller.signal.aborted || failure?.name === 'AbortError') return;
       toast(`Live tail stopped: ${failure.message}`, 'bad');
       setLive(false);
     });

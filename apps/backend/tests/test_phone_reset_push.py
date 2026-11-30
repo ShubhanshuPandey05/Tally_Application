@@ -38,9 +38,9 @@ PHONE = "+919876543210"
 
 @pytest.fixture
 def settings(settings):
-    settings.firebase_project_id = "prime-analyst-test"
+    settings.firebase_project_id = "bizector-test"
     settings.smtp_host = "smtp.test"
-    settings.smtp_from = "Prime Analyst <no-reply@test>"
+    settings.smtp_from = "Bizector <no-reply@test>"
     return settings
 
 
@@ -189,8 +189,8 @@ _KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 def firebase_token(**overrides: Any) -> str:
     now = int(time.time())
     claims = {
-        "iss": "https://securetoken.google.com/prime-analyst-test",
-        "aud": "prime-analyst-test",
+        "iss": "https://securetoken.google.com/bizector-test",
+        "aud": "bizector-test",
         "sub": "firebase-uid",
         "iat": now,
         "exp": now + 3600,
@@ -204,7 +204,7 @@ def firebase_token(**overrides: Any) -> str:
 
 @pytest.fixture
 def verifier() -> FirebasePhoneVerifier:
-    checker = FirebasePhoneVerifier("prime-analyst-test")
+    checker = FirebasePhoneVerifier("bizector-test")
     # Google's keys stand in for the download, so no test reaches the network.
     checker._keys = {"k1": _KEY.public_key()}
     checker._keys_expire_at = time.monotonic() + 3600

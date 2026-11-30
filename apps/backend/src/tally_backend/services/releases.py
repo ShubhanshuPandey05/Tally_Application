@@ -201,7 +201,7 @@ class ReleaseCatalogue:
                 self._warned_missing = True
                 logger.info(
                     "no release manifest found; version checks are disabled "
-                    "(set TALLYFLOW_RELEASE_MANIFEST_PATH to enable them)"
+                    "(set BIZECTOR_RELEASE_MANIFEST_PATH to enable them)"
                 )
             self._releases = {}
             self._stamp = None

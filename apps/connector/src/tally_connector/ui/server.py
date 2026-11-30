@@ -29,7 +29,7 @@ this port whether or not we ever hand it HTML.
 rebinding turns a loopback server into a remote one, and the check costs a
 string comparison.
 
-**Every call must carry** ``X-TallyFlow-Local``. A cross-origin page cannot set
+**Every call must carry** ``X-Bizector-Local``. A cross-origin page cannot set
 a custom header without a CORS preflight, and this server answers no CORS
 headers at all -- so the preflight fails and the request is never sent. A form
 post, which needs no preflight, cannot set the header either.
@@ -55,7 +55,7 @@ LOOPBACK = "127.0.0.1"
 
 #: Header that a cross-origin page cannot attach. Its presence is the whole
 #: CSRF defence; see the module docstring.
-LOCAL_HEADER = "X-TallyFlow-Local"
+LOCAL_HEADER = "X-Bizector-Local"
 
 #: Bodies are a port number or an empty object. Anything larger is not a button
 #: on this window, and reading it would be reading an attacker's memory budget.
@@ -105,7 +105,7 @@ class _Handler(BaseHTTPRequestHandler):
     # HTTP/1.1 so the window keeps the connection alive between polls; without
     # it every two-second poll is a fresh TCP connection to a local socket.
     protocol_version = "HTTP/1.1"
-    server_version = "TallyFlowConnector"
+    server_version = "BizectorConnector"
     #: Suppresses the default banner, which advertises the Python version to
     #: anything that connects.
     sys_version = ""
@@ -286,7 +286,7 @@ class LocalUiServer:
         # hangs. There is no state on it worth draining.
         self._thread = threading.Thread(
             target=self._server.serve_forever,
-            name="tallyflow-ui",
+            name="bizector-ui",
             daemon=True,
         )
         self._thread.start()

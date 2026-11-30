@@ -229,13 +229,12 @@ class Meter extends StatelessWidget {
   }
 }
 
-/// The Prime Analyst mark: the name on a tile -- heavy "Prime" over light
-/// "Analyst", stretched to one width, with a blue bar beneath.
+/// The Bizector mark: a yellow bowl laid over a blue one into a B, butter
+/// where they cross, on the app's black tile.
 ///
-/// Drawn from outlines rather than set in a font or loaded as an image: it has
-/// to appear on the days the shop's connection is down, and Sora is not a font
-/// the app otherwise carries. The outlines are generated from the same file as
-/// the launcher icon (`tools/brand/wordmark.py`), so the mark in here is the
+/// Drawn from outlines rather than loaded as an image: it has to appear on the
+/// days the shop's connection is down. The outlines are generated from the same
+/// file as the launcher icon (`tools/brand/mark.py`), so the mark in here is the
 /// mark on the home screen.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 72, this.inverted = false});
@@ -244,7 +243,7 @@ class BrandMark extends StatelessWidget {
 
   /// A white tile instead of a black one. For light surfaces that already
   /// have a dark element on them, where a second black block would be one too
-  /// many.
+  /// many. The B keeps its colours on both.
   final bool inverted;
 
   static const Color _ink = Color(0xFF0E0F11);
@@ -261,30 +260,22 @@ class BrandMark extends StatelessWidget {
             ? Border.all(color: const Color(0xFFDCDDE3))
             : null,
       ),
-      child: CustomPaint(
-        painter: _WordmarkPainter(
-          ink: inverted ? _ink : Colors.white,
-          // Two blues, because the bar has to hold against the tile behind
-          // it: the app's primary on white, and the lighter chart blue on
-          // black, where the primary is too dark to read.
-          bar: inverted ? const Color(0xFF2D5BFF) : const Color(0xFF6887FF),
-        ),
-      ),
+      child: const CustomPaint(painter: _MarkPainter()),
     );
   }
 }
 
-/// The name and the bar, in the 512-unit square `tools/brand/icon.py` draws in.
-class _WordmarkPainter extends CustomPainter {
-  const _WordmarkPainter({required this.ink, required this.bar});
-
-  final Color ink;
-  final Color bar;
+/// The B, in the 512-unit square `tools/brand/icon.py` draws in.
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter();
 
   /// Built once: the outlines never change, and this paints on every frame
   /// the shell's rail animates.
-  static final Path _letters = _outline(brandPrime)
-    ..addPath(_outline(brandAnalyst), Offset.zero);
+  static final List<(Path, Paint)> _shapes = <(Path, Paint)>[
+    (_outline(brandBottom), Paint()..color = const Color(brandBottomColour)),
+    (_outline(brandTop), Paint()..color = const Color(brandTopColour)),
+    (_outline(brandOverlap), Paint()..color = const Color(brandOverlapColour)),
+  ];
 
   static Path _outline(List<double> data) {
     final Path path = Path();
@@ -314,21 +305,15 @@ class _WordmarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double unit = size.shortestSide / 512;
     canvas
       ..save()
-      ..scale(unit)
-      ..drawPath(_letters, Paint()..color = ink)
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(brandBar[0], brandBar[1], brandBar[2], brandBar[3]),
-          Radius.circular(brandBar[4]),
-        ),
-        Paint()..color = bar,
-      )
-      ..restore();
+      ..scale(size.shortestSide / 512);
+    for (final (Path path, Paint paint) in _shapes) {
+      canvas.drawPath(path, paint);
+    }
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_WordmarkPainter old) => old.ink != ink || old.bar != bar;
+  bool shouldRepaint(_MarkPainter old) => false;
 }

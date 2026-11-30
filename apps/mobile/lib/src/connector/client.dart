@@ -33,7 +33,7 @@ class ConnectorClient {
   /// It is the connector's CSRF defence, not ours -- but it is why the window
   /// can share a port with a browser that is also on this machine without a
   /// tab being able to press these buttons.
-  static const String _localHeader = 'X-TallyFlow-Local';
+  static const String _localHeader = 'X-Bizector-Local';
 
   /// The connector's current state.
   ///

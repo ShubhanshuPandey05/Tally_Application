@@ -1,6 +1,6 @@
 """The demo company's books: invented, coherent, and the same every time.
 
-A prospective customer should be able to open Prime Analyst and see what it does
+A prospective customer should be able to open Bizector and see what it does
 before they own a copy of TallyPrime, let alone install a connector. That means
 a set of books with nothing behind it -- no shop, no PC, no gateway.
 
@@ -475,7 +475,7 @@ def build_books(*, books_from: date, upto: date) -> DemoBooks:
 def _post_day(books: _Books, day: date) -> None:
     # Seeded with the date alone, so a day's trade is the same however many
     # times the books are rebuilt and whichever process rebuilds them.
-    rng = random.Random(f"tallyflow-demo|{day.isoformat()}")
+    rng = random.Random(f"bizector-demo|{day.isoformat()}")
     closed = day.weekday() == 6
 
     if not closed:

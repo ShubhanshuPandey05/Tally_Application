@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, query } from '../api.js';
+import Icon from '../components/Icon.jsx';
 import {
   Empty,
   Loading,
@@ -10,7 +11,7 @@ import {
   useLoad,
   useToast,
 } from '../components/ui.jsx';
-import { fmtAgo, fmtDate } from '../format.js';
+import { fmtAgo, fmtDate, initials } from '../format.js';
 import AccountDrawer from './AccountDrawer.jsx';
 import './accounts.css';
 
@@ -43,6 +44,8 @@ export default function Accounts({ me, onCounts }) {
   // Owners only: a partner's list is already just their own.
   const partnerFilter = me.role === 'owner' ? params.get('partner') || '' : '';
   const [search, setSearch] = useState(params.get('q') || '');
+  const searchParam = params.get('q') || '';
+  useEffect(() => setSearch(searchParam), [searchParam]);
   const settled = useDebounced(search);
 
   const accounts = useLoad(
@@ -116,12 +119,12 @@ export default function Accounts({ me, onCounts }) {
       <div className="page-head">
         <h1>Accounts</h1>
         <p className="muted">
-          Every business is its own onboarding request. Approving one is where its
-          limits are set.
+          Manage your businesses, review signups, and keep every subscription on track.
         </p>
       </div>
 
-      <div className="row wrap" style={{ gap: 10 }}>
+      <section className="card accounts-card">
+      <div className="accounts-tabs">
         <Segmented
           ariaLabel="Filter by status"
           options={TABS}
@@ -129,6 +132,15 @@ export default function Accounts({ me, onCounts }) {
           // All is the default, so it is the one that leaves the URL clean.
           onChange={(value) => setParam('status', value === 'all' ? '' : value)}
         />
+      </div>
+      <div className="accounts-toolbar">
+        <div className="accounts-search">
+          <Icon name="search" size={17} />
+          <input className="input" type="search" aria-label="Search business name"
+            placeholder="Search business name…" value={search}
+            onChange={(event) => { setSearch(event.target.value); setParam('q', event.target.value); }} />
+        </div>
+        <span className="grow" />
         {me.role === 'owner' ? (
           <select
             className="select"
@@ -146,21 +158,9 @@ export default function Accounts({ me, onCounts }) {
             ))}
           </select>
         ) : null}
-        <span className="grow" />
-        <input
-          className="input"
-          style={{ maxWidth: 260 }}
-          type="search"
-          placeholder="Search business name…"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setParam('q', event.target.value);
-          }}
-        />
+        <button type="button" className="btn icon-button" aria-label="Refresh accounts" title="Refresh accounts" disabled={accounts.loading} onClick={accounts.reload}><Icon name="refresh" /></button>
       </div>
 
-      <section className="card">
         {accounts.loading && !accounts.data ? (
           <Loading />
         ) : accounts.error ? (
@@ -193,8 +193,10 @@ export default function Accounts({ me, onCounts }) {
                     onClick={() => setParam('open', account.id)}
                   >
                     <td>
-                      <div className="stack">
-                        <strong>{account.name}</strong>
+                      <div className="row">
+                        <span className="business-avatar">{initials(account.name)}</span>
+                        <div className="stack">
+                        <button type="button" className="account-name" onClick={(event) => { event.stopPropagation(); setParam('open', account.id); }}>{account.name}</button>
                         <span className="dim" style={{ fontSize: 12 }}>
                           {account.admins[0]
                             ? [account.admins[0].email, account.admins[0].phone]
@@ -202,6 +204,7 @@ export default function Accounts({ me, onCounts }) {
                                 .join(' · ')
                             : 'no admin has signed in yet'}
                         </span>
+                        </div>
                       </div>
                     </td>
                     <td><StatusPill account={account} /></td>
@@ -235,6 +238,7 @@ export default function Accounts({ me, onCounts }) {
             </table>
           </div>
         )}
+        <div className="accounts-footer"><span>{accounts.loading ? 'Updating accounts…' : accounts.error ? 'Accounts unavailable' : `Showing ${accounts.data?.length || 0} accounts${accounts.data?.length === 200 ? ' · Refine your search to find more' : ''}`}</span><span>Select a business to manage its account <Icon name="arrow" size={13} /></span></div>
       </section>
 
       {selected ? (

@@ -33,9 +33,9 @@ export default function Footer() {
       </div>
 
       <div className="shell foot-bar">
-        <span>© {new Date().getFullYear()} Prime Analyst</span>
+        <span>© {new Date().getFullYear()} Bizector</span>
         <span>
-          TallyPrime is a trademark of Tally Solutions Pvt. Ltd. Prime Analyst is an
+          TallyPrime is a trademark of Tally Solutions Pvt. Ltd. Bizector is an
           independent product and is not affiliated with Tally Solutions.
         </span>
       </div>

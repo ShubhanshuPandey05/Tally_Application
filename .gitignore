@@ -68,3 +68,8 @@ deploy/prod/prod.env
 # icon. Regenerated on demand and full of browser state; nothing to keep.
 tools/brand/.chrome-profile/
 tmp
+
+# Local copies of databases and pairing files. They hold books and connector
+# secrets, and `run.py prod` stages with `git add -A`.
+*.bak
+*.bak-*

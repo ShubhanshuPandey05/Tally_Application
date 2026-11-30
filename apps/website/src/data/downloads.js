@@ -16,15 +16,15 @@
 export const PUBLISHED = {
   connector: {
     version: '0.11.0',
-    file: 'PrimeAnalystConnector-Setup-0.11.0.exe',
-    url: '/downloads/PrimeAnalystConnector-Setup-0.11.0.exe',
+    file: 'BizectorConnector-Setup-0.11.0.exe',
+    url: '/downloads/BizectorConnector-Setup-0.11.0.exe',
     size_bytes: 49521121,
     sha256: '45a1bc16af4a48f8aa7576de4f96c60816f214438e4c19fa68d1184ac428ee3f',
   },
   android: {
     version: '0.14.0',
-    file: 'PrimeAnalyst-0.14.0.apk',
-    url: '/downloads/PrimeAnalyst-0.14.0.apk',
+    file: 'Bizector-0.14.0.apk',
+    url: '/downloads/Bizector-0.14.0.apk',
     size_bytes: 38437504,
     sha256: 'f9c8c252739ff79c4faba71a68653d8bbd57d1dbf430f6020f495048a56ee761',
   },

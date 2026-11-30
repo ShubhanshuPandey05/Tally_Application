@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/documents/amount_in_words.dart';
-import 'package:tallyflow/src/core/documents/document_style.dart';
-import 'package:tallyflow/src/core/documents/statement_document.dart';
-import 'package:tallyflow/src/core/documents/voucher_document.dart';
-import 'package:tallyflow/src/core/network/api_client.dart';
-import 'package:tallyflow/src/features/reports/domain/drilldown.dart';
+import 'package:bizector/src/core/documents/amount_in_words.dart';
+import 'package:bizector/src/core/documents/document_style.dart';
+import 'package:bizector/src/core/documents/statement_document.dart';
+import 'package:bizector/src/core/documents/voucher_document.dart';
+import 'package:bizector/src/core/network/api_client.dart';
+import 'package:bizector/src/features/reports/domain/drilldown.dart';
 
 import 'support/fixtures.dart';
 

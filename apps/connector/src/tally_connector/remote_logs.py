@@ -2,7 +2,7 @@
 
 The connector runs unattended on a shop's PC. When something goes wrong the
 person who can fix it is not in the building, and the file in
-``%PROGRAMDATA%\\TallyFlow\\logs`` might as well not exist -- asking a shop owner
+``%PROGRAMDATA%\\Bizector\\logs`` might as well not exist -- asking a shop owner
 to find it, zip it and email it is a support call that ends in "never mind".
 So the log comes to us.
 

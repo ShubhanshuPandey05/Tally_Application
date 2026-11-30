@@ -7,14 +7,14 @@ const NODES = [
   {
     icon: 'phone',
     tint: '',
-    title: 'Prime Analyst app',
+    title: 'Bizector app',
     where: 'Your phone',
     note: 'Never talks to Tally directly.',
   },
   {
     icon: 'cloud',
     tint: 'tile-violet',
-    title: 'Prime Analyst server',
+    title: 'Bizector server',
     where: 'Sign-in, stored figures',
     note: 'Holds no password and no pairing secret in the clear.',
   },

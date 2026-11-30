@@ -2,7 +2,7 @@
 
 Every other test builds ``Settings(...)`` directly with real Python objects,
 which skips the environment parsing entirely. That gap let a boot-time crash
-sit undetected: ``TALLYFLOW_SECRET_KEYS=key1,key2`` -- the form documented in
+sit undetected: ``BIZECTOR_SECRET_KEYS=key1,key2`` -- the form documented in
 `.env.example` -- was JSON-decoded by pydantic-settings before any validator
 ran, so the process died with a JSONDecodeError on start. It was found by
 running the server for real, not by the suite.
@@ -17,14 +17,14 @@ from tally_backend.config import Settings
 
 @pytest.fixture
 def env(monkeypatch):
-    """A clean TALLYFLOW_* environment with no .env file interference."""
+    """A clean BIZECTOR_* environment with no .env file interference."""
     for key in list(__import__("os").environ):
-        if key.startswith("TALLYFLOW_"):
+        if key.startswith("BIZECTOR_"):
             monkeypatch.delenv(key, raising=False)
 
     def _set(**values: str) -> Settings:
         for name, value in values.items():
-            monkeypatch.setenv(f"TALLYFLOW_{name.upper()}", value)
+            monkeypatch.setenv(f"BIZECTOR_{name.upper()}", value)
         return Settings(_env_file=None)
 
     return _set
@@ -47,10 +47,10 @@ def test_blank_and_padded_entries_are_dropped(env) -> None:
 
 
 def test_cors_origins_parse_the_same_way(env) -> None:
-    settings = env(cors_origins="https://app.tallyflow.in,https://staging.tallyflow.in")
+    settings = env(cors_origins="https://app.bizector.in,https://staging.bizector.in")
     assert settings.cors_origins == [
-        "https://app.tallyflow.in",
-        "https://staging.tallyflow.in",
+        "https://app.bizector.in",
+        "https://staging.bizector.in",
     ]
 
 
@@ -75,7 +75,7 @@ def test_scalars_still_come_from_the_environment(env) -> None:
 
 
 def test_prod_refuses_to_start_without_a_real_jwt_secret(env) -> None:
-    with pytest.raises(ValueError, match="TALLYFLOW_JWT_SECRET"):
+    with pytest.raises(ValueError, match="BIZECTOR_JWT_SECRET"):
         env(environment="prod", jwt_secret="short")
 
 
@@ -89,9 +89,9 @@ def test_the_documented_env_file_boots(env, tmp_path) -> None:
 
     example = Path(__file__).resolve().parents[1] / ".env.example"
     filled = example.read_text(encoding="utf-8").replace(
-        "TALLYFLOW_JWT_SECRET=", "TALLYFLOW_JWT_SECRET=" + "x" * 48
+        "BIZECTOR_JWT_SECRET=", "BIZECTOR_JWT_SECRET=" + "x" * 48
     ).replace(
-        "TALLYFLOW_SECRET_KEYS=", "TALLYFLOW_SECRET_KEYS=key-one,key-two"
+        "BIZECTOR_SECRET_KEYS=", "BIZECTOR_SECRET_KEYS=key-one,key-two"
     )
     target = tmp_path / ".env"
     target.write_text(filled, encoding="utf-8")

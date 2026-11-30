@@ -968,7 +968,7 @@ class _NoCompaniesScreen extends ConsumerWidget {
         appBar: AppBar(
           leading: const ProfileButton(),
           titleSpacing: 0,
-          title: const Text('Prime Analyst'),
+          title: const Text('Bizector'),
         ),
         body: EmptyState(
           icon: subscription.isAwaitingApproval
@@ -980,7 +980,7 @@ class _NoCompaniesScreen extends ConsumerWidget {
           // The server's wording, not a second version of it written here.
           message: user?.role.isAdmin ?? false
               ? subscription.message
-              : 'Ask an admin of this business to set up Prime Analyst. '
+              : 'Ask an admin of this business to set up Bizector. '
                   'Your reports appear here as soon as they do.',
         ),
       );
@@ -991,7 +991,7 @@ class _NoCompaniesScreen extends ConsumerWidget {
         appBar: AppBar(
           leading: const ProfileButton(),
           titleSpacing: 0,
-          title: const Text('Prime Analyst'),
+          title: const Text('Bizector'),
         ),
         body: const EmptyState(
           icon: Icons.folder_off_outlined,
@@ -1006,12 +1006,12 @@ class _NoCompaniesScreen extends ConsumerWidget {
       appBar: AppBar(
           leading: const ProfileButton(),
           titleSpacing: 0,
-          title: const Text('Prime Analyst'),
+          title: const Text('Bizector'),
         ),
       body: EmptyState(
         icon: Icons.desktop_windows_outlined,
         title: 'Connect your Tally PC',
-        message: 'Install the Prime Analyst Connector on the computer running '
+        message: 'Install the Bizector Connector on the computer running '
             'TallyPrime. It reads your data and sends it here -- your PC never '
             'has to be exposed to the internet.',
         action: Column(

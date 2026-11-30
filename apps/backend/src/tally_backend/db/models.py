@@ -113,7 +113,7 @@ class Role(StrEnum):
 
 
 class PlatformRole(StrEnum):
-    """Authority over the *business* of Prime Analyst, not over anybody's books.
+    """Authority over the *business* of Bizector, not over anybody's books.
 
     Deliberately a second ladder rather than two more rungs on :class:`Role`.
     A channel partner outranks a shop's admin over that shop's subscription and
@@ -182,7 +182,7 @@ class PlatformUser(Base, TimestampMixin):
 
 
 class OrgStatus(StrEnum):
-    """Where an organisation sits with the people who run Prime Analyst.
+    """Where an organisation sits with the people who run Bizector.
 
     A signup does not provision itself. Anyone can install the app, create an
     account and sign in -- but until somebody in the management portal says how
@@ -1394,7 +1394,7 @@ class ConnectorLog(Base):
 
     This is the support view's reason to exist: when a shop rings up, the person
     who can help is not in the building, and asking an owner to find
-    ``%PROGRAMDATA%\TallyFlow\logs`` and email it is a support call that ends in
+    ``%PROGRAMDATA%\Bizector\logs`` and email it is a support call that ends in
     "never mind". So the connector ships its log over the socket it already
     holds open.
 

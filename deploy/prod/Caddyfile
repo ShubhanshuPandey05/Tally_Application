@@ -4,9 +4,9 @@
 # certificate for each on its own, provided every A record points here and
 # ports 80 and 443 are open.
 #
-#   tallyflow.jsrprimesolution.com      marketing site + /downloads
-#   api-tallyflow.jsrprimesolution.com  the API and the connector WebSocket
-#   pd-tallyflow.jsrprimesolution.com   the management portal
+#   bizector.jsrprimesolution.com      marketing site + /downloads
+#   api-bizector.jsrprimesolution.com  the API and the connector WebSocket
+#   pd-bizector.jsrprimesolution.com   the management portal
 #
 # ---------------------------------------------------------------------------
 # Why /v1 is proxied on all three, not just on the API host
@@ -54,17 +54,7 @@
 # installer -- so it is the one hostname that cannot change without re-issuing
 # artefacts to every customer.
 # ---------------------------------------------------------------------------
-# The retired name is served alongside the current one, NOT redirected to it.
-# A connector holds a WebSocket, and a redirect is not something a WebSocket
-# upgrade survives -- so the old name has to be a real address on this stack
-# until the fleet has left it. An installed connector keeps the address it was
-# paired with (the installer preserves connector.json on an upgrade) and moves
-# itself on the first start after taking a build that carries the rename --
-# RENAMED_HOSTS in tally_connector/config.py.
-#
-# DELETE THE LEGACY NAME, HERE AND FROM DNS, once no connector dials it. This
-# block's access log is how you know: filter it by host.
-{$TALLYFLOW_API_HOST}, api-tallyflow.theshubhanshu.dev {
+{$BIZECTOR_API_HOST} {
 	encode zstd gzip
 
 	handle /v1/* {
@@ -75,7 +65,7 @@
 	# into a browser, or a scanner. Send them to the site rather than serving a
 	# bare 404 that reads as "the API is down".
 	handle {
-		redir https://{$TALLYFLOW_SITE_HOST}{uri} temporary
+		redir https://{$BIZECTOR_SITE_HOST}{uri} temporary
 	}
 
 	import hardening
@@ -89,10 +79,7 @@
 # ---------------------------------------------------------------------------
 # The marketing site and the downloads. The public face.
 # ---------------------------------------------------------------------------
-# The retired name, kept for the same window as the API's. Download links
-# already handed out name it, and an old connector's manifest fetch is
-# redirected here from the API host. Delete it with the other one.
-{$TALLYFLOW_SITE_HOST}, tallyflow.theshubhanshu.dev {
+{$BIZECTOR_SITE_HOST} {
 	encode zstd gzip
 
 	# The hero prints four aggregate counts from /v1/public/stats, fetched with
@@ -128,7 +115,7 @@
 # ---------------------------------------------------------------------------
 # The management portal. Staff and channel partners only.
 # ---------------------------------------------------------------------------
-{$TALLYFLOW_PORTAL_HOST} {
+{$BIZECTOR_PORTAL_HOST} {
 	encode zstd gzip
 
 	# Same-origin with the portal bundle. See the block comment at the top --

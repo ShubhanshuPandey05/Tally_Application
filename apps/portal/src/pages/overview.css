@@ -1,82 +1,82 @@
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
-  gap: 12px;
-}
-
-.stat {
-  padding: 15px 17px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  text-decoration: none;
-  color: inherit;
-  transition: border-color .12s, box-shadow .12s;
-}
-a.stat:hover { border-color: var(--ink-3); box-shadow: var(--shadow-2); }
-a.stat:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-
-.stat-value {
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -.02em;
-  line-height: 1.15;
-  /* Proportional, not tabular: a lone figure at this size set in tabular
-     digits gives "111" the width of "000" and looks loose. Columns keep them. */
-}
-.stat-label { font-size: 12.5px; color: var(--ink-2); font-weight: 550; }
-.stat-note { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
-
-/* Colour only where it means something. A dashboard where every tile is
-   tinted teaches the reader to ignore the tint, and then the amber one --
-   the only tile anybody has to act on -- stops being visible. */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+.stat { padding: 22px; display: flex; flex-direction: column; gap: 7px; text-decoration: none; color: inherit; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+a.stat:hover { border-color: var(--accent); box-shadow: var(--shadow-2); }
+.stat-value { font-size: 32px; font-weight: 600; letter-spacing: -1.4px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 11px; color: var(--ink-3); font-weight: 500; }
+.stat-note { font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
 .stat-wait .stat-value { color: var(--wait); }
-.stat-wait { border-color: color-mix(in srgb, var(--wait) 35%, var(--line)); }
-.stat-ok   .stat-value { color: var(--ok); }
+.stat-ok .stat-value { color: var(--ok); }
 .stat-stop .stat-value { color: var(--stop); }
 .stat-accent .stat-value { color: var(--accent); }
-
-
-/* ---- Usage at a glance -------------------------------------------- */
-
-.glance { display: flex; flex-direction: column; gap: 22px; }
-
-/* Figures in one ruled row rather than six more cards: the tiles at the top
-   of the page are the things to act on, and a second grid of identical boxes
-   would make this read as more of the same. */
-.glance-figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 16px 20px;
-}
-.glance-figure { display: flex; flex-direction: column; gap: 1px; }
-.glance-value { font-size: 22px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
-
-.glance-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(220px, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-@media (max-width: 1000px) {
-  .glance-split { grid-template-columns: minmax(0, 1fr); }
-}
-
-.glance-list { list-style: none; margin: 0; padding: 0; font-size: 13px; }
-.glance-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
-}
-.glance-list li:last-child { border-bottom: 0; }
-.glance-name {
-  font-weight: 600;
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.glance-name:hover { color: var(--accent); }
+.overview-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.overview-stats .stat { padding: 19px 21px 17px; gap: 13px; }
+.stat-top, .stat-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stat-top .stat-label { color: var(--ink-2); font-size: 12px; }
+.stat-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-3); }
+.stat-wait .stat-icon { color: var(--wait); background: var(--wait-soft); }
+.stat-bottom > .icon { color: var(--ink-3); }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr); gap: 24px; align-items: start; }
+.overview-grid > .card { min-width: 0; }
+.overview-grid .card-pad { padding: 22px 24px; }
+.section-sub { font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+.period-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-2); font-size: 10px; white-space: nowrap; }
+.glance-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 24px 23px; }
+.glance-figure { display: flex; flex-direction: column; gap: 5px; padding: 0 20px; border-right: 1px solid var(--line); }
+.glance-figure:first-child { padding-left: 0; }
+.glance-figure:last-child { border-right: 0; }
+.glance-value { font-size: 27px; font-weight: 600; line-height: 1.2; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.engagement-chart { padding: 0 24px 15px; }
+.chart-caption { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 26px; font-size: 10px; }
+.chart-caption > span { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-3); }
+.chart-caption i { width: 7px; height: 7px; border-radius: 2px; background: var(--chart); }
+.engagement-chart .chart-table { margin-top: 17px; }
+.engagement-chart .chart-table summary { font-size: 10px; color: var(--ink-3); }
+.tracking-note { color: var(--ink-3); font-size: 10px; margin: 8px 0 0; }
+.engagement-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); font-size: 10px; color: var(--ink-3); }
+.engagement-footer strong { font-weight: 600; color: var(--ink); margin-right: 3px; }
+.health-summary { display: flex; justify-content: center; padding: 3px 0 21px; }
+.health-ring { width: 150px; height: 150px; border-radius: 50%; padding: 13px; transform: rotate(-90deg); }
+.health-ring > div { border-radius: 50%; width: 100%; height: 100%; background: var(--surface); display: flex; flex-direction: column; justify-content: center; align-items: center; transform: rotate(90deg); }
+.health-ring strong { font-size: 30px; font-weight: 600; letter-spacing: -1px; }
+.health-ring span { font-size: 10px; color: var(--ink-3); }
+.health-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 24px; padding: 0 24px 23px; font-size: 11px; }
+.health-legend > a, .health-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.health-legend > a { text-decoration: none; }
+.health-legend > a:hover span { color: var(--accent); }
+.health-legend span { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-3); }
+.health-legend i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.health-legend strong { font-weight: 600; }
+.health-footer { padding: 15px 24px; border-top: 1px solid var(--line); font-size: 11px; }
+.health-footer > span { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); }
+.health-action { text-decoration: none; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.health-action:hover { background: var(--surface-2); }
+.health-action > strong { display: flex; gap: 8px; align-items: center; }
+.health-action.needs-attention { background: var(--wait-soft); }
+.health-action.needs-attention > span, .health-action.needs-attention > strong { color: var(--wait); }
+.count-badge { display: inline-flex; vertical-align: middle; margin-left: 6px; border-radius: 5px; padding: 2px 6px; font-size: 10px; background: var(--wait-soft); color: var(--wait); }
+.business-avatar { width: 34px; height: 34px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); border-radius: 8px; display: grid; place-items: center; font-size: 10px; font-weight: 600; flex: none; }
+.queue-table .table-link { font-size: 11.5px; }
+.queue-table .table-secondary { font-size: 10px; }
+.queue-table td { font-size: 11px; }
+.queue-table .pill { font-size: 10px; }
+.queue-clear { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 34px 24px 40px; text-align: center; gap: 9px; }
+.queue-clear h3 { font-size: 14px; }
+.queue-clear p { color: var(--ink-3); font-size: 12px; max-width: 300px; margin: 0 0 6px; }
+.empty-icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 50%; color: var(--ink-3); margin-bottom: 5px; }
+.card-foot { padding: 15px 24px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 10px; }
+.card-foot.text-link { display: flex; width: 100%; justify-content: space-between; color: var(--accent); }
+.active-list { list-style: none; padding: 0 24px 7px; margin: 0; }
+.active-list li { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.active-list li:last-child { border-bottom: 0; }
+.rank { font-size: 10px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.active-list .table-link { font-size: 11px; overflow-wrap: anywhere; }
+.active-list .stack { gap: 9px; }
+.activity-track { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; max-width: 130px; }
+.activity-track span { display: block; height: 100%; border-radius: inherit; background: var(--chart-muted); }
+.active-days { white-space: nowrap; font-size: 9px; color: var(--ink-3); }
+.active-days strong { font-size: 11px; color: var(--ink); }
+.is-spinning { animation: spin 1s linear infinite; }
+@media (max-width: 1200px) { .overview-stats .stat { padding: 16px; } .overview-grid { grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr); gap: 18px; } .overview-grid .card-pad { padding: 20px; } .period-chip { font-size: 9px; } .usage-glance > .row-between { flex-wrap: wrap; } }
+@media (max-width: 1050px) { .overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .overview-grid { grid-template-columns: minmax(0, 1fr); } .health-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); } .health-card { display: grid; grid-template-columns: 190px 1fr; } .health-card > .card-pad, .health-footer { grid-column: 1 / -1; } .health-summary { padding: 0 20px 22px; } .health-legend { align-content: center; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .overview-stats .stat { padding: 15px; gap: 10px; } .stat-top { align-items: flex-start; } .stat-top .stat-label { font-size: 11px; } .stat-icon { width: 25px; height: 25px; border-radius: 6px; } .stat-icon .icon { width: 14px; height: 14px; } .stat-value { font-size: 28px; } .stat-bottom > .icon { display: none; } .stat-note { font-size: 10px; } .health-card { display: block; } .health-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } .glance-figures { padding: 0 18px 22px; } .glance-figure { padding: 0 12px; } .glance-figure .stat-label { font-size: 10px; } .glance-value { font-size: 24px; } .engagement-chart { padding: 0 18px 15px; } .engagement-footer { padding: 15px 18px; gap: 8px; } .card-foot { padding: 15px 18px; } .queue-table { min-width: 550px; } }
+@media (prefers-reduced-motion: reduce) { .is-spinning { animation: none; } }

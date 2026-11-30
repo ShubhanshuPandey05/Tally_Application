@@ -191,7 +191,7 @@ def test_unregister_tolerates_a_task_that_was_never_registered() -> None:
 
 def test_task_status_reads_the_state() -> None:
     runner = RecordingRunner(
-        stdout="Folder: \\\nTaskName:  \\TallyFlow Connector\nStatus:    Running\n"
+        stdout="Folder: \\\nTaskName:  \\Bizector Connector\nStatus:    Running\n"
     )
     assert install.task_status(runner) == "Running"
 
@@ -209,14 +209,14 @@ def test_task_status_is_none_when_not_registered() -> None:
 def test_reads_the_installers_pairing_file(tmp_path: Path) -> None:
     path = tmp_path / "pairing.txt"
     path.write_text(
-        "id=cn_123\nsecret=abc123\nbackend_url=wss://api.tallyflow.app/v1/connector\n",
+        "id=cn_123\nsecret=abc123\nbackend_url=wss://api-bizector.jsrprimesolution.com/v1/connector\n",
         encoding="utf-8",
     )
 
     assert install.read_pairing_file(path) == {
         "id": "cn_123",
         "secret": "abc123",
-        "backend_url": "wss://api.tallyflow.app/v1/connector",
+        "backend_url": "wss://api-bizector.jsrprimesolution.com/v1/connector",
     }
 
 
@@ -254,7 +254,7 @@ def test_logs_go_to_the_users_local_appdata(monkeypatch, tmp_path: Path) -> None
     # Not the install directory: a machine-wide install lands in Program Files,
     # where a limited user cannot create a log file.
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    assert install.default_log_dir() == tmp_path / "TallyFlow Connector" / "logs"
+    assert install.default_log_dir() == tmp_path / "Bizector Connector" / "logs"
 
 
 def test_prefers_the_windowless_executable(tmp_path: Path) -> None:

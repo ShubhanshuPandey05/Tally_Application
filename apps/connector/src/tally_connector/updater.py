@@ -478,4 +478,4 @@ def default_download_dir() -> Path:
     """
     local = os.environ.get("LOCALAPPDATA")
     root = Path(local) if local else Path(tempfile.gettempdir())
-    return root / "TallyFlow Connector" / "updates"
+    return root / "Bizector Connector" / "updates"

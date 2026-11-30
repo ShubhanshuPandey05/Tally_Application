@@ -43,11 +43,11 @@ export default function Partners({ me }) {
         <div className="stack">
           <h1>Partners</h1>
           <p className="muted">
-            Who can sign in here. A partner sees only the accounts assigned to them.
+            Manage your team’s portal access and account assignments.
           </p>
         </div>
         <button className="btn btn-primary" type="button" onClick={() => setAdding(true)}>
-          Add someone
+          Add partner
         </button>
       </div>
 

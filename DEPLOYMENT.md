@@ -1,4 +1,4 @@
-# Deploying Prime Analyst
+# Deploying Bizector
 
 Step-by-step for the things that live on servers: the **backend API**
 (`apps/backend`), the **marketing website** (`apps/website`) and the
@@ -31,14 +31,15 @@ compiled artefacts that customers install:
 
 | Hostname | Serves | Example |
 |---|---|---|
-| API | Backend, HTTPS + WebSocket | `api.tallyflow.app` |
-| Website | Static site + `/downloads` | `tallyflow.app` |
+| API | Backend, HTTPS + WebSocket | `api-bizector.jsrprimesolution.com` |
+| Website | Static site + `/downloads` | `bizector.jsrprimesolution.com` |
 
-The repository currently contains **two different placeholder domains** —
-`api.tallyflow.app` in `apps/connector/installer/tallyflow-connector.iss:27` and
-`api.tallyflow.in` in the `run.py` docstring. Pick one and make it consistent
-before building anything a customer will install; a connector pointed at a
-hostname you don't own is an installer you have to re-issue.
+The repository is set up for these two, plus `pd-bizector.jsrprimesolution.com`
+for the portal and `uat-bizector.jsrprimesolution.com` for UAT. They appear in
+`apps/connector/installer/bizector-connector.iss`, `run.py`, the app's fallback
+in `app_config.dart` and the website's `site.js` -- change all of them together,
+and before building anything a customer will install: a connector pointed at a
+hostname you don't serve is an installer you have to re-issue.
 
 ### What you need
 
@@ -62,7 +63,7 @@ Two facts shape most of what follows:
    That is why there is one uvicorn worker per container, why more capacity means
    more containers rather than more workers, and why a second replica requires
    Redis.
-2. **Losing `TALLYFLOW_SECRET_KEYS` means every customer must re-pair their
+2. **Losing `BIZECTOR_SECRET_KEYS` means every customer must re-pair their
    connector.** It encrypts pairing secrets at rest. Back it up somewhere other
    than the database — that separation is the entire point.
 
@@ -76,7 +77,7 @@ Create a Postgres database and a role for the app. Note the connection string;
 the backend needs the **asyncpg** driver in the URL or preflight fails:
 
 ```
-postgresql+asyncpg://tallyflow:<password>@db-host:5432/tallyflow
+postgresql+asyncpg://bizector:<password>@db-host:5432/bizector
 ```
 
 Require TLS to the database if your provider offers it. Turn on automated
@@ -88,16 +89,16 @@ Two secrets, generated once, then stored in your platform's secret manager
 (never in the image, never in git):
 
 ```bash
-python -c "import secrets; print('TALLYFLOW_JWT_SECRET=' + secrets.token_urlsafe(48))"
-python -c "import secrets; print('TALLYFLOW_SECRET_KEYS=' + secrets.token_urlsafe(48))"
+python -c "import secrets; print('BIZECTOR_JWT_SECRET=' + secrets.token_urlsafe(48))"
+python -c "import secrets; print('BIZECTOR_SECRET_KEYS=' + secrets.token_urlsafe(48))"
 ```
 
 Both matter, and they fail differently:
 
-- **`TALLYFLOW_JWT_SECRET`** — if unset, the backend invents one per process. The
+- **`BIZECTOR_JWT_SECRET`** — if unset, the backend invents one per process. The
   symptom is not an error; it is users being signed out on every restart, and
   every replica rejecting tokens issued by every other replica.
-- **`TALLYFLOW_SECRET_KEYS`** — if unset, connector secrets fall back to being
+- **`BIZECTOR_SECRET_KEYS`** — if unset, connector secrets fall back to being
   encrypted with the JWT secret, so rotating the JWT secret silently orphans the
   entire connector fleet. Set it explicitly. Store a copy offline.
 
@@ -109,10 +110,10 @@ key is stored only wrapped by one AWS KMS key. The API refuses to start in prod
 without it. Create it once, in the region the server runs in:
 
 ```bash
-aws kms create-key --description "Prime Analyst customer data" \
+aws kms create-key --description "Bizector customer data" \
     --key-usage ENCRYPT_DECRYPT --key-spec SYMMETRIC_DEFAULT
 aws kms enable-key-rotation --key-id <KeyId from above>
-aws kms create-alias --alias-name alias/prime-analyst-data --target-key-id <KeyId>
+aws kms create-alias --alias-name alias/bizector-data --target-key-id <KeyId>
 ```
 
 Give the server permission to use it and nothing else. On EC2, attach this to
@@ -123,11 +124,11 @@ container cannot reach the role's credentials):
 {"Effect": "Allow",
  "Action": ["kms:GenerateDataKey", "kms:Decrypt", "kms:Encrypt"],
  "Resource": "arn:aws:kms:<region>:<account>:key/<KeyId>",
- "Condition": {"StringEquals": {"kms:EncryptionContext:app": "prime-analyst/company-data-key"}}}
+ "Condition": {"StringEquals": {"kms:EncryptionContext:app": "bizector/company-data-key"}}}
 ```
 
-Then set `TALLYFLOW_DATA_KMS_KEY_ID` to the key's ARN and
-`TALLYFLOW_DATA_KMS_REGION` to its region. Off EC2, put `AWS_ACCESS_KEY_ID` and
+Then set `BIZECTOR_DATA_KMS_KEY_ID` to the key's ARN and
+`BIZECTOR_DATA_KMS_REGION` to its region. Off EC2, put `AWS_ACCESS_KEY_ID` and
 `AWS_SECRET_ACCESS_KEY` for an IAM user with the same policy in `prod.env`.
 
 Three rules:
@@ -152,25 +153,25 @@ The full annotated list is `apps/backend/.env.example`. Minimum viable productio
 set:
 
 ```bash
-TALLYFLOW_ENVIRONMENT=prod
-TALLYFLOW_DEBUG=false
-TALLYFLOW_JWT_SECRET=<from A2>
-TALLYFLOW_SECRET_KEYS=<from A2>
-TALLYFLOW_DATA_KMS_KEY_ID=<from A2b>
-TALLYFLOW_DATA_KMS_REGION=<from A2b>
-TALLYFLOW_DATABASE_URL=postgresql+asyncpg://tallyflow:<password>@db-host:5432/tallyflow
-TALLYFLOW_CORS_ORIGINS=https://tallyflow.app
-TALLYFLOW_REDIS_URL=            # leave empty for a single instance; see A9
+BIZECTOR_ENVIRONMENT=prod
+BIZECTOR_DEBUG=false
+BIZECTOR_JWT_SECRET=<from A2>
+BIZECTOR_SECRET_KEYS=<from A2>
+BIZECTOR_DATA_KMS_KEY_ID=<from A2b>
+BIZECTOR_DATA_KMS_REGION=<from A2b>
+BIZECTOR_DATABASE_URL=postgresql+asyncpg://bizector:<password>@db-host:5432/bizector
+BIZECTOR_CORS_ORIGINS=https://bizector.jsrprimesolution.com
+BIZECTOR_REDIS_URL=            # leave empty for a single instance; see A9
 ```
 
 Notes on the ones people get wrong:
 
-- `TALLYFLOW_ENVIRONMENT=prod` also disables `/docs` and `/openapi.json`. If you
+- `BIZECTOR_ENVIRONMENT=prod` also disables `/docs` and `/openapi.json`. If you
   can still load `/docs` in production, this variable did not take effect.
-- `TALLYFLOW_CORS_ORIGINS` is a **comma-separated** list, not JSON. It only
+- `BIZECTOR_CORS_ORIGINS` is a **comma-separated** list, not JSON. It only
   matters if a browser calls the API — the Flutter web build or a future web
   dashboard. The mobile app does not need it.
-- `TALLYFLOW_SECRET_KEYS` is also comma-separated, oldest keys retained for
+- `BIZECTOR_SECRET_KEYS` is also comma-separated, oldest keys retained for
   decryption. See A11 for rotation.
 
 In a container platform these are environment variables in the service config.
@@ -182,13 +183,13 @@ Each of these is off until set, and the product works without them.
 
 **SMS codes at signup.** In the Firebase console, create a project and turn on
 *Authentication → Sign-in method → Phone*. Add the Android app
-(`in.tallyflow.tallyflow`) with the SHA-1 and SHA-256 of the **release** signing
+(`com.jsrprimesolution.bizector`) with the SHA-1 and SHA-256 of the **release** signing
 key, and enable the Play Integrity API for the project. Under *Authentication →
 Settings → SMS region policy*, allow India only. Turn on App Check. Then:
 
 ```bash
-TALLYFLOW_FIREBASE_PROJECT_ID=<project id>
-TALLYFLOW_REQUIRE_VERIFIED_PHONE=false   # true once the code-sending build is the floor
+BIZECTOR_FIREBASE_PROJECT_ID=<project id>
+BIZECTOR_REQUIRE_VERIFIED_PHONE=false   # true once the code-sending build is the floor
 ```
 
 Copy `apps/mobile/firebase.example.json` to `apps/mobile/firebase.json` with the
@@ -200,17 +201,17 @@ India.
 DKIM) first, or codes land in spam.
 
 ```bash
-TALLYFLOW_SMTP_HOST=email-smtp.ap-south-1.amazonaws.com
-TALLYFLOW_SMTP_USERNAME=<smtp user>
-TALLYFLOW_SMTP_PASSWORD=<smtp password>
-TALLYFLOW_SMTP_FROM=Prime Analyst <no-reply@your-domain>
+BIZECTOR_SMTP_HOST=email-smtp.ap-south-1.amazonaws.com
+BIZECTOR_SMTP_USERNAME=<smtp user>
+BIZECTOR_SMTP_PASSWORD=<smtp password>
+BIZECTOR_SMTP_FROM=Bizector <no-reply@your-domain>
 ```
 
 **Push notifications.** *Project settings → Service accounts → Generate new
 private key*, and pass the JSON (or a path to it):
 
 ```bash
-TALLYFLOW_FCM_SERVICE_ACCOUNT=/run/secrets/fcm.json
+BIZECTOR_FCM_SERVICE_ACCOUNT=/run/secrets/fcm.json
 ```
 
 For iPhones, also upload an APNs key under *Project settings → Cloud Messaging*
@@ -222,9 +223,9 @@ and enable Push Notifications in the Xcode project.
 what a container gets. Run it in a shell holding the production variables:
 
 ```bash
-export TALLYFLOW_ENVIRONMENT=prod
-export TALLYFLOW_JWT_SECRET=... TALLYFLOW_SECRET_KEYS=...
-export TALLYFLOW_DATABASE_URL=postgresql+asyncpg://...
+export BIZECTOR_ENVIRONMENT=prod
+export BIZECTOR_JWT_SECRET=... BIZECTOR_SECRET_KEYS=...
+export BIZECTOR_DATABASE_URL=postgresql+asyncpg://...
 python run.py preflight
 ```
 
@@ -251,14 +252,14 @@ Run migrations from a checkout of the repo, against the production database:
 git clone <repo> && cd "Tally Application"
 python -m venv .venv
 .venv/bin/python -m pip install -e packages/tally_core -e apps/backend
-export TALLYFLOW_DATABASE_URL=postgresql+asyncpg://tallyflow:...@db-host:5432/tallyflow
+export BIZECTOR_DATABASE_URL=postgresql+asyncpg://bizector:...@db-host:5432/bizector
 python run.py migrate
 ```
 
 On Windows:
 
 ```powershell
-$env:TALLYFLOW_DATABASE_URL = "postgresql+asyncpg://tallyflow:...@db-host:5432/tallyflow"
+$env:BIZECTOR_DATABASE_URL = "postgresql+asyncpg://bizector:...@db-host:5432/bizector"
 python run.py migrate
 ```
 
@@ -285,21 +286,21 @@ The build context is the **repository root**, not `apps/backend` — the Dockerf
 also copies the shared `packages/tally_core`. `run.py image` handles that:
 
 ```powershell
-python run.py image tallyflow-backend:0.1.0
+python run.py image bizector-backend:0.1.0
 ```
 
 Equivalent to:
 
 ```bash
-docker build -f apps/backend/Dockerfile -t tallyflow-backend:0.1.0 .
+docker build -f apps/backend/Dockerfile -t bizector-backend:0.1.0 .
 ```
 
 Tag with a real version, never deploy `:latest` — you cannot roll back to a tag
 that keeps moving. Push to your registry:
 
 ```bash
-docker tag tallyflow-backend:0.1.0 registry.example.com/tallyflow-backend:0.1.0
-docker push registry.example.com/tallyflow-backend:0.1.0
+docker tag bizector-backend:0.1.0 registry.example.com/bizector-backend:0.1.0
+docker push registry.example.com/bizector-backend:0.1.0
 ```
 
 ## A7. Run the container
@@ -309,11 +310,11 @@ The image's `CMD` already runs the correct command: one uvicorn worker,
 with `--workers 4`.
 
 ```bash
-docker run -d --name tallyflow-api \
+docker run -d --name bizector-api \
   --restart unless-stopped \
   -p 127.0.0.1:8000:8000 \
-  --env-file /etc/tallyflow/backend.env \
-  registry.example.com/tallyflow-backend:0.1.0
+  --env-file /etc/bizector/backend.env \
+  registry.example.com/bizector-backend:0.1.0
 ```
 
 Bind to `127.0.0.1` on the host and let the reverse proxy own port 443. The
@@ -325,9 +326,9 @@ A minimal `docker-compose.yml` if you prefer:
 ```yaml
 services:
   api:
-    image: registry.example.com/tallyflow-backend:0.1.0
+    image: registry.example.com/bizector-backend:0.1.0
     restart: unless-stopped
-    env_file: /etc/tallyflow/backend.env
+    env_file: /etc/bizector/backend.env
     ports: ["127.0.0.1:8000:8000"]
 ```
 
@@ -346,10 +347,10 @@ nginx:
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name api.tallyflow.app;
+    server_name api-bizector.jsrprimesolution.com;
 
-    ssl_certificate     /etc/letsencrypt/live/api.tallyflow.app/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/api.tallyflow.app/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/api-bizector.jsrprimesolution.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api-bizector.jsrprimesolution.com/privkey.pem;
 
     # The connector's long-lived WebSocket. Must come before the / block.
     location /v1/connector {
@@ -380,7 +381,7 @@ server {
 
 server {
     listen 80;
-    server_name api.tallyflow.app;
+    server_name api-bizector.jsrprimesolution.com;
     return 301 https://$host$request_uri;
 }
 ```
@@ -413,23 +414,23 @@ partial outage into a total one.
 Smoke test after deploying:
 
 ```bash
-curl -sf https://api.tallyflow.app/v1/health
+curl -sf https://api-bizector.jsrprimesolution.com/v1/health
 # {"status":"ok"}
 
-curl -sf https://api.tallyflow.app/v1/ready
+curl -sf https://api-bizector.jsrprimesolution.com/v1/ready
 # {"status":"ok","database":"ok","instance_id":"...","environment":"prod"}
 
 # Must 404 in production -- if this returns docs, ENVIRONMENT is not "prod".
-curl -s -o /dev/null -w '%{http_code}\n' https://api.tallyflow.app/docs
+curl -s -o /dev/null -w '%{http_code}\n' https://api-bizector.jsrprimesolution.com/docs
 
 # WebSocket endpoint reachable (426/400 is correct for a plain GET; 502 is not).
-curl -s -o /dev/null -w '%{http_code}\n' https://api.tallyflow.app/v1/connector
+curl -s -o /dev/null -w '%{http_code}\n' https://api-bizector.jsrprimesolution.com/v1/connector
 ```
 
 Then create the first real account and confirm the round trip:
 
 ```bash
-curl -sX POST https://api.tallyflow.app/v1/auth/register \
+curl -sX POST https://api-bizector.jsrprimesolution.com/v1/auth/register \
   -H 'content-type: application/json' \
   -d '{"email":"owner@example.com","password":"<12+ chars>","org_name":"Acme Traders","full_name":"Owner"}'
 ```
@@ -450,11 +451,11 @@ request lands on whichever instance the load balancer picked, and the connector'
 socket is held by a different one.
 
 ```bash
-TALLYFLOW_REDIS_URL=redis://redis-host:6379/0
-TALLYFLOW_INSTANCE_ID=<unique per process>   # Kubernetes: the pod name
+BIZECTOR_REDIS_URL=redis://redis-host:6379/0
+BIZECTOR_INSTANCE_ID=<unique per process>   # Kubernetes: the pod name
 ```
 
-`TALLYFLOW_INSTANCE_ID` defaults to a random hex string, which is correct but
+`BIZECTOR_INSTANCE_ID` defaults to a random hex string, which is correct but
 makes logs harder to follow; set it to the pod or container name. It must be
 unique — two processes sharing an id will route jobs to each other's sockets.
 
@@ -464,7 +465,7 @@ Kubernetes sketch:
 
 ```yaml
 env:
-  - name: TALLYFLOW_INSTANCE_ID
+  - name: BIZECTOR_INSTANCE_ID
     valueFrom: { fieldRef: { fieldPath: metadata.name } }
 livenessProbe:
   httpGet: { path: /v1/health, port: 8000 }
@@ -477,15 +478,15 @@ terminationGracePeriodSeconds: 45
 
 ## A11. Rotating secrets
 
-**JWT secret.** Replace `TALLYFLOW_JWT_SECRET` and restart. Everyone is signed
+**JWT secret.** Replace `BIZECTOR_JWT_SECRET` and restart. Everyone is signed
 out; no data is lost. Safe to do whenever you suspect exposure — *provided*
-`TALLYFLOW_SECRET_KEYS` is set independently. If it is not, this also destroys
+`BIZECTOR_SECRET_KEYS` is set independently. If it is not, this also destroys
 every connector pairing.
 
 **Encryption keys.** Prepend the new key; keep the old one for decryption:
 
 ```bash
-TALLYFLOW_SECRET_KEYS=<new key>,<old key>
+BIZECTOR_SECRET_KEYS=<new key>,<old key>
 ```
 
 The first key encrypts, all keys are tried on decrypt. Leave the old key in place
@@ -494,7 +495,7 @@ it in a later deploy.
 
 **The KMS key for customer data.** KMS rotates its material yearly on its own;
 nothing to do. To move to a *different* KMS key (another account, another
-region), keep the old key's grants in place, point `TALLYFLOW_DATA_KMS_KEY_ID`
+region), keep the old key's grants in place, point `BIZECTOR_DATA_KMS_KEY_ID`
 at the new one, deploy, then run:
 
 ```bash
@@ -513,8 +514,8 @@ too. There is no undo.
 ## A12. Rolling back
 
 ```bash
-docker stop -t 40 tallyflow-api && docker rm tallyflow-api
-docker run -d --name tallyflow-api ... registry.example.com/tallyflow-backend:<previous tag>
+docker stop -t 40 bizector-api && docker rm bizector-api
+docker run -d --name bizector-api ... registry.example.com/bizector-backend:<previous tag>
 ```
 
 Database migrations do not roll back automatically. Because of that, keep every
@@ -567,7 +568,7 @@ identifiers. Two consequences for a deploy:
 
 - The site and the API must share a hostname, or the request is cross-origin and
   the row silently does not appear. The Caddyfile already arranges this.
-- `TALLYFLOW_PUBLIC_STATS_ENABLED=false` turns it off. Publishing a customer
+- `BIZECTOR_PUBLIC_STATS_ENABLED=false` turns it off. Publishing a customer
   count is a commercial decision, and reversing it must not need a rebuild.
 
 There is no pricing module any more. There is no published price list and no
@@ -575,7 +576,7 @@ self-service billing — accounts are activated by hand in the portal — and th
 site says exactly that. Do not reintroduce figures nobody has agreed to.
 
 Also check the support URL in the connector installer
-(`AppSupportURL=https://tallyflow.app/support`) resolves to a real page on the
+(`AppSupportURL=https://bizector.jsrprimesolution.com/support`) resolves to a real page on the
 site — `/docs` is the obvious target.
 
 ## B2. Build
@@ -599,8 +600,8 @@ dist/
   index.html
   assets/…
   downloads/
-    PrimeAnalystConnector-Setup-0.1.0.exe
-    PrimeAnalyst-0.1.0.apk
+    BizectorConnector-Setup-0.1.0.exe
+    Bizector-0.1.0.apk
 ```
 
 Copy the signed installer (Part C) and, if you distribute one, the APK into
@@ -611,8 +612,8 @@ Copy the signed installer (Part C) and, if you distribute one, the APK into
 Generate the checksum you publish from the file you actually upload:
 
 ```powershell
-Get-FileHash .\PrimeAnalystConnector-Setup-0.1.0.exe -Algorithm SHA256
-(Get-Item .\PrimeAnalystConnector-Setup-0.1.0.exe).Length / 1MB
+Get-FileHash .\BizectorConnector-Setup-0.1.0.exe -Algorithm SHA256
+(Get-Item .\BizectorConnector-Setup-0.1.0.exe).Length / 1MB
 ```
 
 A published checksum that doesn't match the file is worse than none — it teaches
@@ -639,12 +640,12 @@ serve HTML with a `.exe` name.
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name tallyflow.app;
+    server_name bizector.jsrprimesolution.com;
 
-    ssl_certificate     /etc/letsencrypt/live/tallyflow.app/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/tallyflow.app/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/bizector.jsrprimesolution.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/bizector.jsrprimesolution.com/privkey.pem;
 
-    root /var/www/tallyflow;
+    root /var/www/bizector;
     index index.html;
 
     # Hashed filenames -- safe to cache hard.
@@ -668,7 +669,7 @@ server {
 }
 ```
 
-Deploying is `rsync -a --delete apps/website/dist/ server:/var/www/tallyflow/` —
+Deploying is `rsync -a --delete apps/website/dist/ server:/var/www/bizector/` —
 but note `--delete` removes `/downloads` too if you keep artefacts outside the
 build. Either put artefacts in `public/downloads/` (so they are part of every
 build) or exclude the path: `--exclude downloads/`.
@@ -676,8 +677,8 @@ build) or exclude the path: `--exclude downloads/`.
 ## B5. Verify
 
 ```bash
-curl -sI https://tallyflow.app | head -1
-curl -sI https://tallyflow.app/downloads/PrimeAnalystConnector-Setup-0.1.0.exe | head -1
+curl -sI https://bizector.jsrprimesolution.com | head -1
+curl -sI https://bizector.jsrprimesolution.com/downloads/BizectorConnector-Setup-0.1.0.exe | head -1
 ```
 
 Then open the site and check, in order: the download button hits a real file of
@@ -727,7 +728,7 @@ nginx, alongside the API on the same server block:
 
 ```nginx
 location /portal/ {
-    alias /var/www/tallyflow-portal/;
+    alias /var/www/bizector-portal/;
     # A client-side route must survive a refresh. The support view is the
     # screen most likely to be bookmarked, and without this /portal/logs/...
     # 404s on reload.
@@ -738,7 +739,7 @@ location /portal/ {
 # holding yesterday's copy asks for asset names that no longer exist, and the
 # portal renders as a blank page with nothing in any log to explain it.
 location /portal/assets/ {
-    alias /var/www/tallyflow-portal/assets/;
+    alias /var/www/bizector-portal/assets/;
     expires 1y;
     add_header Cache-Control "public, immutable";
 }
@@ -750,7 +751,7 @@ allow-list — it lists customer businesses by name. The page already sends
 
 ## Verify
 
-Sign in as the bootstrap owner (`TALLYFLOW_PORTAL_BOOTSTRAP_EMAIL`), which will
+Sign in as the bootstrap owner (`BIZECTOR_PORTAL_BOOTSTRAP_EMAIL`), which will
 force a password change on first use, then check three things: the Accounts list
 loads, **Server logs** shows live lines from the API you just deployed, and a
 hard refresh on a deep link like `/portal/logs/connector` still renders. That
@@ -762,10 +763,10 @@ last one is the SPA fallback, and it is the failure that only shows up later.
 
 ## C1. Point the connector at your API — before building
 
-`apps/connector/installer/tallyflow-connector.iss:27`:
+`apps/connector/installer/bizector-connector.iss:27`:
 
 ```
-#define DefaultBackend   "wss://api.tallyflow.app/v1/connector"
+#define DefaultBackend   "wss://api-bizector.jsrprimesolution.com/v1/connector"
 ```
 
 Change this to your real API hostname. It is a plain `#define`, so an `ISCC /D`
@@ -782,7 +783,7 @@ On Windows, with Inno Setup 6 installed (`winget install JRSoftware.InnoSetup`):
 
 ```powershell
 python run.py connector
-# -> apps\connector\dist\installer\PrimeAnalystConnector-Setup-<version>.exe
+# -> apps\connector\dist\installer\BizectorConnector-Setup-<version>.exe
 ```
 
 The version comes from `tally_connector.__version__`, so bump that — not the
@@ -794,12 +795,12 @@ customer on first download until it is signed and has built reputation:
 ```powershell
 signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
   /f cert.pfx /p <password> `
-  apps\connector\dist\installer\PrimeAnalystConnector-Setup-0.1.0.exe
+  apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe
 ```
 
 Test the signed installer on a clean Windows VM that has TallyPrime, using both
 paths: the wizard, and the silent rollout used for multi-branch customers —
-`PrimeAnalystConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret>`. The install
+`BizectorConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret>`. The install
 is per-user (no UAC), so run it as the account TallyPrime runs under.
 
 ## C3. Build the mobile app
@@ -808,7 +809,7 @@ The API URL is compiled in and has no default — `run.py release` requires it a
 rejects anything that is not `https://`:
 
 ```powershell
-python run.py release https://api.tallyflow.app
+python run.py release https://api-bizector.jsrprimesolution.com
 # -> apps\mobile\build\app\outputs\bundle\release\   (Android App Bundle)
 # -> apps\mobile\build\web\                          (Flutter web)
 ```
@@ -823,14 +824,14 @@ builds cleanly, installs cleanly, and looks identical to a real one.
 
 It is not merely a Play Console rejection. The debug keystore's password is
 publicly documented (`android`), so **anyone can sign a package that Android will
-install over Prime Analyst as an update.** For an app that reads a business's books,
+install over Bizector as an update.** For an app that reads a business's books,
 that is a supply-chain hole, not a signing detail.
 
 Generate the upload keystore once:
 
 ```powershell
-keytool -genkey -v -keystore C:\keys\tallyflow-release.jks `
-        -keyalg RSA -keysize 2048 -validity 10000 -alias tallyflow
+keytool -genkey -v -keystore C:\keys\bizector-release.jks `
+        -keyalg RSA -keysize 2048 -validity 10000 -alias bizector
 ```
 
 Then copy `key.properties.example` to `key.properties` and fill it in.
@@ -850,7 +851,7 @@ before the first upload.
 iOS is built and signed through Xcode with your distribution profile.
 
 If you host the Flutter web build on the website domain, add that origin to
-`TALLYFLOW_CORS_ORIGINS` on the backend (A3) and redeploy the API — otherwise the
+`BIZECTOR_CORS_ORIGINS` on the backend (A3) and redeploy the API — otherwise the
 browser blocks every request and the app appears to hang at login.
 
 ## C4. Update the website and rebuild
@@ -872,7 +873,7 @@ Backend:
 - [ ] `https://api.../docs` returns 404
 - [ ] WebSocket upgrade works through the proxy on `/v1/connector`
 - [ ] Proxy idle timeout ≥ 3600s; container not reachable except via the proxy
-- [ ] `TALLYFLOW_SECRET_KEYS` backed up **outside** the database
+- [ ] `BIZECTOR_SECRET_KEYS` backed up **outside** the database
 - [ ] Database backups on and restore tested once
 - [ ] Liveness → `/health`, readiness → `/ready` (not the other way round)
 - [ ] Decided whether `/v1/auth/register` stays open
@@ -889,7 +890,7 @@ App:
 - [ ] Built with the production `https://` API URL
 - [ ] Release signing config added to `android/app/build.gradle` (currently debug)
 - [ ] Android bundle signed with the release key; iOS profile valid
-- [ ] Flutter web origin (if used) present in `TALLYFLOW_CORS_ORIGINS`
+- [ ] Flutter web origin (if used) present in `BIZECTOR_CORS_ORIGINS`
 
 Website:
 
@@ -927,7 +928,7 @@ until a release signing config exists.
 | Task | Command |
 |---|---|
 | Deploy a new backend version | `run.py image <tag>` → push → migrate → restart |
-| Apply migrations | `run.py migrate` with prod `TALLYFLOW_DATABASE_URL` |
+| Apply migrations | `run.py migrate` with prod `BIZECTOR_DATABASE_URL` |
 | Check environment before deploying | `run.py preflight` |
 | See connectors on an instance | `GET /v1/fleet` (per-instance, not fleet-wide) |
 | Release a connector build | bump `__version__` → `run.py connector` → sign → B3 |

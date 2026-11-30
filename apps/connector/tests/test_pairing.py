@@ -82,7 +82,7 @@ async def test_the_payload_stays_small_enough_to_scan_from_a_step_back() -> None
         code="x" * 22,
         token="y" * 22,
         expires_at=datetime.now(UTC) + timedelta(minutes=15),
-        api_host="api-tallyflow.jsrprimesolution.com",
+        api_host="api-bizector.jsrprimesolution.com",
     )
 
     assert len(claim.payload()) < 120

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/model/freshness.dart';
+import 'package:bizector/src/core/model/freshness.dart';
 
 /// Freshness is the one thing on screen that is never allowed to overstate
 /// itself. These tests pin the behaviour that keeps an owner from acting on a

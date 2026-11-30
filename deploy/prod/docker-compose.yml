@@ -1,4 +1,4 @@
-# Prime Analyst production stack: Postgres + API + Caddy, on one host.
+# Bizector production stack: Postgres + API + Caddy, on one host.
 #
 #     cp prod.env.example prod.env      # then fill in the marked values
 #     docker compose --env-file prod.env up -d --build
@@ -30,7 +30,7 @@
 # that a fix lands in one of them. Only the portal's base path differs, which
 # is why that is a build argument.
 
-name: tallyflow-prod
+name: bizector-prod
 
 # Applied to every service. 30 MB per service is enough to debug a restart loop
 # and small enough that the stack cannot fill a 40 GB volume with logs.
@@ -46,9 +46,9 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-tallyflow}
+      POSTGRES_USER: ${POSTGRES_USER:-bizector}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in prod.env}
-      POSTGRES_DB: ${POSTGRES_DB:-tallyflow}
+      POSTGRES_DB: ${POSTGRES_DB:-bizector}
       # Costs a few percent on write and turns silent storage corruption into a
       # loud error. On a cloud block device that degrades quietly, the
       # alternative is discovering it from a wrong figure in someone's books.
@@ -75,7 +75,7 @@ services:
       # try if a report gets slow, and the first thing to blame if the box OOMs.
       - -c
       - work_mem=6MB
-      # Pool is 10 + 5 overflow (see TALLYFLOW_DB_POOL_SIZE), plus the migrator
+      # Pool is 10 + 5 overflow (see BIZECTOR_DB_POOL_SIZE), plus the migrator
       # and psql sessions. 40 is generous; higher costs memory for connections
       # that will never be used.
       - -c
@@ -114,7 +114,7 @@ services:
     shm_size: 128mb
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tallyflow} -d ${POSTGRES_DB:-tallyflow}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bizector} -d ${POSTGRES_DB:-bizector}"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -135,7 +135,7 @@ services:
       # Derived from POSTGRES_PASSWORD, never repeated in prod.env.
       #
       # The password used to live in two places -- POSTGRES_PASSWORD for the
-      # database container and again inside TALLYFLOW_DATABASE_URL -- and the
+      # database container and again inside BIZECTOR_DATABASE_URL -- and the
       # two silently diverge. Worse, POSTGRES_PASSWORD only applies at initdb,
       # so once the volume exists, editing it changes nothing and the old one
       # keeps working. The result is InvalidPasswordError from the migrator
@@ -143,7 +143,7 @@ services:
       #
       # A service-level `environment` wins over `env_file`, so this overrides
       # anything left in prod.env from an older deployment.
-      TALLYFLOW_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-tallyflow}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tallyflow}
+      BIZECTOR_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-bizector}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-bizector}
 
     depends_on:
       db: {condition: service_healthy}
@@ -166,7 +166,7 @@ services:
       # Derived from POSTGRES_PASSWORD, never repeated in prod.env.
       #
       # The password used to live in two places -- POSTGRES_PASSWORD for the
-      # database container and again inside TALLYFLOW_DATABASE_URL -- and the
+      # database container and again inside BIZECTOR_DATABASE_URL -- and the
       # two silently diverge. Worse, POSTGRES_PASSWORD only applies at initdb,
       # so once the volume exists, editing it changes nothing and the old one
       # keeps working. The result is InvalidPasswordError from the migrator
@@ -174,7 +174,7 @@ services:
       #
       # A service-level `environment` wins over `env_file`, so this overrides
       # anything left in prod.env from an older deployment.
-      TALLYFLOW_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-tallyflow}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tallyflow}
+      BIZECTOR_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-bizector}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-bizector}
 
     depends_on:
       db: {condition: service_healthy}
@@ -196,7 +196,7 @@ services:
     # One uvicorn worker, from the image's CMD. Do NOT add --workers: connectors
     # hold long-lived WebSockets to a specific process, and forks would each
     # hold a different set of sockets with no way to route between them. More
-    # capacity means more containers plus TALLYFLOW_REDIS_URL, not more workers.
+    # capacity means more containers plus BIZECTOR_REDIS_URL, not more workers.
 
     # 40s lets in-flight jobs finish and gives connectors time to notice the
     # socket closing and re-dial, rather than all of them timing out at once.
@@ -229,11 +229,11 @@ services:
       # retrying the rest, so a missing record is a partial outage, not a
       # failure to start.
       #
-      # TALLYFLOW_API_HOST is the one that cannot change later without cost: it
+      # BIZECTOR_API_HOST is the one that cannot change later without cost: it
       # is compiled into the connector installer and the mobile app.
-      TALLYFLOW_API_HOST: ${TALLYFLOW_API_HOST:?set TALLYFLOW_API_HOST in prod.env}
-      TALLYFLOW_SITE_HOST: ${TALLYFLOW_SITE_HOST:?set TALLYFLOW_SITE_HOST in prod.env}
-      TALLYFLOW_PORTAL_HOST: ${TALLYFLOW_PORTAL_HOST:?set TALLYFLOW_PORTAL_HOST in prod.env}
+      BIZECTOR_API_HOST: ${BIZECTOR_API_HOST:?set BIZECTOR_API_HOST in prod.env}
+      BIZECTOR_SITE_HOST: ${BIZECTOR_SITE_HOST:?set BIZECTOR_SITE_HOST in prod.env}
+      BIZECTOR_PORTAL_HOST: ${BIZECTOR_PORTAL_HOST:?set BIZECTOR_PORTAL_HOST in prod.env}
 
     ports:
       - "80:80"

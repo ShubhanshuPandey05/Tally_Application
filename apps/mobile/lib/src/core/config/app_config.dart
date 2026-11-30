@@ -19,17 +19,17 @@ class AppConfig {
   /// a real server over TLS instead of a LAN address that stopped existing
   /// when somebody's router handed out a new lease.
   ///
-  /// Release builds should still pass `TALLYFLOW_API_URL` explicitly --
+  /// Release builds should still pass `BIZECTOR_API_URL` explicitly --
   /// `run.py release <url>` does -- because this default follows whichever
   /// environment was current when the app was cut.
-  static const String _fallbackBaseUrl = 'https://api-tallyflow.jsrprimesolution.com';
+  static const String _fallbackBaseUrl = 'https://api-bizector.jsrprimesolution.com';
 
   static String get _defaultBaseUrl => _fallbackBaseUrl;
 
   factory AppConfig.fromEnvironment() {
-    const String url = String.fromEnvironment('TALLYFLOW_API_URL');
+    const String url = String.fromEnvironment('BIZECTOR_API_URL');
     const String env = String.fromEnvironment(
-      'TALLYFLOW_ENV',
+      'BIZECTOR_ENV',
       defaultValue: 'dev',
     );
     return AppConfig(

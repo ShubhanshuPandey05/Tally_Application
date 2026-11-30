@@ -46,7 +46,7 @@ class CompanySwitcher extends ConsumerWidget {
               children: <Widget>[
                 Flexible(
                   child: Text(
-                    company?.name ?? 'Prime Analyst',
+                    company?.name ?? 'Bizector',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(

@@ -22,7 +22,7 @@ produced two executables:
 
 | Executable | What it is | Lifetime |
 |---|---|---|
-| `tally-connector-service.exe` | The connector. Windowless. Registered as a Scheduled Task at logon (`Prime Analyst Connector`). Holds the WebSocket to the backend and is the only thing that ever talks to TallyPrime. | Always, from logon |
+| `tally-connector-service.exe` | The connector. Windowless. Registered as a Scheduled Task at logon (`Bizector Connector`). Holds the WebSocket to the backend and is the only thing that ever talks to TallyPrime. | Always, from logon |
 | `tally-connector.exe` | The console CLI — `status`, `diagnose`, `pair`, `install`, `ui`, … | On demand |
 
 The native window becomes a **third executable in the same install**. The
@@ -52,7 +52,7 @@ it is the screen that pairs the machine in the first place.
 **It shows:**
 
 - the pairing code, as a QR, when this machine is not paired
-- whether the connector is connected to Prime Analyst, and for how long
+- whether the connector is connected to Bizector, and for how long
 - whether TallyPrime is answering, and on which port
 - which companies are open in Tally right now
 - which companies this PC feeds, and when each last synced
@@ -237,7 +237,7 @@ collected once, using the token — the half that was never on screen.
 `PendingClaim.payload()` in `pairing.py` produces the string to encode:
 
 ```json
-{"v":1,"c":"<22-char code>","h":"api-tallyflow.jsrprimesolution.com"}
+{"v":1,"c":"<22-char code>","h":"api-bizector.jsrprimesolution.com"}
 ```
 
 Whatever draws the QR must:
@@ -268,7 +268,7 @@ and `POST /api/{restart,refresh,port,new-code}`. The window is handed the port
 on its command line by `tally-connector ui`, so a machine that moved it keeps a
 working shortcut.
 
-A **named pipe** (`\\.\pipe\Prime AnalystConnector`) was the alternative and is the
+A **named pipe** (`\\.\pipe\BizectorConnector`) was the alternative and is the
 more natural IPC for two processes on one Windows machine: it removes the
 listening port entirely and can be ACL'd to the installing user. It was not
 taken because Dart has no pipe support in its standard library and would need an
@@ -284,7 +284,7 @@ silently is the only real risk:
   on a customer's machine, ever
 - the `Host` header is checked, because a hostname that resolves to 127.0.0.1
   is how DNS rebinding turns a loopback server into a remote one
-- every API call must carry `X-TallyFlow-Local`, which a cross-origin page
+- every API call must carry `X-Bizector-Local`, which a cross-origin page
   cannot set without a CORS preflight this server refuses
 - `allow_reuse_address = False`, because on Windows `SO_REUSEADDR` lets a second
   process take a port that is already being listened on
@@ -321,7 +321,7 @@ Ruled out, with reasons:
   additionally has GPL/commercial licensing to resolve; PySide6 is LGPL.)
 
 **Chosen: Flutter.** It is the only option where the window shares code with the
-phone app, so it looks like Prime Analyst rather than like a utility bolted on —
+phone app, so it looks like Bizector rather than like a utility bolted on —
 `app/theme.dart`, the tile palette, the mark. The team already
 writes Flutter daily, so it adds no language to maintain forever. React Native
 was raised and turned down: it has the same Windows SDK requirement, shares no

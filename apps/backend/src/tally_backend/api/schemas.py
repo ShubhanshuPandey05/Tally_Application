@@ -61,7 +61,7 @@ class RegisterRequest(BaseModel):
     #: The Firebase ID token the app received when the SMS code was typed --
     #: proof that the person holds ``phone``. Absent from builds before it, and
     #: whether it is required is the deployment's choice
-    #: (``TALLYFLOW_REQUIRE_VERIFIED_PHONE``).
+    #: (``BIZECTOR_REQUIRE_VERIFIED_PHONE``).
     phone_token: str | None = Field(default=None, max_length=4096)
     #: Which partner brought this business in. Optional; an unknown code is
     #: refused rather than dropped (``services.trial.resolve_partner_code``).

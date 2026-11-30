@@ -5,8 +5,8 @@
 #
 # Generate the keystore (once, ever):
 #
-#   keytool -genkey -v -keystore tallyflow-release.jks \
-#           -keyalg RSA -keysize 2048 -validity 10000 -alias tallyflow
+#   keytool -genkey -v -keystore bizector-release.jks \
+#           -keyalg RSA -keysize 2048 -validity 10000 -alias bizector
 #
 # Then BACK IT UP somewhere you will still have in five years, along with both
 # passwords. Android identifies an app by its signing key: lose this file and no
@@ -17,7 +17,7 @@
 # Do NOT store it in this repo, even gitignored. A `git clean -xfd` deletes
 # untracked files.
 
-storeFile=C:/keys/tallyflow-release.jks
+storeFile=C:/keys/bizector-release.jks
 storePassword=
-keyAlias=tallyflow
+keyAlias=bizector
 keyPassword=

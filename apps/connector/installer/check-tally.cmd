@@ -12,7 +12,7 @@ setlocal
 set "COMMAND=%~1"
 if "%COMMAND%"=="" set "COMMAND=diagnose"
 
-title Prime Analyst Connector - %COMMAND%
+title Bizector Connector - %COMMAND%
 "%~dp0tally-connector.exe" %COMMAND%
 
 echo.

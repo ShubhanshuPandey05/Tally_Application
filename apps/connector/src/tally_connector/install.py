@@ -33,7 +33,7 @@ from .config import CONFIG_FILENAME, install_dir
 
 logger = logging.getLogger(__name__)
 
-TASK_NAME = "TallyFlow Connector"
+TASK_NAME = "Bizector Connector"
 CLI_EXE_NAME = "tally-connector.exe"
 SERVICE_EXE_NAME = "tally-connector-service.exe"
 
@@ -58,8 +58,8 @@ def data_dir() -> Path:
     """
     base = os.environ.get("LOCALAPPDATA")
     if base:
-        return Path(base) / "TallyFlow Connector"
-    return Path.home() / ".tallyflow-connector"
+        return Path(base) / "Bizector Connector"
+    return Path.home() / ".bizector-connector"
 
 
 def default_log_dir() -> Path:
@@ -139,7 +139,7 @@ def build_task_xml(
     return f"""<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Keeps TallyPrime data available to the Prime Analyst mobile app. \
+    <Description>Keeps TallyPrime data available to the Bizector mobile app. \
 Reads only; never writes to Tally.</Description>
     <URI>\\{escape(TASK_NAME)}</URI>
   </RegistrationInfo>

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/features/companies/application/company_providers.dart';
-import 'package:tallyflow/src/features/entries/domain/entry_draft.dart';
-import 'package:tallyflow/src/features/entries/presentation/create_entry_button.dart';
+import 'package:bizector/src/features/companies/application/company_providers.dart';
+import 'package:bizector/src/features/entries/domain/entry_draft.dart';
+import 'package:bizector/src/features/entries/presentation/create_entry_button.dart';
 
 /// Where the entry menu actually lands on a phone.
 ///

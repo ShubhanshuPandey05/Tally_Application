@@ -17,7 +17,7 @@
     "the wire change happens to break it. Raise it only when an old client",
     "genuinely cannot be served -- it locks people out of their own accounting",
     "data until they act. If you raise it wrongly, the recovery is",
-    "TALLYFLOW_ENFORCE_MIN_APP_VERSION=false, which restores service without",
+    "BIZECTOR_ENFORCE_MIN_APP_VERSION=false, which restores service without",
     "waiting for a corrected manifest to reach every phone.",
     "",
     "mandatory means the update installs without asking (connector) or blocks",

@@ -1,18 +1,16 @@
 /*
- * The name, as the wide form of the mark: heavy "Prime", light "Analyst", in
- * Sora.
+ * The lockup: the B, then the name in Sora 600.
  *
- * The square mark (the favicon, the app's launcher icon) is the same name
- * stacked on a tile with a blue bar under it, generated to outlines by
- * `tools/brand`. It is not repeated here: a tile that already says
- * "Prime Analyst" beside the words "Prime Analyst" is the name twice.
+ * The B is `public/mark.svg`, generated with every other icon by
+ * `tools/brand` -- never redrawn here, so the nav and the launcher icon are
+ * the same drawing. The name is live text in the site's own Sora; the outlined
+ * lockup for documents and print is in `marketing/bizector-brand`.
  */
 export default function Logo() {
   return (
-    <span className="logo" aria-label="Prime Analyst">
-      <span className="logo-word">
-        <b>Prime</b> Analyst
-      </span>
+    <span className="logo" aria-label="Bizector">
+      <img className="logo-mark" src="/mark.svg" alt="" width="17" height="26" />
+      <span className="logo-word">Bizector</span>
     </span>
   );
 }

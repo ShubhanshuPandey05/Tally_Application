@@ -1,4 +1,4 @@
-# Deploying Prime Analyst to UAT
+# Deploying Bizector to UAT
 
 A same-day runbook for putting the stack in front of pilot customers.
 
@@ -41,7 +41,7 @@ Pick pilot shops you can phone. Not the busiest one.
 |---|---|
 | Host | Linux VM, 2 vCPU / 4 GB, Docker Engine + Compose v2 |
 | Ports | 80 and 443 open to the internet |
-| DNS | An A record for e.g. `uat-tallyflow.jsrprimesolution.com` pointing at the host |
+| DNS | An A record for e.g. `uat-bizector.jsrprimesolution.com` pointing at the host |
 | Repo | A checkout of this repository on the host |
 
 The domain is not optional. Connectors dial `wss://`, phones use HTTPS, and
@@ -67,11 +67,11 @@ python3 -c "import secrets;print('SECRET_KEYS       =',secrets.token_urlsafe(32)
 ```
 - `UAT_DOMAIN` — your hostname
 - `POSTGRES_PASSWORD` — and paste the same password into
-  `TALLYFLOW_DATABASE_URL`
-- `TALLYFLOW_JWT_SECRET`
-- `TALLYFLOW_SECRET_KEYS`
+  `BIZECTOR_DATABASE_URL`
+- `BIZECTOR_JWT_SECRET`
+- `BIZECTOR_SECRET_KEYS`
 
-> **Back up `TALLYFLOW_SECRET_KEYS` somewhere other than this host.** It
+> **Back up `BIZECTOR_SECRET_KEYS` somewhere other than this host.** It
 > encrypts every connector's pairing secret. Lose it and every pilot customer
 > re-pairs their PC.
 
@@ -86,10 +86,10 @@ to completion, starts the API, and starts Caddy — in that order, enforced by
 the compose file.
 
 ```
- Container tallyflow-uat-db-1        Healthy
- Container tallyflow-uat-migrate-1   Exited
- Container tallyflow-uat-api-1       Started
- Container tallyflow-uat-caddy-1     Started
+ Container bizector-uat-db-1        Healthy
+ Container bizector-uat-migrate-1   Exited
+ Container bizector-uat-api-1       Started
+ Container bizector-uat-caddy-1     Started
 ```
 
 ### Why migrations are their own container
@@ -114,13 +114,13 @@ docker compose --env-file uat.env logs migrate
 ## 2. Verify before letting anyone in
 
 ```bash
-curl https://uat-tallyflow.jsrprimesolution.com/v1/health
+curl https://uat-bizector.jsrprimesolution.com/v1/health
 # {"status":"ok"}
 
-curl https://uat-tallyflow.jsrprimesolution.com/v1/ready
+curl https://uat-bizector.jsrprimesolution.com/v1/ready
 # {"status":"ok","database":"ok","instance_id":"...","environment":"prod"}
 
-curl -o /dev/null -w '%{http_code}\n' https://uat-tallyflow.jsrprimesolution.com/docs
+curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/docs
 # 404   <- anything else means ENVIRONMENT is not "prod"
 ```
 
@@ -135,7 +135,7 @@ WebSocket scope. The whole product runs over that socket, so test the upgrade:
 python3 - <<'PY'
 import asyncio, json, websockets
 async def main():
-    async with websockets.connect("wss://uat-tallyflow.jsrprimesolution.com/v1/connector") as ws:
+    async with websockets.connect("wss://uat-bizector.jsrprimesolution.com/v1/connector") as ws:
         await ws.send(json.dumps({"type":"hello","connector_id":"0"*32,
             "signature":"nope","nonce":"x","timestamp":0,"version":"0.1.0"}))
         print(await ws.recv())
@@ -179,9 +179,9 @@ format. A pilot downloading from your own site needs the APK.
 ```powershell
 # Windows, because PyInstaller and Inno Setup do not cross-compile
 python run.py connector
-# -> apps\connector\dist\installer\PrimeAnalystConnector-Setup-0.1.0.exe
+# -> apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe
 
-python run.py release https://uat-tallyflow.jsrprimesolution.com
+python run.py release https://uat-bizector.jsrprimesolution.com
 # -> apps\mobile\build\app\outputs\flutter-apk\app-release.apk
 ```
 
@@ -197,8 +197,8 @@ somebody's laptop, which you find out about from users.
 Copy both into `deploy/uat/downloads/`, named exactly as the site links them:
 
 ```bash
-cp PrimeAnalystConnector-Setup-0.1.0.exe  deploy/uat/downloads/
-cp app-release.apk                     deploy/uat/downloads/PrimeAnalyst-0.1.0.apk
+cp BizectorConnector-Setup-0.1.0.exe  deploy/uat/downloads/
+cp app-release.apk                     deploy/uat/downloads/Bizector-0.1.0.apk
 ```
 
 The names come from `apps/website/src/data/downloads.js`. If you bump a version
@@ -220,10 +220,10 @@ version strings in `downloads.js`. Dropping a **new installer or APK** into
 ### Verify
 
 ```bash
-curl -o /dev/null -w '%{http_code}\n' https://uat-tallyflow.jsrprimesolution.com/
-curl -o /dev/null -w '%{http_code}\n' https://uat-tallyflow.jsrprimesolution.com/downloads/PrimeAnalystConnector-Setup-0.1.0.exe
-curl -o /dev/null -w '%{http_code}\n' https://uat-tallyflow.jsrprimesolution.com/downloads/PrimeAnalyst-0.1.0.apk
-curl -o /dev/null -w '%{http_code}\n' https://uat-tallyflow.jsrprimesolution.com/downloads/
+curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/
+curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/BizectorConnector-Setup-0.1.0.exe
+curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/Bizector-0.1.0.apk
+curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/
 # 200, 200, 200, 404  <- the last one is correct: no directory listing
 ```
 
@@ -259,20 +259,20 @@ deployed host rather than assumed:
 
 **On the shop PC**
 
-3. Download the installer from `https://uat-tallyflow.jsrprimesolution.com` on the shop PC
+3. Download the installer from `https://uat-bizector.jsrprimesolution.com` on the shop PC
    (built and published in section 3).
 
-4. Run `PrimeAnalystConnector-Setup-<version>.exe` and enter the ID, the secret,
+4. Run `BizectorConnector-Setup-<version>.exe` and enter the ID, the secret,
    and the server address:
 
    ```
-   wss://uat-tallyflow.jsrprimesolution.com/v1/connector
+   wss://uat-bizector.jsrprimesolution.com/v1/connector
    ```
 
    Or unattended:
 
    ```powershell
-   PrimeAnalystConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret> /SERVER=wss://uat-tallyflow.jsrprimesolution.com/v1/connector
+   BizectorConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret> /SERVER=wss://uat-bizector.jsrprimesolution.com/v1/connector
    ```
 
 5. Open TallyPrime **and load the company**. The connector refuses to read a
@@ -322,9 +322,9 @@ docker compose --env-file uat.env up -d --build
 ```powershell
 # on a Windows machine -- then commit them, they are not gitignored
 python run.py connector
-python run.py release https://uat-tallyflow.jsrprimesolution.com
-copy apps\connector\dist\installer\PrimeAnalystConnector-Setup-0.1.0.exe deploy\uat\downloads\
-copy apps\mobile\build\app\outputs\flutter-apk\app-release.apk deploy\uat\downloads\PrimeAnalyst-0.1.0.apk
+python run.py release https://uat-bizector.jsrprimesolution.com
+copy apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe deploy\uat\downloads\
+copy apps\mobile\build\app\outputs\flutter-apk\app-release.apk deploy\uat\downloads\Bizector-0.1.0.apk
 git add deploy/uat/downloads && git commit -m "publish 0.1.0 artefacts" && git push
 ```
 
@@ -347,7 +347,7 @@ mount, so new binaries are live immediately — no rebuild, no restart.
 ```bash
 docker compose --env-file uat.env ps          # api healthy, migrate exited 0
 docker compose --env-file uat.env logs migrate --tail 5
-curl https://uat-tallyflow.jsrprimesolution.com/v1/ready
+curl https://uat-bizector.jsrprimesolution.com/v1/ready
 ```
 
 ---
@@ -359,7 +359,7 @@ cd deploy/uat
 
 docker compose --env-file uat.env ps
 docker compose --env-file uat.env logs -f api
-docker compose --env-file uat.env exec db psql -U tallyflow -d tallyflow
+docker compose --env-file uat.env exec db psql -U bizector -d bizector
 
 # Ship a new commit
 git pull
@@ -381,10 +381,10 @@ The database holds every pilot customer's snapshots and sync state.
 
 ```bash
 docker compose --env-file uat.env exec -T db \
-  pg_dump -U tallyflow tallyflow | gzip > uat-$(date +%F).sql.gz
+  pg_dump -U bizector bizector | gzip > uat-$(date +%F).sql.gz
 ```
 
-A dump without `TALLYFLOW_SECRET_KEYS` cannot decrypt connector secrets — which
+A dump without `BIZECTOR_SECRET_KEYS` cannot decrypt connector secrets — which
 is the point, and also why the key needs its own backup.
 
 ---
@@ -407,7 +407,7 @@ Ask two questions first: **is TallyPrime open, with the company loaded?** and
 connector, so re-linking the same books under a new PC creates a duplicate
 company with its own half-finished history. Re-pair the existing one.
 
-Connector logs: `%LOCALAPPDATA%\TallyFlow Connector\logs`.
+Connector logs: `%LOCALAPPDATA%\Bizector Connector\logs`.
 
 ---
 

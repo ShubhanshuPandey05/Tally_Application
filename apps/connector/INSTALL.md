@@ -1,4 +1,4 @@
-# Prime Analyst Connector — Installer Guide
+# Bizector Connector — Installer Guide
 
 How to build, run, verify, and remove the Windows connector installer.
 
@@ -28,7 +28,7 @@ That does three things:
 3. Inno Setup compiles all of it into:
 
 ```
-apps\connector\dist\installer\PrimeAnalystConnector-Setup-0.1.0.exe
+apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe
 ```
 
 The version comes from `tally_connector.__version__`, so the file name can
@@ -54,7 +54,7 @@ built and only the installer step is skipped.
 
 ## 2. Run the installer (customer machine)
 
-Double-click `PrimeAnalystConnector-Setup-0.1.0.exe`.
+Double-click `BizectorConnector-Setup-0.1.0.exe`.
 
 **No administrator rights needed.** It is a per-user install
 (`PrivilegesRequired=lowest`), so there is no UAC prompt and the shop owner can
@@ -67,16 +67,16 @@ this replaced.
 
 Setup:
 
-1. Copies both executables to `%LOCALAPPDATA%\Programs\TallyFlow Connector`,
+1. Copies both executables to `%LOCALAPPDATA%\Programs\Bizector Connector`,
    and the window into a `window\` folder beside them
 2. Writes the server address to a temp file (never onto a command line — any
    process on the machine can read another process's arguments)
 3. Runs `tally-connector.exe install --from-file …`, which writes
-   `connector.json` and registers the **"Prime Analyst Connector"** scheduled task
+   `connector.json` and registers the **"Bizector Connector"** scheduled task
 4. Starts the connector immediately, and at every logon thereafter
 5. Offers to open the connector's own window, which is where the code is
 
-Then, in that window, an admin signs in with their Prime Analyst email and
+Then, in that window, an admin signs in with their Bizector email and
 password, and the PC connects. If no admin is at the PC, **Scan a code from the
 app instead** shows a code for **Tally PCs → Add a PC** on the phone. Either
 way the credentials go from the server to that machine over TLS; nobody sees a
@@ -88,7 +88,7 @@ For a business rolling this out to twenty shop PCs, where nobody is going to
 walk between them with a phone:
 
 ```powershell
-PrimeAnalystConnector-Setup-0.1.0.exe /VERYSILENT /ID=<id> /SECRET=<secret>
+BizectorConnector-Setup-0.1.0.exe /VERYSILENT /ID=<id> /SECRET=<secret>
 ```
 
 Add `/SERVER=wss://…` to override the backend. Supplying `/ID` or `/SECRET` is
@@ -105,7 +105,7 @@ lets the app say *which* shop went offline.
 
 ## 3. Verify it works
 
-Two Start Menu shortcuts under **Prime Analyst**:
+Two Start Menu shortcuts under **Bizector**:
 
 - **Check Tally Connection** → runs `tally-connector diagnose`
 - **Connector Status** → runs `tally-connector status`
@@ -113,7 +113,7 @@ Two Start Menu shortcuts under **Prime Analyst**:
 Or from a terminal, in the install directory:
 
 ```powershell
-cd "$env:LOCALAPPDATA\Programs\TallyFlow Connector"
+cd "$env:LOCALAPPDATA\Programs\Bizector Connector"
 .\tally-connector.exe status      # paired? backend? startup task? logs?
 .\tally-connector.exe diagnose    # can it actually reach TallyPrime?
 .\tally-connector.exe livecheck   # run every query against live Tally and verify the accounting
@@ -137,10 +137,10 @@ must not fail the install.
 
 | What | Path |
 |---|---|
-| Executables | `%LOCALAPPDATA%\Programs\TallyFlow Connector\` |
-| Pairing config | `…\TallyFlow Connector\connector.json` (next to the exe) |
-| Logs & cache | `%LOCALAPPDATA%\TallyFlow Connector\` |
-| Startup task | Task Scheduler → `\TallyFlow Connector` (logon trigger, 30s delay) |
+| Executables | `%LOCALAPPDATA%\Programs\Bizector Connector\` |
+| Pairing config | `…\Bizector Connector\connector.json` (next to the exe) |
+| Logs & cache | `%LOCALAPPDATA%\Bizector Connector\` |
+| Startup task | Task Scheduler → `\Bizector Connector` (logon trigger, 30s delay) |
 
 The task runs as the installing user with least privilege, never expires
 (`ExecutionTimeLimit` off), keeps running on battery, and restarts up to 3
@@ -160,11 +160,11 @@ touches Task Scheduler, not `connector.json`.
 
 ## 6. Uninstalling
 
-Settings → Apps → **Prime Analyst Connector** → Uninstall.
+Settings → Apps → **Bizector Connector** → Uninstall.
 
 Removes the scheduled task, the process, `connector.json` (it holds the pairing
 secret, so removing the product removes the credential), and
-`%LOCALAPPDATA%\TallyFlow Connector` including logs.
+`%LOCALAPPDATA%\Bizector Connector` including logs.
 
 ---
 
@@ -195,14 +195,14 @@ Add `--no-autostart` to write the config only and leave Task Scheduler alone.
 | Installer says the server address is invalid | It must start with `wss://` or `ws://` |
 | `status`: *"This computer is not paired"* | Re-run the installer, or `tally-connector pair --id … --secret …` |
 | `status`: *"will not start on its own"* | Startup task missing — re-run the installer |
-| Task exists but is `Ready`, not `Running` | `schtasks /Run /TN "Prime Analyst Connector"` |
+| Task exists but is `Ready`, not `Running` | `schtasks /Run /TN "Bizector Connector"` |
 | *"Could not register the startup task"* | Pairing already saved and valid; start by hand with `tally-connector run` |
 | `diagnose` cannot reach Tally | TallyPrime not open, no company loaded, or port 9000 not enabled |
 | One dashboard section (usually sales) stays empty while the rest works | That section's read is overrunning its budget. Run `livecheck` and look at the **Timing** table — anything marked `SLOW` cannot reach the dashboard live |
 | Logs show `dropping <query> before it reached Tally` | Normal under load: work expired in the queue and was not spent on Tally. Persistent lines mean reads are slower than the backend's timeout |
 | Logs show `refusing <query>: N request(s) already queued` | The Tally queue is full. Raise `tally_queue_max_depth` in `connector.json`, or find out why reads are taking so long |
-| Connector authenticates, then stops after a backend restart | Backend has no fixed `TALLYFLOW_JWT_SECRET`/`TALLYFLOW_SECRET_KEYS`, so stored connector secrets became undecryptable. Run `python run.py init` once and keep that `.env` |
+| Connector authenticates, then stops after a backend restart | Backend has no fixed `BIZECTOR_JWT_SECRET`/`BIZECTOR_SECRET_KEYS`, so stored connector secrets became undecryptable. Run `python run.py init` once and keep that `.env` |
 | SmartScreen blocks the download | Expected until code-signed — More info → Run anyway |
 
-Logs for any of the above: `%LOCALAPPDATA%\TallyFlow Connector\logs`
+Logs for any of the above: `%LOCALAPPDATA%\Bizector Connector\logs`
 (also a Start Menu shortcut, **Connector Logs**).

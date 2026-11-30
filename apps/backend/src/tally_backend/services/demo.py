@@ -78,7 +78,7 @@ from .voucher_store import VoucherStore
 
 logger = logging.getLogger(__name__)
 
-DEMO_ORG_NAME = "Prime Analyst Demo"
+DEMO_ORG_NAME = "Bizector Demo"
 DEMO_CONNECTOR_NAME = "Demo Tally PC"
 
 

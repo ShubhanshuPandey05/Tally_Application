@@ -10,16 +10,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tallyflow/src/app/theme.dart';
-import 'package:tallyflow/src/core/providers.dart';
-import 'package:tallyflow/src/features/companies/application/company_providers.dart';
-import 'package:tallyflow/src/features/companies/domain/company.dart';
-import 'package:tallyflow/src/features/team/application/team_providers.dart';
-import 'package:tallyflow/src/features/team/data/team_repository.dart';
-import 'package:tallyflow/src/features/team/domain/access_policy.dart';
-import 'package:tallyflow/src/features/team/domain/team_member.dart';
-import 'package:tallyflow/src/features/team/presentation/member_access_screen.dart';
-import 'package:tallyflow/src/features/top_reports/presentation/top_reports_screen.dart';
+import 'package:bizector/src/app/theme.dart';
+import 'package:bizector/src/core/providers.dart';
+import 'package:bizector/src/features/companies/application/company_providers.dart';
+import 'package:bizector/src/features/companies/domain/company.dart';
+import 'package:bizector/src/features/team/application/team_providers.dart';
+import 'package:bizector/src/features/team/data/team_repository.dart';
+import 'package:bizector/src/features/team/domain/access_policy.dart';
+import 'package:bizector/src/features/team/domain/team_member.dart';
+import 'package:bizector/src/features/team/presentation/member_access_screen.dart';
+import 'package:bizector/src/features/top_reports/presentation/top_reports_screen.dart';
 
 const Company _company = Company(
   id: 'company-1',

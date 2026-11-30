@@ -1,4 +1,4 @@
-# Prime Analyst marketing site
+# Bizector marketing site
 
 The public site: what the product is, how it works, where to get the two things
 a customer installs, and — at `/docs` — how to set them up.
@@ -58,7 +58,7 @@ claiming a version.
 than falling back to zeros. In production Caddy serves the site and the API from
 one hostname so the request is same-origin; `vite.config.js` proxies `/v1` in
 development so that stays true there. Turn the endpoint off with
-`TALLYFLOW_PUBLIC_STATS_ENABLED=false` and the row disappears with no rebuild.
+`BIZECTOR_PUBLIC_STATS_ENABLED=false` and the row disappears with no rebuild.
 
 **Product claims match the shipped app.** The report list in `data/site.js` is
 the app's report index. The security section states only what the code does. If

@@ -9,14 +9,14 @@
 namespace {
 
 // The window's title, and half of how a second launch finds the first one.
-constexpr wchar_t kWindowTitle[] = L"Prime Analyst Connector";
+constexpr wchar_t kWindowTitle[] = L"Bizector Connector";
 
 // Registered by Win32Window for every Flutter runner window.
 constexpr wchar_t kWindowClass[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
 // Held for the lifetime of the process. Its only job is to answer "is one
 // already running?" before a second window is drawn.
-constexpr wchar_t kInstanceMutex[] = L"Local\\TallyFlowConnectorWindow";
+constexpr wchar_t kInstanceMutex[] = L"Local\\BizectorConnectorWindow";
 
 // Raises the window an earlier launch already opened, if there is one.
 //

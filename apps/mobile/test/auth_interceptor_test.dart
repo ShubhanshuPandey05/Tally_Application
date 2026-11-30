@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/config/app_config.dart';
-import 'package:tallyflow/src/core/network/api_client.dart';
-import 'package:tallyflow/src/core/network/api_exception.dart';
-import 'package:tallyflow/src/core/storage/token_store.dart';
+import 'package:bizector/src/core/config/app_config.dart';
+import 'package:bizector/src/core/network/api_client.dart';
+import 'package:bizector/src/core/network/api_exception.dart';
+import 'package:bizector/src/core/storage/token_store.dart';
 
 import 'support/fake_http.dart';
 
@@ -158,7 +158,7 @@ void main() {
     await build().getJson('/v1/companies');
 
     final Map<String, Object?> stored =
-        jsonDecode(storage.values['tallyflow.session']!) as Map<String, Object?>;
+        jsonDecode(storage.values['bizector.session']!) as Map<String, Object?>;
     // Keeping the old one would make the *next* launch present a spent token,
     // which the server reads as a replay.
     expect(stored['refresh_token'], 'refresh-rotated');
@@ -200,7 +200,7 @@ void main() {
             .having((ApiException e) => e.isAuthFailure, 'isAuthFailure', isFalse)),
       );
 
-      expect(storage.values, contains('tallyflow.session'));
+      expect(storage.values, contains('bizector.session'));
       expect(signedOutCalls, 0);
     });
 
@@ -217,7 +217,7 @@ void main() {
             .having((ApiException e) => e.isAuthFailure, 'isAuthFailure', isFalse)),
       );
 
-      expect(storage.values, contains('tallyflow.session'));
+      expect(storage.values, contains('bizector.session'));
       expect(signedOutCalls, 0);
     });
 
@@ -234,7 +234,7 @@ void main() {
             .having((ApiException e) => e.isAuthFailure, 'isAuthFailure', isFalse)),
       );
 
-      expect(storage.values, contains('tallyflow.session'));
+      expect(storage.values, contains('bizector.session'));
       expect(signedOutCalls, 0);
     });
 

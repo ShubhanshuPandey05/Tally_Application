@@ -17,7 +17,7 @@
             and its key with them, which also makes every copy of those rows in
             every backup unreadable. There is no undo -- that is the point.
 
-Reads ``TALLYFLOW_*`` from the environment exactly as the API does, so it runs
+Reads ``BIZECTOR_*`` from the environment exactly as the API does, so it runs
 in the API's own container: ``docker compose exec api python -m
 tally_backend.datakeys status``.
 """

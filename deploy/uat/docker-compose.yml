@@ -1,4 +1,4 @@
-# Prime Analyst UAT stack: Postgres + API + Caddy (automatic TLS).
+# Bizector UAT stack: Postgres + API + Caddy (automatic TLS).
 #
 # One command brings up everything a pilot customer needs to reach:
 #
@@ -18,22 +18,22 @@
 #     hold long-lived WebSockets to a specific process, and forks would each
 #     hold a different set of sockets with no way to route between them.
 
-name: tallyflow-uat
+name: bizector-uat
 
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-tallyflow}
+      POSTGRES_USER: ${POSTGRES_USER:-bizector}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in uat.env}
-      POSTGRES_DB: ${POSTGRES_DB:-tallyflow}
+      POSTGRES_DB: ${POSTGRES_DB:-bizector}
     volumes:
       - db-data:/var/lib/postgresql/data
     # No published port. Reach it with `docker compose exec db psql` instead of
     # exposing a database to the internet for the sake of one query.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tallyflow} -d ${POSTGRES_DB:-tallyflow}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bizector} -d ${POSTGRES_DB:-bizector}"]
       interval: 5s
       timeout: 5s
       retries: 20

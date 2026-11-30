@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/app/theme.dart';
-import 'package:tallyflow/src/features/sync/application/sync_providers.dart';
-import 'package:tallyflow/src/features/sync/domain/sync_status.dart';
-import 'package:tallyflow/src/features/sync/presentation/widgets/sync_progress.dart';
+import 'package:bizector/src/app/theme.dart';
+import 'package:bizector/src/features/sync/application/sync_providers.dart';
+import 'package:bizector/src/features/sync/domain/sync_status.dart';
+import 'package:bizector/src/features/sync/presentation/widgets/sync_progress.dart';
 
 import 'support/fixtures.dart';
 

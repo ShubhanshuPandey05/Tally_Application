@@ -1,27 +1,25 @@
 import { useState } from 'react';
 import { api, token } from '../api.js';
+import Icon from '../components/Icon.jsx';
 import './gate.css';
 
 /* What the desk is for, in the order somebody uses it. Three, because that is
    how many jobs it has -- not a feature list to fill a panel. */
 const JOBS = [
   {
-    tint: 'var(--tile-amber)',
     icon: 'M5 12.5l4.5 4.5L19 7.5',
     title: 'Approve new businesses',
-    text: 'Every signup waits here until somebody says what it covers.',
+    text: 'Welcome new accounts and get them on the right plan.',
   },
   {
-    tint: 'var(--tile-blue)',
     icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-    title: 'See who is using it',
-    text: 'Active people, reports opened and entries made, per account.',
+    title: 'Understand product engagement',
+    text: 'See active people, reports opened, and account activity.',
   },
   {
-    tint: 'var(--tile-green)',
     icon: 'M9 3v5M15 3v5M6 8h12v5a6 6 0 0 1-12 0zM12 19v3',
-    title: 'Find out why it stopped',
-    text: 'Connector and server logs, without asking for a remote session.',
+    title: 'Keep your customers connected',
+    text: 'Find answers with connector health and support logs.',
   },
 ];
 
@@ -63,22 +61,23 @@ export default function SignIn({ onSignedIn }) {
             height="40"
           />
           <div className="stack">
-            <strong>Prime Analyst</strong>
+            <strong>Bizector</strong>
             <span>Partner Desk</span>
           </div>
         </div>
 
         <div className="signin-pitch">
-          <h1>The accounts behind the app.</h1>
+          <span className="signin-eyebrow">Your management workspace</span>
+          <h1>A clearer view.<br />A better way to manage.</h1>
           {/* The three jobs in one line, for a phone, where the list below
               would push the form off the screen. */}
           <p className="signin-sub">
-            Approve businesses, see who is using it, and find out why it stopped.
+            Your accounts, your partners, and your platform. Everything you need to keep business moving.
           </p>
           <ul className="signin-jobs">
             {JOBS.map((job) => (
               <li key={job.title}>
-                <span className="signin-tile" style={{ background: job.tint }}>
+                <span className="signin-tile">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       d={job.icon}
@@ -100,15 +99,16 @@ export default function SignIn({ onSignedIn }) {
         </div>
 
         <p className="signin-foot">
-          Counts only. Nothing here opens a customer&rsquo;s books.
+          <Icon name="partners" size={14} /> Customer books stay private. Always.
         </p>
       </aside>
 
       <main className="signin-main">
         <form className="signin-form" onSubmit={submit}>
-          <div className="stack" style={{ gap: 6 }}>
-            <h2>Sign in</h2>
-            <p className="muted">Use the email your portal account was created with.</p>
+          <div className="stack signin-heading">
+            <span className="signin-access"><Icon name="partners" size={14} /> Bizector Partner Desk</span>
+            <h2>Welcome back</h2>
+            <p className="muted">Sign in to your workspace to pick up where you left off.</p>
           </div>
 
           <label className="field">
@@ -116,6 +116,7 @@ export default function SignIn({ onSignedIn }) {
             <input
               className="input"
               type="email"
+              placeholder="you@company.com"
               autoComplete="username"
               required
               autoFocus
@@ -130,7 +131,9 @@ export default function SignIn({ onSignedIn }) {
               <input
                 className="input"
                 type={shown ? 'text' : 'password'}
+                placeholder="Enter your password"
                 autoComplete="current-password"
+                aria-label="Password"
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -146,16 +149,15 @@ export default function SignIn({ onSignedIn }) {
             </span>
           </label>
 
-          {error ? <p className="error-text">{error}</p> : null}
+          {error ? <p className="error-text" role="alert">{error}</p> : null}
 
           <button className="btn btn-primary" type="submit" disabled={busy}>
-            {busy ? <span className="spinner" /> : null}
             {busy ? 'Signing in…' : 'Sign in'}
+            {busy ? <span className="spinner" /> : <Icon name="arrow" size={16} />}
           </button>
 
           <p className="hint">
-            Portal accounts are created by a Prime Analyst owner. There is no sign-up, and an
-            owner can reissue a forgotten password.
+            Need access or a password reset? Contact your Bizector owner to help you get started.
           </p>
         </form>
       </main>

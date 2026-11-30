@@ -335,7 +335,7 @@ async def platform_owner(app, client: AsyncClient) -> dict[str, Any]:
     async with app.state.session_factory() as session:
         session.add(
             PlatformUser(
-                email="ops@tallyflow.in",
+                email="ops@bizector.in",
                 password_hash=hash_password(password),
                 full_name="Platform Owner",
                 role=PlatformRole.OWNER,
@@ -345,7 +345,7 @@ async def platform_owner(app, client: AsyncClient) -> dict[str, Any]:
 
     response = await client.post(
         "/v1/portal/auth/login",
-        json={"email": "ops@tallyflow.in", "password": password},
+        json={"email": "ops@bizector.in", "password": password},
     )
     assert response.status_code == 200, response.text
     session_body = response.json()

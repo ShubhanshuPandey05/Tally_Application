@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/features/entries/domain/entry_draft.dart';
+import 'package:bizector/src/features/entries/domain/entry_draft.dart';
 
 /// What the phone puts on the wire.
 ///

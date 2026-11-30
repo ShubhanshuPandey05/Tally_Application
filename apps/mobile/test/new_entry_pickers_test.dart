@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/features/companies/application/company_providers.dart';
-import 'package:tallyflow/src/features/entries/application/entry_providers.dart';
-import 'package:tallyflow/src/features/entries/domain/entry_draft.dart';
-import 'package:tallyflow/src/features/entries/presentation/new_entry_screen.dart';
+import 'package:bizector/src/features/companies/application/company_providers.dart';
+import 'package:bizector/src/features/entries/application/entry_providers.dart';
+import 'package:bizector/src/features/entries/domain/entry_draft.dart';
+import 'package:bizector/src/features/entries/presentation/new_entry_screen.dart';
 
 /// The entry form's master lists: what each field offers, and what a pick
 /// fills in.

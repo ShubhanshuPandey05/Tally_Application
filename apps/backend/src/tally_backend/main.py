@@ -174,7 +174,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await connector_logs.start()
 
         logger.info(
-            "Prime Analyst backend %s ready (instance=%s, env=%s, routing=%s)",
+            "Bizector backend %s ready (instance=%s, env=%s, routing=%s)",
             __version__,
             settings.instance_id,
             settings.environment,
@@ -201,7 +201,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await engine.dispose()
 
     app = FastAPI(
-        title="Prime Analyst API",
+        title="Bizector API",
         version=__version__,
         description="Read-only mobile dashboard for TallyPrime.",
         lifespan=lifespan,

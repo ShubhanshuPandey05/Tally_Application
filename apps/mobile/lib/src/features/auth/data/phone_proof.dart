@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 /// says "this phone proved this number a moment ago". That token goes to our
 /// server with the signup, and our server checks it. Firebase is signed out of
 /// straight afterwards: it is evidence about a number, never how anybody signs
-/// in to Prime Analyst.
+/// in to Bizector.
 class PhoneProof {
   PhoneProof({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
 

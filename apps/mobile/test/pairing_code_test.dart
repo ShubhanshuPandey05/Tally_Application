@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/features/connectors/domain/connector.dart';
+import 'package:bizector/src/features/connectors/domain/connector.dart';
 
 /// Reading the code a Tally PC shows.
 ///
@@ -24,7 +24,7 @@ void main() {
 
   test('anything that is not JSON is ignored', () {
     for (final String raw in <String>[
-      'https://tallyflow.in',
+      'https://bizector.in',
       '8901234567890',
       '',
       'WIFI:S:ShopWifi;T:WPA;P:hunter2;;',

@@ -39,7 +39,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from ..config import Settings
 
 #: Bound into every wrap, alongside the company id.
-_APP_CONTEXT = "prime-analyst/company-data-key"
+_APP_CONTEXT = "bizector/company-data-key"
 
 
 class MasterKeyError(Exception):
@@ -79,7 +79,7 @@ class AwsKmsMasterKey:
             try:
                 import boto3  # imported here so dev and tests need no AWS SDK
             except ImportError as exc:  # pragma: no cover - packaging error
-                raise MasterKeyError("boto3 is required for TALLYFLOW_DATA_KMS_KEY_ID") from exc
+                raise MasterKeyError("boto3 is required for BIZECTOR_DATA_KMS_KEY_ID") from exc
             client = boto3.client("kms", region_name=region) if region else boto3.client("kms")
         self._client = client
 

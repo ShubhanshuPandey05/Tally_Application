@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/features/reports/domain/reports.dart';
+import 'package:bizector/src/features/reports/domain/reports.dart';
 
 Map<String, Object?> _money(String amount) => <String, Object?>{
       'amount': amount,

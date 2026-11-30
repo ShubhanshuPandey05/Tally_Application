@@ -1,37 +1,37 @@
-"""The Prime Analyst icon, in every shape the products need.
+"""The Bizector icon, in every shape the products need.
 
-The mark is the name: heavy "Prime" over light "Analyst" in Sora, stretched to
-one width, with the app's blue bar beneath (decided 2026-10-16; it was a circle
-cut in two). The letters are outlines from `wordmark.py`, never live text --
-a favicon cannot load a font.
+The mark is the B from `mark.py`: a yellow bowl over a blue one, butter where
+they cross. One drawing, five jobs:
 
-One drawing, five jobs:
-
-  * the website favicon    -- ink and blue on white, with a hairline, because
-                              a white tile on a white tab strip is not visible
-  * the app launcher icon  -- white and blue on black, the colourway the app
-                              uses for its own tile everywhere else
+  * the website favicon    -- the B on white, with a hairline, because a white
+                              tile on a white tab strip is not visible
+  * the app launcher icon  -- the B on the app's black tile
   * an iOS square          -- iOS rounds the corners itself and rejects an alpha
                               channel, so that one is full-bleed
-  * a maskable web icon    -- pulled in so a circular crop clips nothing
-  * an Android foreground  -- the name on nothing, pulled in to the area the
-                              adaptive-icon mask is guaranteed to leave
+  * a maskable web icon    -- checked to sit inside the circle a crop keeps
+  * an Android foreground  -- the B on nothing, the size it is on the tile, and
+                              inside the area every adaptive-icon mask leaves
+
+The B keeps its three colours on both tiles: they are the mark, and the blue
+and yellow hold against black and white alike.
 """
 
 from __future__ import annotations
 
 import math
 
-import wordmark
+import mark
 
-BOX = 512.0
+BOX = mark.BOX
 
-# Radius carried over from the marks before this one, so the silhouette on a
-# home screen does not change under somebody who already has the app installed.
+# Radius carried over from the marks before this one, so the tile's silhouette
+# on a home screen is the shape people already know.
 RADIUS = BOX * 0.2656
 
-# Android reserves the outer ring of an adaptive icon for the launcher's mask.
-# Only the middle 66 of 108 units is guaranteed to survive every OEM shape.
+# Android reserves the outer ring of an adaptive icon for the launcher's mask:
+# a launcher shows the middle 72 of 108 units, and only the middle 66 is
+# guaranteed to survive every OEM shape.
+VISIBLE = 72 / 108
 SAFE = 66 / 108
 
 # A maskable web icon's guaranteed area is a circle 80% of the icon across.
@@ -39,51 +39,30 @@ MASKABLE_SAFE = 0.8
 
 INK = "#0e0f11"
 
-# Two blues, because the bar has to hold against the tile behind it: the app's
-# primary on white, and the lighter chart blue on black, where the primary is
-# too dark to read.
-BLUE_ON_WHITE = "#2D5BFF"
-BLUE_ON_BLACK = "#6887ff"
 
+def _fit(visible_share: float, safe_share: float) -> str:
+    """A transform for the icons a launcher crops.
 
-def _layout(fill: str, accent: str) -> str:
-    """The name and the bar, placed in the BOX square."""
-    prime = wordmark.svg_path(wordmark.line(0))
-    analyst = wordmark.svg_path(wordmark.line(1))
-    x, y, w, h, r = wordmark.BAR
-    return (
-        f'<path fill="{fill}" d="{prime}{analyst}"/>'
-        f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{accent}"/>'
-    )
-
-
-def _fit_circle(diameter_share: float) -> str:
-    """A transform that centres the name inside a circle of that share of BOX.
-
-    For the two icons a launcher crops: the name is a wide block, so it is the
-    corners of that block, not its width, that a circular mask takes first.
+    The B is drawn at the size it has on the app tile, relative to the part of
+    the icon a launcher shows (`visible_share` of it), so it is the same size on
+    every home screen. It is shrunk further only if the corners of its box
+    would leave the circle every mask keeps (`safe_share` across).
     """
-    left, top, right, bottom = wordmark.bounds()
+    left, top, right, bottom = mark.bounds()
     cx, cy = (left + right) / 2, (top + bottom) / 2
     half_diagonal = math.hypot((right - left) / 2, (bottom - top) / 2)
-    scale = (BOX * diameter_share / 2) / half_diagonal
+    scale = min(visible_share, (BOX * safe_share / 2) / half_diagonal)
     tx = BOX / 2 - cx * scale
-    ty = BOX / 2 - cy * scale
+    ty = BOX / 2 - cy * scale - mark.OPTICAL_LIFT * scale
     return f"translate({tx:.2f} {ty:.2f}) scale({scale:.5f})"
 
 
 def svg(
-    *,
-    fill: str,
-    accent: str,
-    tile: str | None,
-    rounded: bool,
-    hairline: str | None,
-    safe: float | None,
+    *, tile: str | None, rounded: bool, hairline: str | None, fit: tuple[float, float] | None
 ) -> str:
-    body = _layout(fill, accent)
-    if safe is not None:
-        body = f'<g transform="{_fit_circle(safe)}">{body}</g>'
+    body = mark.svg_body()
+    if fit is not None:
+        body = f'<g transform="{_fit(*fit)}">{body}</g>'
 
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOX:.0f} {BOX:.0f}">']
     if tile:
@@ -101,11 +80,11 @@ def svg(
 
 
 VARIANTS: dict[str, dict] = {
-    "favicon": dict(fill=INK, accent=BLUE_ON_WHITE, tile="#ffffff", rounded=True, hairline="#dcdde3", safe=None),
-    "app": dict(fill="#ffffff", accent=BLUE_ON_BLACK, tile=INK, rounded=True, hairline=None, safe=None),
-    "app-square": dict(fill="#ffffff", accent=BLUE_ON_BLACK, tile=INK, rounded=False, hairline=None, safe=None),
-    "app-maskable": dict(fill="#ffffff", accent=BLUE_ON_BLACK, tile=INK, rounded=False, hairline=None, safe=MASKABLE_SAFE),
-    "adaptive-fg": dict(fill="#ffffff", accent=BLUE_ON_BLACK, tile=None, rounded=False, hairline=None, safe=SAFE),
+    "favicon": dict(tile="#ffffff", rounded=True, hairline="#dcdde3", fit=None),
+    "app": dict(tile=INK, rounded=True, hairline=None, fit=None),
+    "app-square": dict(tile=INK, rounded=False, hairline=None, fit=None),
+    "app-maskable": dict(tile=INK, rounded=False, hairline=None, fit=(1.0, MASKABLE_SAFE)),
+    "adaptive-fg": dict(tile=None, rounded=False, hairline=None, fit=(VISIBLE, SAFE)),
 }
 
 

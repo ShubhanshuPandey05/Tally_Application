@@ -109,8 +109,8 @@ export function DailyBars({ rows, field, unit, detail = [], height = 168 }) {
         ) : null}
       </div>
       <div className="chart-dates" aria-hidden="true">
-        {rows.map((row, i) => (
-          <span key={row.day}>{labelled.has(i) ? DAY_FMT.format(asDate(row.day)) : ''}</span>
+        {[...labelled].map((i) => (
+          <span key={rows[i].day}>{DAY_FMT.format(asDate(rows[i].day))}</span>
         ))}
       </div>
 

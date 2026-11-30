@@ -2,16 +2,16 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/config/app_config.dart';
-import 'package:tallyflow/src/core/network/api_client.dart';
-import 'package:tallyflow/src/core/network/api_exception.dart';
-import 'package:tallyflow/src/core/storage/token_store.dart';
-import 'package:tallyflow/src/features/auth/data/auth_repository.dart';
-import 'package:tallyflow/src/features/auth/domain/app_user.dart';
-import 'package:tallyflow/src/features/companies/data/company_repository.dart';
-import 'package:tallyflow/src/features/companies/domain/company.dart';
-import 'package:tallyflow/src/features/connectors/data/connector_repository.dart';
-import 'package:tallyflow/src/features/connectors/domain/connector.dart';
+import 'package:bizector/src/core/config/app_config.dart';
+import 'package:bizector/src/core/network/api_client.dart';
+import 'package:bizector/src/core/network/api_exception.dart';
+import 'package:bizector/src/core/storage/token_store.dart';
+import 'package:bizector/src/features/auth/data/auth_repository.dart';
+import 'package:bizector/src/features/auth/domain/app_user.dart';
+import 'package:bizector/src/features/companies/data/company_repository.dart';
+import 'package:bizector/src/features/companies/domain/company.dart';
+import 'package:bizector/src/features/connectors/data/connector_repository.dart';
+import 'package:bizector/src/features/connectors/domain/connector.dart';
 
 import 'support/fake_http.dart';
 
@@ -26,15 +26,15 @@ import 'support/fake_http.dart';
 ///
 ///     python -m uvicorn tally_backend.main:create_app --factory --port 8099
 ///     flutter test test/live_backend_test.dart \
-///         --dart-define=TALLYFLOW_LIVE_URL=http://127.0.0.1:8099
+///         --dart-define=BIZECTOR_LIVE_URL=http://127.0.0.1:8099
 ///
 /// Skipped entirely when that define is absent, so `flutter test` stays
 /// hermetic.
-const String _liveUrl = String.fromEnvironment('TALLYFLOW_LIVE_URL');
+const String _liveUrl = String.fromEnvironment('BIZECTOR_LIVE_URL');
 
 void main() {
   if (_liveUrl.isEmpty) {
-    test('live backend checks', () {}, skip: 'set --dart-define=TALLYFLOW_LIVE_URL');
+    test('live backend checks', () {}, skip: 'set --dart-define=BIZECTOR_LIVE_URL');
     return;
   }
 

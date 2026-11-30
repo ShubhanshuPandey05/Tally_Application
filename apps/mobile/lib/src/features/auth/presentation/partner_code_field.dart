@@ -116,7 +116,7 @@ class _PartnerCodeFieldState extends ConsumerState<PartnerCodeField> {
   Widget build(BuildContext context) {
     final String? name = _partnerName;
     final String? helper = switch (_state) {
-      PartnerCodeState.empty => 'If a Prime Analyst partner gave you a code',
+      PartnerCodeState.empty => 'If a Bizector partner gave you a code',
       PartnerCodeState.checking => 'Checking…',
       PartnerCodeState.valid =>
         name == null || name.isEmpty ? 'Valid partner code' : 'Partner: $name',

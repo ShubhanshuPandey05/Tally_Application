@@ -1,6 +1,6 @@
 """Backend configuration.
 
-Everything is environment-driven (``TALLYFLOW_*``) because the backend runs in
+Everything is environment-driven (``BIZECTOR_*``) because the backend runs in
 containers where a config file would have to be baked into the image or mounted.
 The connector is the opposite -- it reads a JSON file a non-technical shop owner
 received from the pairing wizard.
@@ -20,12 +20,12 @@ Environment = Literal["dev", "staging", "prod"]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="TALLYFLOW_",
+        env_prefix="BIZECTOR_",
         env_file=".env",
         extra="ignore",
         # Without this, pydantic-settings JSON-decodes every list-typed field
         # *before* validators run, so the documented
-        # `TALLYFLOW_SECRET_KEYS=key1,key2` crashes the process at boot with a
+        # `BIZECTOR_SECRET_KEYS=key1,key2` crashes the process at boot with a
         # JSONDecodeError and `_split_list` below never sees the value. Unit
         # tests construct Settings(...) directly and never hit that path, which
         # is precisely why it stayed hidden until a real deployment.
@@ -78,7 +78,7 @@ class Settings(BaseSettings):
     reseal_on_start: bool = True
 
     # --- Storage --------------------------------------------------------
-    database_url: str = "sqlite+aiosqlite:///./tallyflow.db"
+    database_url: str = "sqlite+aiosqlite:///./bizector.db"
     db_pool_size: int = 20
     db_max_overflow: int = 10
     db_pool_timeout_seconds: float = 10.0
@@ -261,8 +261,8 @@ class Settings(BaseSettings):
     #: on: invented figures appearing in somebody's private instance because a
     #: default was generous is not a thing to discover in production.
     #:
-    #: There is no demo login any more. `TALLYFLOW_DEMO_EMAIL` and
-    #: `TALLYFLOW_DEMO_PASSWORD` are ignored if still set, and the old shared
+    #: There is no demo login any more. `BIZECTOR_DEMO_EMAIL` and
+    #: `BIZECTOR_DEMO_PASSWORD` are ignored if still set, and the old shared
     #: user is disabled at startup.
     demo_enabled: bool = False
     #: How many financial years of history the demo carries. Two gives the
@@ -307,7 +307,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str | None = None
     smtp_password: str | None = None
-    #: The From line, e.g. ``Prime Analyst <no-reply@example.com>``. Must be an
+    #: The From line, e.g. ``Bizector <no-reply@example.com>``. Must be an
     #: address the provider has verified, or every message bounces.
     smtp_from: str | None = None
     #: ``starttls`` on 587, ``ssl`` on 465, ``none`` only for a local catcher.
@@ -419,7 +419,7 @@ class Settings(BaseSettings):
     @classmethod
     def _secret_must_be_set_in_prod(cls, value: str, info: ValidationInfo) -> str:
         if info.data.get("environment") == "prod" and len(value) < 32:
-            raise ValueError("TALLYFLOW_JWT_SECRET must be set to a long random value in prod")
+            raise ValueError("BIZECTOR_JWT_SECRET must be set to a long random value in prod")
         return value
 
     @field_validator("cors_origins", "secret_keys", "data_master_keys", mode="before")
@@ -437,9 +437,9 @@ class Settings(BaseSettings):
             self.data_kms_key_id or self.allow_local_master_key
         ):
             raise ValueError(
-                "TALLYFLOW_DATA_KMS_KEY_ID must be set in prod: customer books are "
+                "BIZECTOR_DATA_KMS_KEY_ID must be set in prod: customer books are "
                 "sealed under per-company keys that KMS wraps (set "
-                "TALLYFLOW_ALLOW_LOCAL_MASTER_KEY=true only on a host with no AWS)"
+                "BIZECTOR_ALLOW_LOCAL_MASTER_KEY=true only on a host with no AWS)"
             )
         return self
 
@@ -449,7 +449,7 @@ class Settings(BaseSettings):
         # with a phone, which is every signup.
         if self.require_verified_phone and not self.firebase_project_id:
             raise ValueError(
-                "TALLYFLOW_REQUIRE_VERIFIED_PHONE needs TALLYFLOW_FIREBASE_PROJECT_ID"
+                "BIZECTOR_REQUIRE_VERIFIED_PHONE needs BIZECTOR_FIREBASE_PROJECT_ID"
             )
         return self
 

@@ -201,5 +201,5 @@ class AuthController extends Notifier<AuthState> {
   /// person's books.
   Future<void> _forgetReads() => ref.read(readCacheProvider).clear();
 
-  static const String _deviceName = 'Prime Analyst Mobile';
+  static const String _deviceName = 'Bizector Mobile';
 }

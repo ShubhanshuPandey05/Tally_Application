@@ -13,11 +13,11 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/features/auth/domain/app_user.dart';
-import 'package:tallyflow/src/features/companies/domain/company.dart';
-import 'package:tallyflow/src/features/team/domain/team_member.dart';
-import 'package:tallyflow/src/features/team/presentation/member_access_screen.dart';
-import 'package:tallyflow/src/features/team/presentation/member_editor_sheet.dart';
+import 'package:bizector/src/features/auth/domain/app_user.dart';
+import 'package:bizector/src/features/companies/domain/company.dart';
+import 'package:bizector/src/features/team/domain/team_member.dart';
+import 'package:bizector/src/features/team/presentation/member_access_screen.dart';
+import 'package:bizector/src/features/team/presentation/member_editor_sheet.dart';
 
 TeamMember member({
   String role = 'staff',

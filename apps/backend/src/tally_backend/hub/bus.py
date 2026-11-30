@@ -304,5 +304,5 @@ class RedisBus:
 def build_bus(redis_url: str | None, instance_id: str) -> JobBus:
     if redis_url:
         return RedisBus(redis_url, instance_id)
-    logger.info("no TALLYFLOW_REDIS_URL set; running single-instance job routing")
+    logger.info("no BIZECTOR_REDIS_URL set; running single-instance job routing")
     return LocalBus(instance_id)

@@ -14,10 +14,10 @@ library;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/network/api_exception.dart';
-import 'package:tallyflow/src/core/network/version_interceptor.dart';
-import 'package:tallyflow/src/features/updates/domain/app_release.dart';
-import 'package:tallyflow/src/features/updates/domain/update_signal.dart';
+import 'package:bizector/src/core/network/api_exception.dart';
+import 'package:bizector/src/core/network/version_interceptor.dart';
+import 'package:bizector/src/features/updates/domain/app_release.dart';
+import 'package:bizector/src/features/updates/domain/update_signal.dart';
 
 /// Drives a Dio through the interceptor against a scripted transport.
 Future<({UpdateSignal signal, Response<Object?>? response, DioException? error})> call({
@@ -181,8 +181,8 @@ void main() {
   group('a refused request', () {
     const String body = '''
 {"error":{"code":"update_required","message":"too old","retryable":false,
-"detail":{"update":{"version":"0.3.0","url":"/downloads/PrimeAnalyst-0.3.0.apk",
-"sha256":"ABC","size_bytes":23583706,"file":"PrimeAnalyst-0.3.0.apk",
+"detail":{"update":{"version":"0.3.0","url":"/downloads/Bizector-0.3.0.apk",
+"sha256":"ABC","size_bytes":23583706,"file":"Bizector-0.3.0.apk",
 "mandatory":true,"min_supported_version":"0.2.0","notes":"Wire change."}}}}
 ''';
 

@@ -9,7 +9,7 @@ The rules, and the failure each one prevents:
 
 * **The answer never says whether an address has an account.** Asking for a
   code always looks the same, and so does a wrong code against an address with
-  no account. Otherwise this form is a free "who uses Prime Analyst?" lookup.
+  no account. Otherwise this form is a free "who uses Bizector?" lookup.
 * **The code is stored keyed-hashed** -- see ``PasswordResetCode``.
 * **One live code, a handful of guesses, a short life.** Asking again spends
   the last code; too many wrong guesses spend this one.
@@ -189,11 +189,11 @@ def reset_email(to_send: CodeToSend, minutes: int) -> tuple[str, str]:
     greeting = f"Hello {to_send.full_name}," if to_send.full_name else "Hello,"
     body = (
         f"{greeting}\n\n"
-        f"Your Prime Analyst password reset code is:\n\n"
+        f"Your Bizector password reset code is:\n\n"
         f"    {to_send.code}\n\n"
         f"Type it into the app within {minutes} minutes. It works once.\n\n"
         "If you did not ask to reset your password, you can ignore this email. "
         "Your password has not changed, and nobody can change it without this code.\n\n"
-        "-- Prime Analyst"
+        "-- Bizector"
     )
-    return f"{to_send.code} is your Prime Analyst reset code", body
+    return f"{to_send.code} is your Bizector reset code", body

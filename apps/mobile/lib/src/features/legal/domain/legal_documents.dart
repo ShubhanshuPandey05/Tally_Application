@@ -15,7 +15,7 @@ library;
 class LegalDetails {
   const LegalDetails._();
 
-  static const String productName = 'Prime Analyst';
+  static const String productName = 'Bizector';
   static const String legalName = '[Company legal name]';
   static const String address = '[Registered office address]';
   static const String contactEmail = '[contact email]';

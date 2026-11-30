@@ -118,31 +118,31 @@ class Entitlement:
         """
         if self.is_demo:
             return (
-                "This is the Prime Analyst demo, so nothing here can be changed. "
+                "This is the Bizector demo, so nothing here can be changed. "
                 "Create your own account to connect your TallyPrime."
             )
         if self.is_expired and self.status is OrgStatus.ACTIVE and self.is_trial:
             return (
-                "Your free trial has ended. Contact your Prime Analyst partner "
+                "Your free trial has ended. Contact your Bizector partner "
                 "to choose a plan and keep using your reports."
             )
         if self.is_expired and self.status is OrgStatus.ACTIVE:
             return (
-                "Your Prime Analyst subscription has ended. Contact your Prime Analyst "
+                "Your Bizector subscription has ended. Contact your Bizector "
                 "partner to renew it."
             )
         return {
             OrgStatus.PENDING: (
                 "Your business is waiting to be approved. You can sign in now, "
                 "and adding a Tally PC, a company or a colleague unlocks as soon "
-                "as your Prime Analyst partner activates the account."
+                "as your Bizector partner activates the account."
             ),
             OrgStatus.SUSPENDED: (
-                "This Prime Analyst account has been suspended. Contact your "
-                "Prime Analyst partner to restore it."
+                "This Bizector account has been suspended. Contact your "
+                "Bizector partner to restore it."
             ),
             OrgStatus.REJECTED: (
-                "This Prime Analyst account was not activated. Contact your Prime Analyst "
+                "This Bizector account was not activated. Contact your Bizector "
                 "partner if you think that is a mistake."
             ),
             OrgStatus.ACTIVE: "",
@@ -245,7 +245,7 @@ async def check_company_limit(session: AsyncSession, org: Organisation) -> None:
             user_message=(
                 f"Your plan covers {org.max_companies} "
                 f"{'company' if org.max_companies == 1 else 'companies'}. "
-                "Remove one, or contact your Prime Analyst partner to add more."
+                "Remove one, or contact your Bizector partner to add more."
             ),
             detail={"limit": org.max_companies, "used": current},
         )
@@ -261,7 +261,7 @@ async def check_user_limit(session: AsyncSession, org: Organisation) -> None:
             user_message=(
                 f"Your plan covers {org.max_users} "
                 f"{'person' if org.max_users == 1 else 'people'}. "
-                "Remove someone, or contact your Prime Analyst partner to add more."
+                "Remove someone, or contact your Bizector partner to add more."
             ),
             detail={"limit": org.max_users, "used": current},
         )

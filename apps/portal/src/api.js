@@ -14,7 +14,7 @@
  * nothing to retry with.
  */
 
-const KEY = 'tallyflow.portal.token';
+const KEY = 'bizector.portal.token';
 const BASE = '/v1/portal';
 
 let onSignedOut = () => {};

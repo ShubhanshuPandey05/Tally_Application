@@ -1,4 +1,4 @@
-"""Prime Analyst Windows Connector.
+"""Bizector Windows Connector.
 
 The only component that speaks to TallyPrime. It holds an outbound WebSocket to
 the backend, executes named read queries from ``tally_core``'s registry, and

@@ -28,7 +28,7 @@ final NotifierProvider<ActiveCompanyController, String?> activeCompanyIdProvider
     NotifierProvider<ActiveCompanyController, String?>(ActiveCompanyController.new);
 
 class ActiveCompanyController extends Notifier<String?> {
-  static const String _key = 'tallyflow.active_company';
+  static const String _key = 'bizector.active_company';
 
   @override
   String? build() => ref.watch(sharedPreferencesProvider).getString(_key);

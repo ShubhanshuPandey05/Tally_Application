@@ -232,7 +232,7 @@ def _verify(hello: Hello, connector: Connector, secret_box: SecretBox) -> bool |
         # connector is not at fault, so say so in the log -- otherwise this
         # presents as a fleet-wide authentication failure with no explanation.
         logger.error(
-            "cannot decrypt secret for connector %s; check TALLYFLOW_SECRET_KEYS",
+            "cannot decrypt secret for connector %s; check BIZECTOR_SECRET_KEYS",
             connector.id,
         )
         return "server_key"

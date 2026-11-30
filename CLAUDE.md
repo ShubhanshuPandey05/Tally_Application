@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Prime Analyst** — an AI-powered, mobile-first dashboard for TallyPrime.
+**Bizector** — an AI-powered, mobile-first dashboard for TallyPrime.
 
 Think *"Google Analytics for Tally"*, not *"Remote Desktop for Tally"*. The user
 should never feel like they are using Tally; they should experience a modern SaaS
@@ -67,14 +67,15 @@ why the product is secure, cloud-independent and multi-tenant by default.
 shared package so neither side imports the other — a server deployment must not
 pull in a Windows desktop application.
 
-**The product was TallyFlow until 2026-10-03**, and the old name is still in
-the tree on purpose wherever changing it would strand an installed copy: the
-Android `applicationId`, the connector's install folder, data folder and
-scheduled task (`TallyFlow Connector`), the `TALLYFLOW_` environment prefix, the
-Dart and Python package names, storage keys, the `X-TallyFlow-Local` header and
-the hostnames. A new `applicationId` is a second app on the phone rather than an
-update, and a renamed data folder is a connector that has forgotten its pairing.
-Everything a person reads says Prime Analyst.
+**The product is Bizector** (renamed 2026-11-29). The rename came with a fresh
+server and only test users, so it went all the way down at once: the Android
+`applicationId` (`com.jsrprimesolution.bizector`), the connector's install
+folder, data folder and scheduled task (`Bizector Connector`), the `BIZECTOR_`
+environment prefix, the Dart package, storage keys, the `X-Bizector-Local`
+header and the hostnames (`*bizector.jsrprimesolution.com`). From here on those
+names hold installed copies together and must not be renamed casually: a new
+`applicationId` is a second app on the phone rather than an update, and a
+renamed data folder is a connector that has forgotten its pairing.
 
 **Stack:** Python 3.11+ (backend, connector), Flutter 3.24 (mobile), React
 (website, portal). Decided 2026-07-22. Do not propose alternatives.
@@ -100,7 +101,7 @@ Release side:
 ```powershell
 python run.py preflight                          # refuse-to-deploy checks
 python run.py connector                          # Windows installer (Windows only)
-python run.py release https://api.tallyflow.in   # app bundles + web (https only)
+python run.py release https://api-bizector.jsrprimesolution.com   # app bundles + web (https only)
 python run.py publish                            # regenerate the update manifest
 ```
 
@@ -285,7 +286,7 @@ concurrency and heartbeat liveness. Two invariants matter more than the rest:
    backend runs out of workers during an internet outage.
 2. **Concurrency per connector is capped.** See above; it protects the till.
 
-Routing works across backend instances when `TALLYFLOW_REDIS_URL` is set;
+Routing works across backend instances when `BIZECTOR_REDIS_URL` is set;
 without it the backend still works, single-process. **One uvicorn worker only** —
 connectors hold long-lived sockets to a specific process, and forks would each
 hold a different set with no way to route between them.
@@ -450,25 +451,25 @@ their bottom padding and wrap their body in `ContentPane`, which caps a column o
 rows at a width where the eye can still track a name on the left to an amount on
 the right.
 
-**The mark** is the name on a rounded tile: heavy `Prime` over light `Analyst`
-in Sora, both stretched to one width, with the app's blue bar beneath (decided
-2026-10-16, option E/E2 of the logo sheet; it was a circle cut in two, and
-before that the name in a handwriting face). Where there is width the wide form
-is the name alone on one line, heavy then light. The letters are **outlines,
-never live text** -- `tools/brand/wordmark.py` reads the font at build time,
-`tools/brand/icon.py` generates every icon from those shapes and
-`generate.py` writes them to `brand_outlines.dart` for `BrandMark` to paint --
-because a favicon cannot load a font and an app built to keep working through
-an outage must draw its own logo on exactly those days. The favicon wears the
-white tile and the app wears the black one, and swapping them is a mistake in
-both directions — a black square in a browser tab strip reads as a hole, and a
-white one on a home screen reads as a missing image.
+**The mark** is a B made of two flat colours: a sun-yellow upper bowl
+(`#FEC131`) laid over the app's blue lower bowl (`#2D5BFF`), the band where they
+cross in butter (`#FFE3A0`), the upper bowl a step to the right (decided
+2026-11-29 from the rounds in `marketing/bizectra-logo-drafts`; the kit is in
+`marketing/bizector-brand`). Beside the name it is the lockup: the B, then
+"Bizector" in Sora 600. The shapes are **outlines, never live text or images**
+-- `tools/brand/mark.py` draws the B from straight lines and arcs,
+`tools/brand/icon.py` puts it on every tile and `generate.py` writes every icon
+plus `brand_outlines.dart` for `BrandMark` to paint -- because a favicon cannot
+load a font and an app built to keep working through an outage must draw its
+own logo on exactly those days. The favicon wears the white tile and the app
+wears the black one, and swapping them is a mistake in both directions — a
+black square in a browser tab strip reads as a hole, and a white one on a home
+screen reads as a missing image. The B keeps its three colours on both.
 
-The name is set in Sora, heavy then light, and nothing about it borrows from
-TallyPrime's own lockup. That is the line to hold: the name shares a word with
-TallyPrime, and the website's footer disclaims any link to Tally Solutions. If
-somebody asks for the logo to be moved closer to Tally's, that is what they are
-asking for and the answer is no.
+Nothing about the mark borrows from TallyPrime's own lockup, and the website's
+footer disclaims any link to Tally Solutions. If somebody asks for the logo to
+be moved closer to Tally's, that is what they are asking for and the answer is
+no.
 
 ### Pairing: sign in at the PC, or scan from the phone
 
@@ -559,7 +560,7 @@ and answers with a fresh roster — that roster is the acknowledgement. Removed
 companies are hidden in the window rather than shown as "paused".
 
 The window shows **no server address, connector id or log folder** — nothing a
-shop owner can act on. The Prime Analyst card names the account instead.
+shop owner can act on. The Bizector card names the account instead.
 
 What it shows about the account is pushed down as a **roster** — names, roles
 and sync times, never a figure. A shop PC that could be asked for a balance over
@@ -715,8 +716,8 @@ A customer installs the app and the connector, registers with an email **and a
 mobile number**, and signs in to an `Organisation` that is `active` on a **free
 trial** (decided 2026-10-24; until then every signup sat at `pending` with zero
 ceilings until somebody in the portal approved it). The trial's ceilings are
-small and fixed (`TALLYFLOW_TRIAL_MAX_COMPANIES`, `_MAX_USERS`: one company, two
-people), and turning `TALLYFLOW_TRIAL_ENABLED` off restores the old rule.
+small and fixed (`BIZECTOR_TRIAL_MAX_COMPANIES`, `_MAX_USERS`: one company, two
+people), and turning `BIZECTOR_TRIAL_ENABLED` off restores the old rule.
 
 **The trial's days count from the first company the business links of its
 own**, not from signup (`trial_days`, 7). A new account sees only the lent demo
@@ -795,7 +796,7 @@ at once. `users.phone_verified_at` records it, and is cleared when the number
 changes. Firebase rather than our own sender because Indian SMS needs a
 DLT-registered sender and template, which Firebase already holds.
 
-**Proof is optional until it is switched on.** `TALLYFLOW_REQUIRE_VERIFIED_PHONE`
+**Proof is optional until it is switched on.** `BIZECTOR_REQUIRE_VERIFIED_PHONE`
 is off by default so the backend ships before the build that sends codes; on,
 an unproven number is refused with "please update", and only a proven one
 unlocks the trial. A proof sent to a server with no Firebase project is set
@@ -839,7 +840,7 @@ an account uses. What is in anybody's books is not a subscription question, and
 no route in `api/v1/portal.py` reaches a customer's data.
 
 Portal accounts are never self-service. The first one is seeded from
-`TALLYFLOW_PORTAL_BOOTSTRAP_*` at startup — once, only when no portal account
+`BIZECTOR_PORTAL_BOOTSTRAP_*` at startup — once, only when no portal account
 exists at all, and flagged `must_change_password` because that value lives in a
 deployment manifest.
 
@@ -921,7 +922,7 @@ are two requests racing to insert the same row.
 
 It is the one diagnostic table **not** kept for two days: it grows with
 *people*, not with requests, and renewal questions are about months. Kept 180
-days (`TALLYFLOW_USAGE_RETENTION_DAYS`), pruned by the same `LogWriter` pass.
+days (`BIZECTOR_USAGE_RETENTION_DAYS`), pruned by the same `LogWriter` pass.
 A day is an **Indian calendar day** — a shop owner checking receivables at 7am
 is using the product today, and in UTC that is still yesterday.
 
@@ -958,9 +959,9 @@ that may need a new build, and it will never be told.
 
 **Everything fails open.** Missing, unreadable or malformed manifest all yield
 "no opinion", never "you are out of date". A config mistake must not be able to
-brick a fleet. Kill switches: `TALLYFLOW_ENFORCE_MIN_APP_VERSION=false` restores
+brick a fleet. Kill switches: `BIZECTOR_ENFORCE_MIN_APP_VERSION=false` restores
 service without waiting for a corrected manifest to reach every phone;
-`TALLYFLOW_PUSH_CONNECTOR_UPDATES=false` falls back to the poll.
+`BIZECTOR_PUSH_CONNECTOR_UPDATES=false` falls back to the poll.
 
 Connector installs are genuinely silent (Windows service, `/VERYSILENT`) but wait
 for Tally to go idle first — that wait is not negotiable. **Android cannot

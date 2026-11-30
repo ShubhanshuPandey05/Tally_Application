@@ -113,7 +113,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           // Worded so it is true whether or not the address has
                           // an account -- the server will not say, so neither
                           // can this screen.
-                          ? 'If ${_email.text.trim()} has a Prime Analyst account, we '
+                          ? 'If ${_email.text.trim()} has a Bizector account, we '
                               'have emailed it a 6-digit code. Check your spam folder '
                               'if it does not arrive in a minute.'
                           : 'Enter the email you sign in with and we will send you a code.',

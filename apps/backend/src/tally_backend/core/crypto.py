@@ -13,7 +13,7 @@ key that lives in the environment, not in the database. A stolen database dump
 alone does not yield a single connector credential; an attacker needs the
 deployment's key as well.
 
-Key rotation: ``TALLYFLOW_SECRET_KEYS`` accepts a comma-separated list. The first
+Key rotation: ``BIZECTOR_SECRET_KEYS`` accepts a comma-separated list. The first
 entry encrypts, and all entries are tried when decrypting, so a new key can be
 rolled out ahead of re-encrypting existing rows.
 """

@@ -15,11 +15,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/network/api_exception.dart';
-import 'package:tallyflow/src/features/auth/application/auth_controller.dart';
-import 'package:tallyflow/src/features/auth/domain/app_user.dart';
-import 'package:tallyflow/src/features/subscription/domain/subscription.dart';
-import 'package:tallyflow/src/features/subscription/presentation/subscription_notice.dart';
+import 'package:bizector/src/core/network/api_exception.dart';
+import 'package:bizector/src/features/auth/application/auth_controller.dart';
+import 'package:bizector/src/features/auth/domain/app_user.dart';
+import 'package:bizector/src/features/subscription/domain/subscription.dart';
+import 'package:bizector/src/features/subscription/presentation/subscription_notice.dart';
 
 OrgSubscription subscription({
   String status = 'active',
@@ -209,9 +209,9 @@ void main() {
         tester,
         user(role: 'staff', plan: subscription(
             status: 'suspended', allowsChanges: false,
-            message: 'This Prime Analyst account has been suspended.')),
+            message: 'This Bizector account has been suspended.')),
       );
-      expect(find.text('This Prime Analyst account has been suspended.'), findsNothing);
+      expect(find.text('This Bizector account has been suspended.'), findsNothing);
       expect(find.text('Companies'), findsNothing);
     });
 

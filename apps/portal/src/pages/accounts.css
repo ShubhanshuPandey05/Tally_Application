@@ -106,3 +106,39 @@
 .plan-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .plan-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
 .plan-price { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* Account workspace */
+.accounts-tabs { padding: 6px 22px 0; border-bottom: 1px solid var(--line); }
+.accounts-tabs .seg { padding: 0; gap: 22px; background: transparent; border-radius: 0; }
+.accounts-tabs .seg button { padding: 17px 1px 15px; border-radius: 0; border-bottom: 2px solid transparent; font-size: 12px; }
+.accounts-tabs .seg button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); background: transparent; box-shadow: none; }
+.accounts-toolbar { display: flex; align-items: center; gap: 12px; padding: 20px 22px; flex-wrap: wrap; }
+.accounts-search { position: relative; flex: 0 1 300px; color: var(--ink-3); }
+.accounts-search > .icon { position: absolute; left: 12px; top: 11px; }
+.accounts-search .input { padding-left: 38px; background: var(--surface-2); }
+.accounts-toolbar .select { max-width: 250px; }
+.accounts-card .data { min-width: 900px; }
+.account-name { border: 0; background: none; text-align: left; padding: 0; color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 600; }
+.account-name:hover { color: var(--accent); }
+.accounts-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 17px 22px; font-size: 11px; color: var(--ink-3); border-top: 1px solid var(--line); }
+.accounts-footer > span:last-child { display: flex; align-items: center; gap: 7px; }
+.meter-track { height: 4px; margin-top: 3px; }
+.fact { padding: 16px 18px; background: var(--surface); border-radius: 9px; }
+.fact-label { font-size: 10px; letter-spacing: .04em; font-weight: 550; }
+.fact-value { margin-top: 4px; font-size: 14px; }
+.admin-row { padding: 14px 0; }
+.notes-log { padding: 14px; }
+.plan-card { padding: 17px; border-radius: 9px; gap: 8px; }
+.plan-card.is-selected { box-shadow: 0 0 0 1px var(--accent); }
+@media (max-width: 600px) {
+  .accounts-toolbar { padding: 16px; gap: 10px; }
+  .accounts-search { flex-basis: 100%; }
+  .accounts-search > .icon { top: 13px; }
+  .accounts-toolbar > .grow { display: none; }
+  .accounts-toolbar .select { flex: 1; max-width: none; min-width: 0; }
+  .accounts-tabs { padding: 0 16px; }
+  .accounts-tabs .seg { gap: 20px; }
+  .accounts-footer { padding: 16px; }
+  .accounts-footer > span:last-child { display: none; }
+  .drawer-grid { grid-template-columns: minmax(0, 1fr); }
+}

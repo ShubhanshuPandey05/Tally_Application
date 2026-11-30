@@ -68,7 +68,7 @@ def fetch(url: str, *, headers: dict[str, str] | None = None, data: bytes | None
         return exc.code, exc.read()
 
 
-LOCAL = {"X-TallyFlow-Local": "1", "Content-Type": "application/json"}
+LOCAL = {"X-Bizector-Local": "1", "Content-Type": "application/json"}
 
 
 # --------------------------------------------------------------------------

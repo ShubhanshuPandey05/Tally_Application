@@ -322,7 +322,7 @@ class PlatformPrincipal:
         if not self.role.allows(minimum):
             raise PermissionDenied(
                 f"platform role {self.role} < {minimum}",
-                user_message="Only a Prime Analyst owner can do that.",
+                user_message="Only a Bizector owner can do that.",
             )
 
     @property

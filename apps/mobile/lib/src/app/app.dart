@@ -13,14 +13,14 @@ import '../features/updates/presentation/update_gate.dart';
 import 'router.dart';
 import 'theme.dart';
 
-class PrimeAnalystApp extends ConsumerStatefulWidget {
-  const PrimeAnalystApp({super.key});
+class BizectorApp extends ConsumerStatefulWidget {
+  const BizectorApp({super.key});
 
   @override
-  ConsumerState<PrimeAnalystApp> createState() => _PrimeAnalystAppState();
+  ConsumerState<BizectorApp> createState() => _BizectorAppState();
 }
 
-class _PrimeAnalystAppState extends ConsumerState<PrimeAnalystApp> {
+class _BizectorAppState extends ConsumerState<BizectorApp> {
   StreamSubscription<RemoteMessage>? _opened;
 
   @override
@@ -60,7 +60,7 @@ class _PrimeAnalystAppState extends ConsumerState<PrimeAnalystApp> {
     final AppThemeMode mode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      title: 'Prime Analyst',
+      title: 'Bizector',
       debugShowCheckedModeBanner: false,
       // One theme, chosen by the customer, and `themeMode` pinned so the
       // platform's own light/dark setting cannot override it. Three skins do

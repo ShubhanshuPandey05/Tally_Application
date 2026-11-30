@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, query } from '../api.js';
 import ClearLogs from '../components/ClearLogs.jsx';
-import { Empty, Loading, Pill, useDebounced, useLoad } from '../components/ui.jsx';
+import { Empty, Loading, Modal, Pill, useDebounced, useLoad } from '../components/ui.jsx';
 import { fmtAgo, fmtDateTime } from '../format.js';
 
 /**
@@ -133,7 +133,7 @@ export default function Activity({ me }) {
                     <td className="muted nowrap" title={fmtDateTime(entry.created_at)}>
                       {fmtAgo(entry.created_at)}
                     </td>
-                    <td className="mono">{entry.action}</td>
+                    <td className="mono">{entry.detail ? <button type="button" className="table-action mono" onClick={() => setDetail(entry)}>{entry.action}</button> : entry.action}</td>
                     <td className="muted">{entry.org_name || '—'}</td>
                     <td className="muted">{entry.actor || '—'}</td>
                     <td>
@@ -155,42 +155,25 @@ export default function Activity({ me }) {
       </section>
 
       {detail ? (
-        <div className="scrim" onMouseDown={() => setDetail(null)}>
-          <div
-            className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={detail.action}
-            onMouseDown={(event) => event.stopPropagation()}
+        <Modal
+          title={detail.action}
+          subtitle={`${fmtDateTime(detail.created_at)}${detail.ip_address ? ` · from ${detail.ip_address}` : ''}`}
+          onClose={() => setDetail(null)}
+          footer={<button className="btn" type="button" onClick={() => setDetail(null)}>Close</button>}
+        >
+          <pre
+            style={{
+              margin: 0,
+              padding: 12,
+              background: 'var(--surface-2)',
+              borderRadius: 'var(--r-sm)',
+              overflowX: 'auto',
+              fontSize: 12,
+            }}
           >
-            <div className="modal-head">
-              <h2 className="mono">{detail.action}</h2>
-              <p className="muted" style={{ margin: '4px 0 0' }}>
-                {fmtDateTime(detail.created_at)}
-                {detail.ip_address ? ` · from ${detail.ip_address}` : ''}
-              </p>
-            </div>
-            <div className="modal-body">
-              <pre
-                style={{
-                  margin: 0,
-                  padding: 12,
-                  background: 'var(--surface-2)',
-                  borderRadius: 'var(--r-sm)',
-                  overflowX: 'auto',
-                  fontSize: 12,
-                }}
-              >
-                {JSON.stringify(detail.detail, null, 2)}
-              </pre>
-            </div>
-            <div className="modal-foot">
-              <button className="btn" type="button" onClick={() => setDetail(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+            {JSON.stringify(detail.detail, null, 2)}
+          </pre>
+        </Modal>
       ) : null}
     </>
   );

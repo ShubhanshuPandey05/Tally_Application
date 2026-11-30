@@ -24,7 +24,7 @@
          longer exists. Sessions are not worth carrying either: a restored
          phone signs in again. -->
     <application
-        android:label="Prime Analyst"
+        android:label="Bizector"
         android:name="${applicationName}"
         android:allowBackup="false"
         android:fullBackupContent="false"

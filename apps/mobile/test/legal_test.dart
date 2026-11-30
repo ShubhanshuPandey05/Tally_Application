@@ -8,10 +8,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tallyflow/src/app/router.dart';
-import 'package:tallyflow/src/app/theme.dart';
-import 'package:tallyflow/src/features/legal/domain/legal_documents.dart';
-import 'package:tallyflow/src/features/legal/presentation/legal_screen.dart';
+import 'package:bizector/src/app/router.dart';
+import 'package:bizector/src/app/theme.dart';
+import 'package:bizector/src/features/legal/domain/legal_documents.dart';
+import 'package:bizector/src/features/legal/presentation/legal_screen.dart';
 
 Widget _app() {
   final GoRouter router = GoRouter(

@@ -8,6 +8,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { LEVEL_TONE, STATUS_LABEL, STATUS_TONE, shownStatus } from '../format.js';
+import Icon from './Icon.jsx';
 
 /* ---- Toasts ------------------------------------------------------ */
 
@@ -85,7 +86,7 @@ export function Empty({ title, children }) {
 
 export function Loading({ label = 'Loading…' }) {
   return (
-    <div className="empty row" style={{ justifyContent: 'center' }}>
+    <div className="empty row" role="status" style={{ justifyContent: 'center' }}>
       <span className="spinner" />
       <span>{label}</span>
     </div>
@@ -120,13 +121,33 @@ export function Segmented({ options, value, onChange, ariaLabel }) {
 /* ---- Modal ------------------------------------------------------- */
 
 export function Modal({ title, subtitle, onClose, children, footer, wide = false }) {
+  const dialog = useRef(null);
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.current?.focus();
     const onKey = (event) => {
-      if (event.key === 'Escape') onClose();
+      const dialogs = document.querySelectorAll('.modal');
+      if (dialogs[dialogs.length - 1] !== dialog.current) return;
+      if (event.key === 'Escape') { event.stopPropagation(); close.current(); }
+      if (event.key !== 'Tab') return;
+      const nodes = [...dialog.current.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]')].filter((node) => node.getClientRects().length);
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (!first) { event.preventDefault(); return; }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog.current)) { event.preventDefault(); first.focus(); }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      if (previous?.isConnected) previous.focus();
+    };
+  }, []);
 
   return (
     <div
@@ -140,14 +161,19 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
     >
       <div
         className="modal"
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         style={wide ? { width: 'min(760px, 100%)' } : undefined}
       >
         <div className="modal-head">
-          <h2>{title}</h2>
-          {subtitle ? <p className="muted" style={{ margin: '4px 0 0' }}>{subtitle}</p> : null}
+          <div className="grow">
+            <h2>{title}</h2>
+            {subtitle ? <p className="muted" style={{ margin: '4px 0 0' }}>{subtitle}</p> : null}
+          </div>
+          <button className="btn btn-ghost icon-button" type="button" aria-label="Close dialog" onClick={onClose}><Icon name="close" /></button>
         </div>
         <div className="modal-body">{children}</div>
         {footer ? <div className="modal-foot">{footer}</div> : null}

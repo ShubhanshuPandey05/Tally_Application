@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tallyflow/src/app/theme.dart';
-import 'package:tallyflow/src/core/model/date_range.dart';
-import 'package:tallyflow/src/core/model/financial_year.dart';
-import 'package:tallyflow/src/core/providers.dart';
-import 'package:tallyflow/src/core/widgets/period_picker.dart';
-import 'package:tallyflow/src/features/companies/application/company_providers.dart';
-import 'package:tallyflow/src/features/companies/application/financial_year_providers.dart';
-import 'package:tallyflow/src/features/companies/domain/company.dart';
-import 'package:tallyflow/src/features/dashboard/presentation/widgets/company_switcher.dart';
+import 'package:bizector/src/app/theme.dart';
+import 'package:bizector/src/core/model/date_range.dart';
+import 'package:bizector/src/core/model/financial_year.dart';
+import 'package:bizector/src/core/providers.dart';
+import 'package:bizector/src/core/widgets/period_picker.dart';
+import 'package:bizector/src/features/companies/application/company_providers.dart';
+import 'package:bizector/src/features/companies/application/financial_year_providers.dart';
+import 'package:bizector/src/features/companies/domain/company.dart';
+import 'package:bizector/src/features/dashboard/presentation/widgets/company_switcher.dart';
 
 /// The financial year is the frame every figure in this app hangs off, and it
 /// is not the calendar year. These pin the two things that go wrong: a window

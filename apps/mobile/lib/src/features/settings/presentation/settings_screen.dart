@@ -173,7 +173,7 @@ class SettingsScreen extends ConsumerWidget {
                         Icon(Icons.lock_outline, size: 18, color: context.positiveColor),
                         const SizedBox(width: 8),
                         Text(
-                          'What Prime Analyst can change',
+                          'What Bizector can change',
                           style: theme.textTheme.titleSmall,
                         ),
                       ],
@@ -247,7 +247,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             Center(
               child: Text(
-                'Prime Analyst${config.isProduction ? '' : ' · ${config.environment}'}',
+                'Bizector${config.isProduction ? '' : ' · ${config.environment}'}',
                 style: theme.textTheme.labelSmall?.copyWith(color: context.mutedColor),
               ),
             ),
@@ -310,7 +310,7 @@ class _UpdateCard extends ConsumerWidget {
         // something a business owner can do anything about.
         error: (Object _, StackTrace __) => const ListTile(
           leading: Icon(Icons.system_update_rounded),
-          title: Text('Prime Analyst'),
+          title: Text('Bizector'),
           subtitle: Text('Could not check for updates just now'),
         ),
         data: (UpdateStatus value) {

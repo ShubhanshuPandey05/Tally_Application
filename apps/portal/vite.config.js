@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 // Where the portal is mounted, which differs by deployment:
 //
 //   '/'         production -- the portal has its own hostname
-//               (pd-tallyflow...), so it is served from the root.
+//               (pd-bizector...), so it is served from the root.
 //   '/portal/'  UAT -- one hostname serves everything, and Caddy strips the
 //               prefix with `handle_path /portal*`.
 //

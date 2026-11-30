@@ -112,7 +112,7 @@ async def ensure_phone_free(
         raise ConflictError(
             "phone number already in use",
             user_message=(
-                "That mobile number is already on another Prime Analyst account. "
+                "That mobile number is already on another Bizector account. "
                 "Sign in to that account, or use a different number."
             ),
             detail={"field": "phone"},
@@ -160,7 +160,7 @@ async def accept_phone(
         raise InvalidInput(
             "phone proof required",
             user_message=(
-                "Please update Prime Analyst to confirm your mobile number "
+                "Please update Bizector to confirm your mobile number "
                 "with a code."
             ),
             detail={"field": "phone", "reason": "phone_proof_required"},

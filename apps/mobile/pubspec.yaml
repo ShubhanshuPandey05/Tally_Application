@@ -1,5 +1,5 @@
-name: tallyflow
-description: "Prime Analyst -- a read-only mobile dashboard for TallyPrime."
+name: bizector
+description: "Bizector -- a read-only mobile dashboard for TallyPrime."
 publish_to: 'none'
 
 # Must match the APK the site links to and the update manifest names: the

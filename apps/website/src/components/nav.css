@@ -19,29 +19,31 @@
   height: 72px;
 }
 
-/* The wide form of the mark: the name alone. One shape, so it drops into a
-   nav, a footer or a hero without being redrawn. */
+/* The lockup: the B, then the name. One shape, so it drops into a nav, a
+   footer or a hero without being redrawn. */
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   text-decoration: none;
 }
 
-.logo-word {
-  /* Heavy then light: the weight change is what separates the two words, so
-     the space between them can stay a normal one. */
-  font-family: 'Sora', 'Inter', system-ui, sans-serif;
+/* Stands 1.32 times the name's cap height, as in the drawn lockup. */
+.logo-mark {
+  display: block;
+  height: 1.3em;
+  width: auto;
   font-size: 21px;
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  white-space: nowrap;
 }
 
-.logo-word b {
-  font-weight: 800;
+.logo-word {
+  font-family: 'Sora', 'Inter', system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.006em;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 /* The links sit in a soft grey pill, the same shape as the segmented controls

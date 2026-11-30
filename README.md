@@ -1,4 +1,4 @@
-# Prime Analyst
+# Bizector
 
 AI-powered mobile dashboard for TallyPrime. Reads are the product; the one
 write path lets a person create a voucher from their phone, and it arrives in
@@ -63,11 +63,11 @@ python run.py preflight  # refuse-to-deploy checks against the real environment
 python run.py migrate    # alembic upgrade head
 python run.py image      # docker build (context is the repo root)
 python run.py connector  # the Windows connector installer (Windows only)
-python run.py release https://api.tallyflow.in   # app bundle + web, https only
+python run.py release https://api-bizector.jsrprimesolution.com   # app bundle + web, https only
 ```
 
 `init` generates the secrets rather than leaving them blank because the blank
-case fails quietly: with no fixed `TALLYFLOW_JWT_SECRET` the backend invents one
+case fails quietly: with no fixed `BIZECTOR_JWT_SECRET` the backend invents one
 per process, so every restart signs you out *and* makes already-paired connector
 secrets undecryptable — which presents as "the connector stopped authenticating".
 
@@ -137,7 +137,7 @@ reaches Tally is always one.
 What a customer actually gets. `python run.py connector` builds it:
 
 ```
-apps\connector\dist\installer\PrimeAnalystConnector-Setup-<version>.exe
+apps\connector\dist\installer\BizectorConnector-Setup-<version>.exe
 ```
 
 It asks for the Connector ID and Secret from the app's pairing screen, writes
@@ -147,7 +147,7 @@ because one connector row per PC is what lets the app say *which* shop is
 offline:
 
 ```powershell
-PrimeAnalystConnector-Setup-0.1.0.exe /VERYSILENT /ID=<id> /SECRET=<secret>
+BizectorConnector-Setup-0.1.0.exe /VERYSILENT /ID=<id> /SECRET=<secret>
 ```
 
 Three decisions worth knowing about:
@@ -240,7 +240,7 @@ must never be sent.
 `services/sync.py` and `services/voucher_store.py` handle it in two phases.
 
 **Backfill, newest slice first.** The books are cut into date windows
-(`TALLYFLOW_SYNC_CHUNK_MONTHS`, default 6), read one at a time with a pause
+(`BIZECTOR_SYNC_CHUNK_MONTHS`, default 6), read one at a time with a pause
 between them, and merged into `voucher_records` — one row per voucher, keyed on
 Tally's GUID so an edit replaces rather than duplicates. Newest first is a
 product decision: after the first slice the dashboard already answers "what did I
@@ -261,7 +261,7 @@ full re-export of the dashboard's window every fifteen minutes.
 Two gaps in that story, both handled rather than ignored:
 
 - **Deletion.** A delta says what was created or edited and nothing about what
-  was removed. So a recent window (`TALLYFLOW_SYNC_RECONCILE_DAYS`) is
+  was removed. So a recent window (`BIZECTOR_SYNC_RECONCILE_DAYS`) is
   periodically re-read *in full* and treated as authoritative — the only path
   that ever deletes a stored voucher. Without it, a voucher deleted in Tally
   would stay on the dashboard forever.
@@ -383,7 +383,7 @@ pub/sub inbox per instance:
 
 - **No Redis configured** → `LocalBus`, single process. Correct, and genuinely
   enough for a few hundred connectors on one box.
-- **`TALLYFLOW_REDIS_URL` set** → `RedisBus`. Any instance can route a job to the
+- **`BIZECTOR_REDIS_URL` set** → `RedisBus`. Any instance can route a job to the
   one holding the socket. No application code changes.
 
 Directory entries carry a TTL and are refreshed while the socket lives, so an
@@ -433,8 +433,8 @@ and belongs to someone running a shop:
 
 ```powershell
 cd apps\mobile
-flutter run --dart-define=TALLYFLOW_API_URL=http://10.0.2.2:8000   # Android emulator
-flutter run -d chrome --dart-define=TALLYFLOW_API_URL=http://127.0.0.1:8000
+flutter run --dart-define=BIZECTOR_API_URL=http://10.0.2.2:8000   # Android emulator
+flutter run -d chrome --dart-define=BIZECTOR_API_URL=http://127.0.0.1:8000
 flutter test
 flutter analyze
 ```
@@ -470,10 +470,10 @@ against a running server. It skips itself unless given a URL:
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn tally_backend.main:create_app --factory --port 8099
 cd apps\mobile
-flutter test test/live_backend_test.dart --dart-define=TALLYFLOW_LIVE_URL=http://127.0.0.1:8099
+flutter test test/live_backend_test.dart --dart-define=BIZECTOR_LIVE_URL=http://127.0.0.1:8099
 ```
 
-That run is what caught a boot-time crash: `TALLYFLOW_SECRET_KEYS=key1,key2`, the
+That run is what caught a boot-time crash: `BIZECTOR_SECRET_KEYS=key1,key2`, the
 form `.env.example` documents, was JSON-decoded by pydantic-settings before any
 validator ran. Every unit test built `Settings(...)` in Python and never touched
 the environment path, so 237 passing tests said nothing about whether the server

@@ -187,7 +187,7 @@ class _ConnectorWindowState extends State<ConnectorWindow> {
         content: const SizedBox(
           width: 360,
           child: Text(
-            'This computer stops sending it to Prime Analyst, and it leaves the '
+            'This computer stops sending it to Bizector, and it leaves the '
             'app for everyone on your account. Nothing in TallyPrime changes, '
             'and you can add it again from the app.',
             style: TextStyle(fontSize: 12.5, height: 1.4),
@@ -317,7 +317,7 @@ class _TitleBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               const Text(
-                'Prime Analyst Connector',
+                'Bizector Connector',
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
@@ -381,11 +381,11 @@ class _NotRunning extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              // Deliberately says which of the two things is wrong. "Prime Analyst "
+              // Deliberately says which of the two things is wrong. "Bizector "
               // "is down" and "the program on this PC is not started" have
               // completely different fixes, and only one of them is the shop's
               // to carry out.
-              'Prime Analyst itself is unaffected. This window shows what the '
+              'Bizector itself is unaffected. This window shows what the '
               'program on this PC is doing, and that program is not started. '
               'It starts on its own when you sign in to Windows; if it has not, '
               'restarting the computer is the fastest fix.',
@@ -501,7 +501,7 @@ class _PairingPanelState extends State<PairingPanel> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               const Text(
-                'Connect this computer to your Prime Analyst account',
+                'Connect this computer to your Bizector account',
                 style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -645,7 +645,7 @@ class _PairingPanelState extends State<PairingPanel> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const _Step(1, 'Open Prime Analyst on your phone and sign in.'),
+              const _Step(1, 'Open Bizector on your phone and sign in.'),
               const _Step(2, 'Go to Computers, then Add a computer.'),
               const _Step(3, 'Point the camera at this code.'),
               const SizedBox(height: 18),
@@ -925,7 +925,7 @@ class _CompaniesTab extends StatelessWidget {
           child: fed.isEmpty
               ? _Empty(
                   account.isEmpty
-                      ? 'Waiting for Prime Analyst to say which companies this '
+                      ? 'Waiting for Bizector to say which companies this '
                           'computer is for.'
                       : 'No company on the account is set to read from this '
                           'computer yet. Add one in the app.',
@@ -944,7 +944,7 @@ class _CompaniesTab extends StatelessWidget {
         Text(
           // The one sentence that answers the question this window most often
           // gets opened for.
-          'Only people on your Prime Analyst account can see these companies, and '
+          'Only people on your Bizector account can see these companies, and '
           'only through the app. This computer answers nothing else.',
           style: TextStyle(
             fontSize: 11.5,
@@ -980,7 +980,7 @@ class _UsersTab extends StatelessWidget {
                   ),
                 ),
           child: account.users.isEmpty
-              ? const _Empty('Waiting for Prime Analyst to send the list.')
+              ? const _Empty('Waiting for Bizector to send the list.')
               : Column(
                   children: <Widget>[
                     for (final RosterUser user in account.users) _UserRow(user),
@@ -1019,7 +1019,7 @@ class _TallyTab extends StatelessWidget {
   }
 }
 
-/// How hard this computer lets Prime Analyst work its TallyPrime.
+/// How hard this computer lets Bizector work its TallyPrime.
 ///
 /// The choice lives on the machine rather than in the app because the person
 /// who can see the till stuttering is the one standing at it. What each level
@@ -1041,7 +1041,7 @@ class _SyncSpeedTab extends StatelessWidget {
       name: 'gentle',
       title: 'Gentle',
       detail: 'Smallest reads, and the longest rests between them. Choose this '
-          'if TallyPrime feels slow while Prime Analyst is catching up.',
+          'if TallyPrime feels slow while Bizector is catching up.',
     ),
     _SpeedLevel(
       name: 'normal',
@@ -1096,7 +1096,7 @@ class _SyncSpeedTab extends StatelessWidget {
         Text(
           'TallyPrime answers one request at a time and pauses its own screen '
           'while it works, so this is what decides whether anyone at the '
-          'counter notices Prime Analyst reading. Changing it reconnects, because '
+          'counter notices Bizector reading. Changing it reconnects, because '
           'the setting travels with the connection.',
           style: TextStyle(
             fontSize: 11.5,
@@ -1236,7 +1236,7 @@ class _BackendCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _StatusCard(
       icon: Icons.cloud_outlined,
-      label: 'Prime Analyst',
+      label: 'Bizector',
       good: backend.connected,
       headline: backend.connected ? 'Connected' : 'Not connected',
       detail: backend.connected

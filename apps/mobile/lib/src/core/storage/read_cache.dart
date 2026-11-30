@@ -106,9 +106,9 @@ class HiveReadCache implements ReadCache {
 
   static const int _recentCapacity = 24;
 
-  static const String _bodiesBox = 'tallyflow_reads';
-  static const String _indexBox = 'tallyflow_reads_index';
-  static const String _keyName = 'tallyflow.read_cache_key';
+  static const String _bodiesBox = 'bizector_reads';
+  static const String _indexBox = 'bizector_reads_index';
+  static const String _keyName = 'bizector.read_cache_key';
 
   /// Opens the store, or falls back to memory.
   ///

@@ -1,4 +1,4 @@
-# Prime Analyst Management Portal
+# Bizector Management Portal
 
 The internal console: who is waiting on a decision, what each account is
 entitled to, and — when a customer rings up — what their Tally PC has actually
@@ -20,7 +20,7 @@ to the backend so the browser sees **one origin** in development, exactly as it
 does in production — the portal token carries platform-wide authority, and the
 only CORS behaviour worth exercising is the one that ships.
 
-Sign in with `TALLYFLOW_PORTAL_BOOTSTRAP_EMAIL` from `apps/backend/.env`
+Sign in with `BIZECTOR_PORTAL_BOOTSTRAP_EMAIL` from `apps/backend/.env`
 (`run.py init` generates the password and prints it). The first sign-in forces a
 password change, because that value lives in a deployment manifest.
 

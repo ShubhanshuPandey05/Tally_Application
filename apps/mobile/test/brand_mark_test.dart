@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/app/theme.dart';
-import 'package:tallyflow/src/core/widgets/primitives.dart';
+import 'package:bizector/src/app/theme.dart';
+import 'package:bizector/src/core/widgets/primitives.dart';
 
 /// The mark is one drawing at every size.
 ///
 /// Worth a test because the small form is what a launcher icon shows, and the
-/// failure mode is silent: a wordmark that no longer fits its tile overflows by
-/// a few pixels, which in release is a clipped logo rather than an error.
+/// failure mode is silent: a mark that no longer fits its tile overflows by a
+/// few pixels, which in release is a clipped logo rather than an error.
 Future<void> _pump(WidgetTester tester, double size, {bool inverted = false}) {
   return tester.pumpWidget(
     MaterialApp(
@@ -34,8 +34,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      // No font to fall back from on a day the connection is down, and no
-      // "Prime" for anybody to mistake for TallyPrime's.
+      // Outlines, not lettering: no font to fall back from on a day the
+      // connection is down.
       expect(
         find.descendant(of: find.byType(BrandMark), matching: find.byType(Text)),
         findsNothing,

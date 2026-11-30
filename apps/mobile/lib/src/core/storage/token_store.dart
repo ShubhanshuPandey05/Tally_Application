@@ -54,7 +54,7 @@ class TokenStore {
             );
 
   final FlutterSecureStorage _storage;
-  static const String _key = 'tallyflow.session';
+  static const String _key = 'bizector.session';
 
   StoredSession? _cached;
 

@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/model/figures.dart';
-import 'package:tallyflow/src/core/money/money.dart';
-import 'package:tallyflow/src/core/money/money_format.dart';
-import 'package:tallyflow/src/features/auth/domain/app_user.dart';
-import 'package:tallyflow/src/features/companies/domain/company.dart';
-import 'package:tallyflow/src/features/connectors/domain/connector.dart';
-import 'package:tallyflow/src/features/dashboard/domain/dashboard.dart';
-import 'package:tallyflow/src/features/reports/domain/reports.dart';
-import 'package:tallyflow/src/features/subscription/domain/subscription.dart';
+import 'package:bizector/src/core/model/figures.dart';
+import 'package:bizector/src/core/money/money.dart';
+import 'package:bizector/src/core/money/money_format.dart';
+import 'package:bizector/src/features/auth/domain/app_user.dart';
+import 'package:bizector/src/features/companies/domain/company.dart';
+import 'package:bizector/src/features/connectors/domain/connector.dart';
+import 'package:bizector/src/features/dashboard/domain/dashboard.dart';
+import 'package:bizector/src/features/reports/domain/reports.dart';
+import 'package:bizector/src/features/subscription/domain/subscription.dart';
 
 import 'support/fixtures.dart';
 

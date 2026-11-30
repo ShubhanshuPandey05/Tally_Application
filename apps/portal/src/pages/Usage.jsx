@@ -28,11 +28,11 @@ export default function Usage({ me }) {
   return (
     <>
       <div className="page-head">
-        <h1>Usage</h1>
+        <h1>Usage analytics</h1>
         <p className="muted">
           {me.role === 'owner'
-            ? 'How much every account on the platform uses Prime Analyst.'
-            : 'How much the accounts you look after use Prime Analyst.'}
+            ? 'How much every account on the platform uses Bizector.'
+            : 'How much the accounts you look after use Bizector.'}
         </p>
       </div>
 
@@ -68,6 +68,7 @@ export default function Usage({ me }) {
               rows={data.series}
               field="active_users"
               unit="people active"
+              height={230}
               detail={[
                 { field: 'active_accounts', label: 'accounts' },
                 { field: 'dashboard_views', label: 'dashboard opens' },

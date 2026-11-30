@@ -2,7 +2,7 @@
 # Connector running command 
 # TALLY_CONNECTOR_CONNECTOR_ID=2cb25e291c44404aaba2fb0128a5628e TALLY_CONNECTOR_CONNECTOR_SECRET=UpnLchNTrUkDC2alwVE0JnbzfvSDqD-IpKq2qjtNPbI TALLY_CONNECTOR_BACKEND_URL=ws://127.0.0.1:8000/v1/connector ./.venv/Scripts/python.exe -m tally_connector.main run
 
-"""Prime Analyst task runner: `python run.py <command>`.
+"""Bizector task runner: `python run.py <command>`.
 
 One file, standard library only, so it works the same on a Windows laptop and on
 a Linux deploy box. Run it with the system Python -- it finds the virtualenv
@@ -82,9 +82,9 @@ MANIFEST = DOWNLOADS / "manifest.json"
 # installer and the mobile app, so moving it means re-issuing both to everybody
 # who already installed them.
 # --------------------------------------------------------------------------
-PROD_SITE_HOST = "tallyflow.jsrprimesolution.com"
-PROD_API_HOST = "api-tallyflow.jsrprimesolution.com"
-PROD_PORTAL_HOST = "pd-tallyflow.jsrprimesolution.com"
+PROD_SITE_HOST = "bizector.jsrprimesolution.com"
+PROD_API_HOST = "api-bizector.jsrprimesolution.com"
+PROD_PORTAL_HOST = "pd-bizector.jsrprimesolution.com"
 PROD_API_URL = f"https://{PROD_API_HOST}"
 
 WINDOWS = os.name == "nt"
@@ -155,7 +155,7 @@ def cmd_init(_: list[str]) -> int:
     """Create apps/backend/.env with real secrets.
 
     Generated rather than left blank on purpose. Without a fixed
-    TALLYFLOW_JWT_SECRET the backend invents one per process, so every restart
+    BIZECTOR_JWT_SECRET the backend invents one per process, so every restart
     signs you out *and* makes previously paired connector secrets undecryptable
     -- which reads as "the connector suddenly stopped authenticating".
     """
@@ -170,20 +170,20 @@ def cmd_init(_: list[str]) -> int:
     portal_password = secrets.token_urlsafe(12)
     filled = (
         example.replace(
-            "TALLYFLOW_JWT_SECRET=", f"TALLYFLOW_JWT_SECRET={secrets.token_urlsafe(48)}"
+            "BIZECTOR_JWT_SECRET=", f"BIZECTOR_JWT_SECRET={secrets.token_urlsafe(48)}"
         )
         .replace(
-            "TALLYFLOW_SECRET_KEYS=", f"TALLYFLOW_SECRET_KEYS={secrets.token_urlsafe(48)}"
+            "BIZECTOR_SECRET_KEYS=", f"BIZECTOR_SECRET_KEYS={secrets.token_urlsafe(48)}"
         )
         .replace(
-            "TALLYFLOW_PORTAL_BOOTSTRAP_PASSWORD=",
-            f"TALLYFLOW_PORTAL_BOOTSTRAP_PASSWORD={portal_password}",
+            "BIZECTOR_PORTAL_BOOTSTRAP_PASSWORD=",
+            f"BIZECTOR_PORTAL_BOOTSTRAP_PASSWORD={portal_password}",
         )
     )
     ENV_FILE.write_text(filled, encoding="utf-8")
 
     print(f"Wrote {ENV_FILE} with generated secrets.")
-    print("It is gitignored. Back up TALLYFLOW_SECRET_KEYS separately from the")
+    print("It is gitignored. Back up BIZECTOR_SECRET_KEYS separately from the")
     print("database -- losing it means every connector has to be paired again.")
     print()
     # The portal is its own Vite app now, served by Caddy in a deployment and
@@ -191,7 +191,7 @@ def cmd_init(_: list[str]) -> int:
     # printing the old :8000/portal address here would send everyone who runs
     # `init` to a 404 on their first attempt.
     print("Management portal:  run `python run.py portal` -> http://localhost:5174/portal")
-    print("  sign in as        dev@tallyflow.in")
+    print("  sign in as        dev@bizector.in")
     print(f"  password          {portal_password}")
     print("New signups start unapproved; approve them there to unlock the app.")
     return 0
@@ -239,7 +239,7 @@ def cmd_app(argv: list[str]) -> int:
     args = [
         need_flutter(),
         "run",
-        f"--dart-define=TALLYFLOW_API_URL=http://{host}:8000",
+        f"--dart-define=BIZECTOR_API_URL=http://{host}:8000",
         *firebase_defines(),
     ]
     if device:
@@ -341,17 +341,17 @@ def cmd_preflight(_: list[str]) -> int:
     warnings: list[str] = []
 
     def env(name: str) -> str:
-        return os.environ.get(f"TALLYFLOW_{name}", "")
+        return os.environ.get(f"BIZECTOR_{name}", "")
 
     if env("ENVIRONMENT") != "prod":
-        warnings.append("TALLYFLOW_ENVIRONMENT is not 'prod'")
+        warnings.append("BIZECTOR_ENVIRONMENT is not 'prod'")
 
     if len(env("JWT_SECRET")) < 32:
-        problems.append("TALLYFLOW_JWT_SECRET is missing or too short (needs 32+ chars)")
+        problems.append("BIZECTOR_JWT_SECRET is missing or too short (needs 32+ chars)")
 
     if not env("SECRET_KEYS"):
         problems.append(
-            "TALLYFLOW_SECRET_KEYS is not set -- connector secrets would be encrypted "
+            "BIZECTOR_SECRET_KEYS is not set -- connector secrets would be encrypted "
             "with the JWT secret, so rotating that key would orphan every connector"
         )
 
@@ -361,39 +361,39 @@ def cmd_preflight(_: list[str]) -> int:
     if not env("DATA_KMS_KEY_ID"):
         if env("ALLOW_LOCAL_MASTER_KEY").lower() in {"1", "true", "yes"}:
             warnings.append(
-                "TALLYFLOW_DATA_KMS_KEY_ID is unset -- customer books are sealed under "
-                "a key derived from TALLYFLOW_SECRET_KEYS, which sits beside the database"
+                "BIZECTOR_DATA_KMS_KEY_ID is unset -- customer books are sealed under "
+                "a key derived from BIZECTOR_SECRET_KEYS, which sits beside the database"
             )
         else:
             problems.append(
-                "TALLYFLOW_DATA_KMS_KEY_ID is not set -- the API will refuse to start "
+                "BIZECTOR_DATA_KMS_KEY_ID is not set -- the API will refuse to start "
                 "(see DEPLOYMENT.md, A2b)"
             )
     elif not env("DATA_KMS_KEY_ID").startswith(("arn:aws:kms:", "alias/")):
         warnings.append(
-            "TALLYFLOW_DATA_KMS_KEY_ID is not an ARN -- a bare key id only resolves "
-            "in the region the AWS chain picks, so set TALLYFLOW_DATA_KMS_REGION"
+            "BIZECTOR_DATA_KMS_KEY_ID is not an ARN -- a bare key id only resolves "
+            "in the region the AWS chain picks, so set BIZECTOR_DATA_KMS_REGION"
         )
 
     database = env("DATABASE_URL")
     if not database:
-        problems.append("TALLYFLOW_DATABASE_URL is not set")
+        problems.append("BIZECTOR_DATABASE_URL is not set")
     elif database.startswith("sqlite"):
-        problems.append("TALLYFLOW_DATABASE_URL points at SQLite; production is Postgres")
+        problems.append("BIZECTOR_DATABASE_URL points at SQLite; production is Postgres")
     elif not database.startswith("postgresql+asyncpg"):
-        problems.append("TALLYFLOW_DATABASE_URL must use the postgresql+asyncpg driver")
+        problems.append("BIZECTOR_DATABASE_URL must use the postgresql+asyncpg driver")
 
     if env("DEBUG").lower() in {"1", "true", "yes"}:
-        problems.append("TALLYFLOW_DEBUG is on; it leaks internals in error responses")
+        problems.append("BIZECTOR_DEBUG is on; it leaks internals in error responses")
 
     if not env("REDIS_URL"):
         warnings.append(
-            "TALLYFLOW_REDIS_URL is unset -- fine for a single instance, but a "
+            "BIZECTOR_REDIS_URL is unset -- fine for a single instance, but a "
             "second replica could not reach connectors held by the first"
         )
 
     if not env("CORS_ORIGINS"):
-        warnings.append("TALLYFLOW_CORS_ORIGINS is empty; a web dashboard would be blocked")
+        warnings.append("BIZECTOR_CORS_ORIGINS is empty; a web dashboard would be blocked")
 
     # A deployment with no portal account can take signups and approve none of
     # them, so every customer who installs the app is stuck on "waiting to be
@@ -401,12 +401,12 @@ def cmd_preflight(_: list[str]) -> int:
     # already exists in the database and both of these should be blank by then.
     if not env("PORTAL_BOOTSTRAP_EMAIL"):
         warnings.append(
-            "TALLYFLOW_PORTAL_BOOTSTRAP_EMAIL is unset -- correct once a portal "
+            "BIZECTOR_PORTAL_BOOTSTRAP_EMAIL is unset -- correct once a portal "
             "owner exists, but a first deploy needs it or nothing can be approved"
         )
     elif len(env("PORTAL_BOOTSTRAP_PASSWORD")) < 12:
         problems.append(
-            "TALLYFLOW_PORTAL_BOOTSTRAP_PASSWORD is missing or too short; it is the "
+            "BIZECTOR_PORTAL_BOOTSTRAP_PASSWORD is missing or too short; it is the "
             "credential for an account that can see every customer on the platform"
         )
 
@@ -431,7 +431,7 @@ def cmd_image(argv: list[str]) -> int:
     Context is the repo root, not apps/backend: the Dockerfile copies the shared
     `tally_core` package too.
     """
-    tag = argv[0] if argv else "tallyflow-backend:latest"
+    tag = argv[0] if argv else "bizector-backend:latest"
     return run(
         ["docker", "build", "-f", str(BACKEND / "Dockerfile"), "-t", tag, str(ROOT)]
     )
@@ -519,7 +519,7 @@ def cmd_connector(_: list[str]) -> int:
         return usage_error("the connector installer can only be built on Windows")
 
     version = connector_version()
-    print(f"Building Prime Analyst Connector {version}\n")
+    print(f"Building Bizector Connector {version}\n")
 
     # cwd matters: the spec refers to entrypoint.py and src/ relatively.
     if run([python_bin(), "-m", "PyInstaller", "connector.spec", "--clean", "--noconfirm"],
@@ -542,11 +542,11 @@ def cmd_connector(_: list[str]) -> int:
         print("Install it with:  winget install JRSoftware.InnoSetup")
         return 1
 
-    if run([iscc, f"/DAppVersion={version}", str(INSTALLER / "tallyflow-connector.iss")],
+    if run([iscc, f"/DAppVersion={version}", str(INSTALLER / "bizector-connector.iss")],
            cwd=INSTALLER) != 0:
         return 1
 
-    output = CONNECTOR / "dist" / "installer" / f"PrimeAnalystConnector-Setup-{version}.exe"
+    output = CONNECTOR / "dist" / "installer" / f"BizectorConnector-Setup-{version}.exe"
     print(f"\nInstaller: {output}")
     print("Unsigned -- SmartScreen will warn on first download until it is")
     print("code-signed. Sign it before sending the link to a customer.")
@@ -623,8 +623,8 @@ def cmd_publish(_: list[str]) -> int:
     app_version, app_build = mobile_version()
 
     targets = [
-        ("connector", connector, None, f"PrimeAnalystConnector-Setup-{connector}.exe"),
-        ("android", app_version, app_build, f"PrimeAnalyst-{app_version}.apk"),
+        ("connector", connector, None, f"BizectorConnector-Setup-{connector}.exe"),
+        ("android", app_version, app_build, f"Bizector-{app_version}.apk"),
     ]
 
     entries: dict[str, object] = {}
@@ -724,7 +724,7 @@ def cmd_release(argv: list[str]) -> int:
     from users.
     """
     if not argv:
-        return usage_error("release needs the public API URL, e.g. https://api.tallyflow.in")
+        return usage_error("release needs the public API URL, e.g. https://api-bizector.jsrprimesolution.com")
 
     api_url = argv[0]
     if not api_url.startswith("https://"):
@@ -735,7 +735,7 @@ def cmd_release(argv: list[str]) -> int:
     # fallback is exactly how a debug-signed APK reaches customers unnoticed:
     # it builds cleanly, installs cleanly, and looks identical. The debug
     # keystore's password is publicly documented, so anyone can sign a package
-    # Android will install *over* Prime Analyst as an update.
+    # Android will install *over* Bizector as an update.
     #
     # This is the last point at which that is catchable, so it is caught here
     # rather than left to whoever remembers.
@@ -751,8 +751,8 @@ def cmd_release(argv: list[str]) -> int:
 
     flutter = need_flutter()
     defines = [
-        f"--dart-define=TALLYFLOW_API_URL={api_url}",
-        "--dart-define=TALLYFLOW_ENV=prod",
+        f"--dart-define=BIZECTOR_API_URL={api_url}",
+        "--dart-define=BIZECTOR_ENV=prod",
         *firebase_defines(),
     ]
     if not firebase_defines():
@@ -781,7 +781,7 @@ def cmd_release(argv: list[str]) -> int:
         return usage_error(f"flutter reported success but {apk} is missing")
 
     print()
-    staged = DOWNLOADS / f"PrimeAnalyst-{version}.apk"
+    staged = DOWNLOADS / f"Bizector-{version}.apk"
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
     shutil.copy2(apk, staged)
     print(f"Staged {staged.relative_to(ROOT)}")
@@ -887,7 +887,7 @@ def cmd_prod(argv: list[str]) -> int:
     connector = connector_version()
     mobile, build_number = mobile_version()
 
-    print("Prime Analyst production release")
+    print("Bizector production release")
     print(f"  branch     {branch}")
     print(f"  connector  {connector}")
     print(f"  app        {mobile}+{build_number}")
@@ -941,7 +941,7 @@ def cmd_prod(argv: list[str]) -> int:
         )
 
     print(f"\nPushed {message}.")
-    print("Deploy it:  ssh <host> && cd tallyflow && git pull &&")
+    print("Deploy it:  ssh <host> && cd bizector && git pull &&")
     print("            docker compose --env-file prod.env up -d --build")
     return 0
 

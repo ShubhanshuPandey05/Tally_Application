@@ -14,14 +14,14 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/app/router.dart';
-import 'package:tallyflow/src/core/network/api_exception.dart';
-import 'package:tallyflow/src/features/auth/application/auth_controller.dart';
-import 'package:tallyflow/src/features/auth/data/auth_repository.dart';
-import 'package:tallyflow/src/features/auth/domain/app_user.dart';
-import 'package:tallyflow/src/features/auth/domain/phone.dart';
-import 'package:tallyflow/src/features/auth/presentation/partner_code_field.dart';
-import 'package:tallyflow/src/features/subscription/domain/subscription.dart';
+import 'package:bizector/src/app/router.dart';
+import 'package:bizector/src/core/network/api_exception.dart';
+import 'package:bizector/src/features/auth/application/auth_controller.dart';
+import 'package:bizector/src/features/auth/data/auth_repository.dart';
+import 'package:bizector/src/features/auth/domain/app_user.dart';
+import 'package:bizector/src/features/auth/domain/phone.dart';
+import 'package:bizector/src/features/auth/presentation/partner_code_field.dart';
+import 'package:bizector/src/features/subscription/domain/subscription.dart';
 
 Map<String, Object?> _plan({
   bool isTrial = true,

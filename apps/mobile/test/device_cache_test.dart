@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/config/app_config.dart';
-import 'package:tallyflow/src/core/model/freshness.dart';
-import 'package:tallyflow/src/core/network/api_client.dart';
-import 'package:tallyflow/src/core/network/api_exception.dart';
-import 'package:tallyflow/src/core/network/reachability.dart';
-import 'package:tallyflow/src/core/storage/read_cache.dart';
-import 'package:tallyflow/src/core/storage/token_store.dart';
+import 'package:bizector/src/core/config/app_config.dart';
+import 'package:bizector/src/core/model/freshness.dart';
+import 'package:bizector/src/core/network/api_client.dart';
+import 'package:bizector/src/core/network/api_exception.dart';
+import 'package:bizector/src/core/network/reachability.dart';
+import 'package:bizector/src/core/storage/read_cache.dart';
+import 'package:bizector/src/core/storage/token_store.dart';
 
 import 'support/fake_http.dart';
 

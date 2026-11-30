@@ -1,4 +1,4 @@
-# tallyflow
+# bizector
 
 A new Flutter project.
 

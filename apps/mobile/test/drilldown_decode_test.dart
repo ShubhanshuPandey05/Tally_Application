@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/core/model/figures.dart';
-import 'package:tallyflow/src/core/money/money.dart';
-import 'package:tallyflow/src/core/money/money_format.dart';
-import 'package:tallyflow/src/core/network/api_client.dart';
-import 'package:tallyflow/src/features/reports/domain/drilldown.dart';
+import 'package:bizector/src/core/model/figures.dart';
+import 'package:bizector/src/core/money/money.dart';
+import 'package:bizector/src/core/money/money_format.dart';
+import 'package:bizector/src/core/network/api_client.dart';
+import 'package:bizector/src/features/reports/domain/drilldown.dart';
 
 import 'support/fixtures.dart';
 

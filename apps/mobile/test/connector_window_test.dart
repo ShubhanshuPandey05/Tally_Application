@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tallyflow/src/app/theme.dart';
-import 'package:tallyflow/src/connector/state.dart';
-import 'package:tallyflow/src/connector/window.dart';
+import 'package:bizector/src/app/theme.dart';
+import 'package:bizector/src/connector/state.dart';
+import 'package:bizector/src/connector/window.dart';
 
 /// The connector's window, laid out at the sizes it actually opens at.
 ///
@@ -534,7 +534,7 @@ final ConnectorState _paired = ConnectorState(
     ],
     asOf: DateTime.now(),
   ),
-  logDir: r'C:\Users\shop\AppData\Local\TallyFlow Connector\logs',
+  logDir: r'C:\Users\shop\AppData\Local\Bizector Connector\logs',
   syncSpeed: 'normal',
   voucherEntryMode: 'optional',
 );

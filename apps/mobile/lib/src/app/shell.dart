@@ -136,7 +136,7 @@ class _Rail extends StatelessWidget {
                   const BrandMark(size: 38),
                   if (expanded) ...<Widget>[
                     const SizedBox(width: 12),
-                    Text('Prime Analyst', style: theme.textTheme.titleMedium),
+                    Text('Bizector', style: theme.textTheme.titleMedium),
                   ],
                 ],
               ),

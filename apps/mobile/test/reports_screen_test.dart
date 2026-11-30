@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tallyflow/src/app/theme.dart';
-import 'package:tallyflow/src/core/model/freshness.dart';
-import 'package:tallyflow/src/core/providers.dart';
-import 'package:tallyflow/src/features/companies/application/company_providers.dart';
-import 'package:tallyflow/src/features/companies/domain/company.dart';
-import 'package:tallyflow/src/features/reports/application/report_providers.dart';
-import 'package:tallyflow/src/features/reports/domain/reports.dart';
-import 'package:tallyflow/src/features/reports/presentation/group_outstanding_screen.dart';
-import 'package:tallyflow/src/features/reports/presentation/outstanding_screen.dart';
-import 'package:tallyflow/src/features/reports/presentation/stock_screen.dart';
+import 'package:bizector/src/app/theme.dart';
+import 'package:bizector/src/core/model/freshness.dart';
+import 'package:bizector/src/core/providers.dart';
+import 'package:bizector/src/features/companies/application/company_providers.dart';
+import 'package:bizector/src/features/companies/domain/company.dart';
+import 'package:bizector/src/features/reports/application/report_providers.dart';
+import 'package:bizector/src/features/reports/domain/reports.dart';
+import 'package:bizector/src/features/reports/presentation/group_outstanding_screen.dart';
+import 'package:bizector/src/features/reports/presentation/outstanding_screen.dart';
+import 'package:bizector/src/features/reports/presentation/stock_screen.dart';
 
 import 'support/fixtures.dart';
 

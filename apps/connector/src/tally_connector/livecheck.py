@@ -462,7 +462,7 @@ def report_timings(report: Report) -> None:
         )
         print("         The dashboard will fall back to its last snapshot for that")
         print("         section rather than show live data. Narrow the date window,")
-        print("         or raise TALLYFLOW_HEAVY_JOB_TIMEOUT_SECONDS on the backend.")
+        print("         or raise BIZECTOR_HEAVY_JOB_TIMEOUT_SECONDS on the backend.")
     else:
         report.ok(f"every read finished inside the {BACKEND_HEAVY_BUDGET_SECONDS:.0f}s budget")
 
