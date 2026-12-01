@@ -32,11 +32,11 @@
   "connector": {
     "mandatory": false,
     "min_supported_version": "0.1.0",
-    "notes": "A new computer can now be connected by signing in with an admin's email and password in the connector window, without a phone. Scanning the code from the app still works. Computers already connected need nothing done."
+    "notes": "The connector is now Bizector, with a new name, icon and server. It installs as a new program, so connect this computer once after installing."
   },
   "android": {
     "mandatory": false,
     "min_supported_version": "0.1.0",
-    "notes": "Admins can now choose which reports, ledger groups and stock groups each staff member sees inside a company. Needs Android 6.0 or newer."
+    "notes": "The app is now Bizector, with a new name, icon and server. It installs as a new app: uninstall the old Prime Analyst app. Needs Android 6.0 or newer."
   }
 }
