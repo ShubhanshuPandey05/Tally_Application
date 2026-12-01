@@ -1,0 +1,155 @@
+.connect {
+  padding: clamp(88px, 10vw, 156px) 0 clamp(72px, 8vw, 120px);
+}
+
+.connect > .shell > h2 {
+  max-width: 12em;
+}
+
+/* The mark's own proportions set the rows: its three bands are 40, 16 and 44
+   percent of its height, and each paragraph sits beside the band it describes. */
+.connect-grid {
+  --h: clamp(440px, 45vw, 640px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 104px);
+  margin-top: clamp(44px, 5vw, 80px);
+}
+
+.connect-mark {
+  height: var(--h);
+  width: auto;
+  overflow: visible;
+}
+
+.connect-mark path {
+  transition: transform 1.3s var(--ease), opacity 0.7s 0.7s;
+}
+
+.connect-grid:not(.is-in) .cm-sun {
+  transform: translateX(34px);
+}
+
+.connect-grid:not(.is-in) .cm-blue {
+  transform: translateX(-34px);
+}
+
+.connect-grid:not(.is-in) .cm-butter {
+  opacity: 0;
+}
+
+.connect-parts {
+  display: grid;
+  grid-template-rows: 40fr 16fr 44fr;
+  min-height: var(--h);
+}
+
+.connect-parts li {
+  display: grid;
+  grid-template-columns: minmax(150px, 4fr) minmax(0, 8fr);
+  gap: 6px 36px;
+  align-content: center;
+  border-top: 1px solid var(--carbon-line);
+  padding: 18px 0;
+}
+
+.connect-parts li:last-child {
+  border-bottom: 1px solid var(--carbon-line);
+}
+
+.connect-parts h3 {
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-stretch: 110%;
+}
+
+.cp-sun h3 {
+  color: var(--sun);
+}
+
+.cp-butter h3 {
+  color: var(--butter);
+}
+
+.cp-blue h3 {
+  color: #8fa8ff;
+}
+
+.connect-parts p {
+  max-width: 32em;
+  color: var(--on-carbon-2);
+  font-size: clamp(17px, 1.35vw, 19px);
+}
+
+/* ---------- setting it up ---------- */
+
+.setup {
+  margin-top: clamp(72px, 8vw, 128px);
+}
+
+.setup > h3 {
+  font-size: 28px;
+  font-stretch: 108%;
+}
+
+.setup ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(28px, 4vw, 64px);
+  margin-top: 28px;
+}
+
+.setup li {
+  padding-top: 20px;
+  border-top: 1.5px solid var(--on-carbon-3);
+}
+
+.setup-n {
+  display: block;
+  font-size: 44px;
+  font-weight: 600;
+  font-stretch: 112%;
+  line-height: 1;
+  color: var(--sun);
+}
+
+.setup li b {
+  display: block;
+  margin-top: 14px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.setup li p {
+  margin-top: 8px;
+  color: var(--on-carbon-2);
+}
+
+.setup-more {
+  margin-top: 36px;
+  color: var(--on-carbon-2);
+}
+
+@media (max-width: 900px) {
+  .connect-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .connect-mark {
+    height: 300px;
+  }
+
+  .connect-parts {
+    grid-template-rows: none;
+    min-height: 0;
+  }
+
+  .connect-parts li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 0 22px;
+  }
+
+  .setup ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

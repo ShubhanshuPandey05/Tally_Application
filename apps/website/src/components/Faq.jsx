@@ -1,73 +1,62 @@
-import { useState } from 'react';
-
 import { CONTACT_EMAIL } from '../data/site.js';
 import './faq.css';
 
 const ITEMS = [
   {
-    q: 'Can Bizector change anything inside Tally?',
-    a: 'No. The connector only ever asks Tally to export. There is no code path that writes, so even someone holding your credentials has nothing to write with.',
+    q: 'Can Bizector change anything in Tally?',
+    a: 'It can add a voucher that somebody wrote on the phone, and that voucher arrives as optional unless the shop PC is set otherwise. It cannot edit or delete anything already in your books.',
   },
   {
-    q: 'Do I need a static IP, or to open a port on my PC?',
-    a: 'Neither. The connector makes an outbound connection to us and keeps it open. Nothing on the internet can reach your machine, because nothing on your machine is listening.',
+    q: 'Do I need a static IP, or to open a port?',
+    a: 'Neither. The connector makes an outbound connection and keeps it open, the same direction your browser reaches a website.',
   },
   {
-    q: 'What happens when my Tally PC is switched off?',
-    a: 'The app keeps working and shows the figures it last read, labelled with when it read them and a note that your PC is offline. It picks up again on its own when the PC comes back.',
+    q: 'What if the Tally PC is switched off?',
+    a: 'The app keeps showing the figures it last read, with the time it read them, and catches up by itself when the PC is back.',
   },
   {
-    q: 'Will this slow down Tally while my staff are billing?',
-    a: 'TallyPrime answers one request at a time, so the connector never has more than two exports in flight, and the app reads stored figures rather than asking your PC every time. Ten people on the dashboard cost your Tally the same as one.',
+    q: 'Will it slow Tally down while we are billing?',
+    a: 'The app reads stored figures, so ten people on the dashboard cost Tally the same as one. How hard the PC is worked is set on the PC itself: Gentle, Normal or Fast.',
   },
   {
     q: 'How far back can I see?',
-    a: 'The financial year currently open in TallyPrime. Tally only exposes the open company’s period over its gateway, so earlier years genuinely cannot be read — we would rather say that than let you find out from a chart that stops.',
+    a: 'Every financial year your books cover, from their first day. Cash and stock balances are always today’s, because that is how Tally reports them.',
   },
   {
-    q: 'I have Tally on more than one PC. Does that work?',
-    a: 'Yes. Each PC gets its own connector and is paired separately, which is what lets the app name the branch that has gone offline instead of quietly showing a smaller total.',
+    q: 'We have Tally on more than one PC.',
+    a: 'Each PC has its own connector and is paired on its own, so the app can name the branch that has gone offline instead of quietly showing a smaller total.',
   },
   {
     q: 'Which TallyPrime do I need?',
-    a: 'Any TallyPrime that can act as a server on port 9000 — F1 → Settings → Connectivity → Client/Server configuration. The connector ships a “Check Tally Connection” shortcut that tells you in one click whether yours is set up right.',
+    a: 'Any that can act as a server on port 9000. The connector comes with a check that tells you in one click whether yours is set up.',
   },
   {
     q: 'Is there an iPhone app?',
-    a: 'Not yet. Android today; iOS later. The app is not on Google Play either — you install the APK from this site.',
+    a: 'Not yet. Android today, downloaded from this site.',
   },
 ];
 
 export default function Faq() {
-  const [open, setOpen] = useState(0);
-
   return (
-    <section id="faq" className="band">
-      <div className="shell-narrow">
-        <div className="head">
-          <span className="label">Questions</span>
-          <h2>What people ask before installing.</h2>
+    <section id="faq" className="faq">
+      <div className="shell faq-grid">
+        <div className="faq-head">
+          <h2>Asked before installing.</h2>
+          <p>
+            Something else?{' '}
+            <a className="link" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
+          </p>
         </div>
-
-        <div className="faq-list">
-          {ITEMS.map((item, i) => (
-            <div className={`faq-item ${open === i ? 'is-open' : ''}`} key={item.q}>
-              <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
-                <span>{item.q}</span>
-                <i aria-hidden="true" />
-              </button>
-              {open === i && <p className="faq-answer">{item.a}</p>}
+        <dl>
+          {ITEMS.map((item) => (
+            <div key={item.q}>
+              <dt>{item.q}</dt>
+              <dd>{item.a}</dd>
             </div>
           ))}
-        </div>
-
-        <p className="faq-foot">
-          Something not covered here?{' '}
-          <a className="link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
-          .
-        </p>
+        </dl>
       </div>
     </section>
   );

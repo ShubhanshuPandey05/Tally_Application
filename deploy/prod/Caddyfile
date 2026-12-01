@@ -82,7 +82,7 @@
 {$BIZECTOR_SITE_HOST} {
 	encode zstd gzip
 
-	# The hero prints four aggregate counts from /v1/public/stats, fetched with
+	# The closing section prints live counts from /v1/public/stats, fetched with
 	# a relative URL. Without this the fetch hits the site's own catch-all,
 	# which answers with index.html and a 200 -- so the page shows nothing and
 	# no error appears anywhere.

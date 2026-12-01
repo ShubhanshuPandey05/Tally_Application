@@ -1,140 +1,110 @@
-import { useState } from 'react';
-
-import Icon from './Icon.jsx';
 import { Link } from '../router.jsx';
 import { useManifest, mb, shortHash } from '../hooks.js';
 import { CONTACT_EMAIL } from '../data/site.js';
 import './downloads.css';
 
-function Facts({ artefact }) {
+function Artefact({ where, title, needs, artefact, points, action, children }) {
   const hash = shortHash(artefact.sha256);
   return (
-    <div className="dl-facts">
-      <span className="num">{artefact.file}</span>
-      {hash && (
-        <span>
-          <b>SHA-256</b> <span className="num">{hash}</span>
-        </span>
-      )}
-    </div>
+    <article className="dl-row">
+      <div className="dl-name">
+        <p>{where}</p>
+        <h3>{title}</h3>
+      </div>
+      <div className="dl-body">
+        <ul>
+          {points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+        <dl className="dl-facts num">
+          <div>
+            <dt>Needs</dt>
+            <dd>{needs}</dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd>
+              {artefact.version}, {mb(artefact.size_bytes)}
+            </dd>
+          </div>
+          {hash ? (
+            <div>
+              <dt>SHA-256</dt>
+              <dd className="code" title={artefact.sha256}>
+                {hash}
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      </div>
+      <div className="dl-act">
+        <a className="btn" href={artefact.url} download>
+          {action}
+        </a>
+        {children}
+      </div>
+    </article>
   );
 }
 
 export default function Downloads() {
   const { connector, android } = useManifest();
-  const [copied, setCopied] = useState(false);
-
-  const silent = `${connector.file} /VERYSILENT /ID=<id> /SECRET=<secret>`;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(silent);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
-    <section id="download" className="band dl">
+    <section id="download" className="dl">
       <div className="shell">
-        <div className="head">
-          <span className="label">Download</span>
-          <h2>Two things to install, in this order.</h2>
-          <p>
-            The connector goes on the PC where TallyPrime already runs. The app goes on
-            your phone. They find each other by camera: the PC shows a code and the app
-            reads it. Nothing to type.
+        <div className="dl-head">
+          <h2>One on the Tally PC. One on your phone.</h2>
+          <p className="lead">
+            Seven days free, counted from the day you link your first company, for one company and
+            two people. Plans after that are yearly: ask{' '}
+            <a className="link" href={`mailto:${CONTACT_EMAIL}`}>
+              us
+            </a>{' '}
+            or your Tally partner.
           </p>
         </div>
 
-        <div className="dl-grid">
-          <article className="card dl-card">
-            <span className="tile">
-              <Icon name="windows" />
-            </span>
-            <span className="dl-step">First · on your Tally PC</span>
-            <h3>Windows connector</h3>
-            <p className="meta">
-              Windows 10 / 11, 64-bit · v{connector.version} · {mb(connector.size_bytes)}
-            </p>
+        <Artefact
+          where="First, on the Tally PC"
+          title="Windows connector"
+          needs="Windows 10 or 11, 64-bit, with TallyPrime"
+          artefact={connector}
+          action="Download for Windows"
+          points={[
+            'Installs for your own user. No administrator rights.',
+            'Sign in on the PC, or scan its code from your phone.',
+            'Starts by itself and reconnects by itself.',
+          ]}
+        >
+          <Link className="act" to="/docs#connector">
+            Installation steps
+          </Link>
+        </Artefact>
 
-            <ul className="dl-points">
-              <li>Installs for your user only — no admin rights, no UAC prompt</li>
-              <li>Shows a code for the app to scan — nothing to type in</li>
-              <li>Starts at every logon and reconnects on its own</li>
-              <li>Does not need Tally to be open while it installs</li>
-            </ul>
-
-            <div className="dl-actions">
-              <a className="btn btn-primary" href={connector.url} download>
-                Download .exe
-              </a>
-              <Link className="btn btn-ghost" to="/docs#connector">
-                Installation steps
-              </Link>
-            </div>
-
-            <Facts artefact={connector} />
-
-            <div className="dl-bulk">
-              <div>
-                <span>Rolling out to several shops?</span>
-                <button onClick={copy}>{copied ? 'Copied' : 'Copy command'}</button>
-              </div>
-              <code>{silent}</code>
-            </div>
-          </article>
-
-          <article className="card dl-card">
-            <span className="tile tile-green">
-              <Icon name="android" />
-            </span>
-            <span className="dl-step">Then · on your phone</span>
-            <h3>Android app</h3>
-            <p className="meta">
-              Android 8.0 and later · v{android.version} · {mb(android.size_bytes)}
-            </p>
-
-            <ul className="dl-points">
-              <li>Dashboard, ten reports, stock and outstanding</li>
-              <li>Pairs a PC by scanning it — no IP addresses, ports or keys</li>
-              <li>Shows the last figures read when your PC is off, and says so</li>
-              <li>Tells you when a newer version is available</li>
-            </ul>
-
-            <div className="dl-actions">
-              <a className="btn btn-primary" href={android.url} download>
-                Download .apk
-              </a>
-              <span className="btn btn-ghost" aria-disabled="true">
-                iPhone — coming later
-              </span>
-            </div>
-
-            <Facts artefact={android} />
-
-            <div className="dl-bulk">
-              <div>
-                <span>Not on Google Play</span>
-              </div>
-              <p className="meta">
-                Install the APK directly. Android will ask you to allow installs from
-                your browser once — that prompt is the system’s, and cannot be skipped.
-              </p>
-            </div>
-          </article>
-        </div>
+        <Artefact
+          where="Then, on your phone"
+          title="Android app"
+          needs="Android 6.0 or later"
+          artefact={android}
+          action="Download the APK"
+          points={[
+            'Dashboard, every report, and voucher entry.',
+            'Light, dim and dark.',
+            'Last figures stay readable when the PC is off.',
+          ]}
+        >
+          <figure className="dl-qr">
+            <img src="/qr-download.svg" alt="QR code that opens this page on a phone" width="108" height="108" />
+            <figcaption>Reading this on a computer? Open it on the phone.</figcaption>
+          </figure>
+        </Artefact>
 
         <p className="dl-note">
-          Both files are unsigned for now, so Windows SmartScreen and Android will warn
-          you the first time. Check the SHA-256 above against the file you downloaded if
-          you want to be sure it is ours. Stuck on either?{' '}
-          <a className="link" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
-          .
+          The installer is not code-signed yet, so Windows warns that the publisher is unknown:
+          choose More info, then Run anyway. Android asks once to allow installs from your browser.
+          Compare the SHA-256 if you want to be sure a file is ours. There is no iPhone app yet.
         </p>
       </div>
     </section>

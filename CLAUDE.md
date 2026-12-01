@@ -431,16 +431,24 @@ would make one of those wrong every time. **Light is the default** (decided
 never the system setting: a theme that flips with the system clock changes the
 look of somebody's books halfway through the day for no reason they asked for.
 
-**The management portal wears the same tokens** (decided 2026-09-30): the app's
-blue, its four greys per skin, its radii, Inter, and the same three skins with
-Light the default, stored per browser. It had a pine-teal palette of its own, and
-a partner who has just watched a customer use the app should not then open what
-looks like a different product. Its one rule of its own survives — amber means
-something is waiting on a human, and nothing else is amber. Chart marks on Dim
-and Dark use `--chart` (`#6887ff`), not the app's dark primary `#8aa4ff`, which
-is too light to hold a bar's shape there.
+**The website and the management portal are one design, the bill book**
+(decided 2026-12-01). A multi-copy bill book is a deep blue carbon, a yellow
+duplicate and a pen's mark, which are the logo's colours and the product's own
+arrangement: *Tally keeps the original, you carry the copy.* Both are set in Anek
+Latin, ruled rather than boxed, with no icon tiles and no cards, and a finished
+total is ruled twice. The portal keeps the app's blue for anything that can be
+pressed, the app's greys on Dim and Dark, and the same three skins with Light
+the default, stored per browser; its rail is carbon on all of them. Its one rule
+of its own got stricter: the highlighter runs over what is waiting on a human,
+and over nothing else. Chart marks on Dim and Dark use `--chart` (`#6887ff`), not
+the app's dark primary `#8aa4ff`, which is too light to hold a bar's shape there.
 
-Colour lives almost entirely inside small rounded icon tiles. That is what keeps
+The rows printed on the site's paper come from the demo generator for the day
+its screenshots were taken, and add up to the figure on the phone beside them to
+the paisa. Screenshots and `apps/website/src/data/ledger.js` are regenerated
+together or not at all.
+
+In the app, colour lives almost entirely inside small rounded icon tiles. That is what keeps
 a screen with six categories on it legible, and it is why the tile palette is a
 fixed set rather than something a new feature adds to.
 

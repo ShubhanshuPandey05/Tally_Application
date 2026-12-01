@@ -168,7 +168,7 @@ export default function Activity({ me }) {
               background: 'var(--surface-2)',
               borderRadius: 'var(--r-sm)',
               overflowX: 'auto',
-              fontSize: 12,
+              fontSize: 13.5,
             }}
           >
             {JSON.stringify(detail.detail, null, 2)}

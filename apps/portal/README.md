@@ -46,12 +46,14 @@ src/
   api.js            fetch wrapper, token store, SSE reader
   format.js         dates, statuses, levels
   App.jsx           session gates and routing
-  layout/Shell      sidebar, top bar, theme
+  layout/Shell      the rail, skins, page frame
+  layout/Palette    Ctrl K: find an account or a screen
   components/
+    Logo, lockup    the brand kit's outlines
     ui.jsx          toasts, pills, modal, useLoad
     LogView.jsx     the log reader, shared by both log screens
   pages/
-    Overview        counters and the pending queue
+    Overview        who is waiting, then the figures
     Accounts        the list, and AccountDrawer for one account
     Partners        portal access (owner only)
     BackendLogs     the API's own log (owner only)
@@ -67,8 +69,8 @@ an account uses — people, companies, Tally PCs. What is in anybody's books is
 not a subscription question, and no endpoint it calls reaches a customer's data.
 Adding one would be a change in what this tool *is*.
 
-**Colour encodes attention.** Amber appears in exactly one circumstance —
-something waiting on a human — and nowhere else. The support view extends the
+**Colour encodes attention.** The highlighter runs over exactly one thing —
+something waiting on a human — and nowhere else. Blue is what can be pressed. The support view extends the
 same rule to `ERROR` in red. If every state gets a colour, none of them is a
 signal, and the queue nobody can afford to miss stops being visible from across
 the room.

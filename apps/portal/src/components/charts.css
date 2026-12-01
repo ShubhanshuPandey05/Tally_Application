@@ -1,12 +1,14 @@
 /* Chart marks follow one spec across the portal: columns at most 24px wide
-   with a 2px gap between neighbours, a 4px rounded data-end and a square
+   with a 2px gap between neighbours, a 2px rounded data-end and a square
    baseline; hairline, solid, recessive gridlines; text in ink tokens only. */
 
-.chart { margin: 0; }
+.chart {
+  margin: 0;
+}
 
 .chart-plot {
   position: relative;
-  margin-left: 34px; /* room for the tick labels */
+  margin-left: 38px; /* room for the tick labels */
 }
 
 .chart-grid {
@@ -17,18 +19,24 @@
   justify-content: space-between;
   pointer-events: none;
 }
+
 .chart-gridline {
   position: relative;
-  border-top: 1px solid var(--line);
   height: 0;
+  border-top: 1px solid var(--line);
 }
+
+.chart-gridline:last-child {
+  border-top-color: var(--rule);
+}
+
 .chart-tick {
   position: absolute;
-  right: calc(100% + 8px);
-  top: -8px;
-  font-size: 11px;
+  right: calc(100% + 10px);
+  top: -10px;
+  font-size: 15px;
+  line-height: 20px;
   color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -52,27 +60,37 @@
   border: 0;
   background: transparent;
   cursor: default;
-  border-radius: 4px 4px 0 0;
 }
-.chart-slot:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-.chart-slot.is-hot { background: var(--chart-soft); }
+
+.chart-slot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.chart-slot.is-hot {
+  background: var(--chart-soft);
+}
 
 .chart-bar {
   width: 100%;
   max-width: 24px;
   background: var(--chart);
-  border-radius: 4px 4px 0 0;
-  transition: height .25s ease, filter .12s;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.25s ease;
 }
-.chart-slot.is-hot .chart-bar { filter: brightness(1.12); }
+
+.chart-bars:hover .chart-slot:not(.is-hot) .chart-bar {
+  background: var(--chart-muted);
+}
 
 .chart-dates {
   display: flex;
   gap: 2px;
-  margin: 6px 0 0 34px;
-  font-size: 11px;
+  margin: 8px 0 0 38px;
+  font-size: 15px;
   color: var(--ink-3);
 }
+
 .chart-dates span {
   flex: 1 1 0;
   min-width: 0;
@@ -80,44 +98,91 @@
   white-space: nowrap;
   text-align: center;
 }
-.chart-dates span:first-child { text-align: left; }
-.chart-dates span:last-child { text-align: right; }
+
+.chart-dates span:first-child {
+  text-align: left;
+}
+
+.chart-dates span:last-child {
+  text-align: right;
+}
 
 .chart-tip {
   position: absolute;
   /* Inside the plot, over the bars, rather than above it: above, it escaped
-     the card and covered whatever sat on top of the chart. */
+     the section and covered whatever sat on top of the chart. */
   top: 4px;
-  transform: translateX(-50%);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  z-index: 5;
+  padding: 10px 14px 8px;
   border-radius: var(--r-md);
+  background: #0e1430;
+  color: #fff;
   box-shadow: var(--shadow-2);
-  padding: 8px 11px;
-  font-size: 12.5px;
+  font-size: 15px;
+  line-height: 1.4;
   pointer-events: none;
   white-space: nowrap;
-  z-index: 5;
+  transform: translateX(-50%);
 }
-.chart-tip-start { transform: translateX(-12px); }
-.chart-tip-end { transform: translateX(calc(-100% + 12px)); }
-.chart-tip-head { color: var(--ink-3); font-size: 11.5px; margin-bottom: 3px; }
-.chart-tip-row { display: flex; align-items: center; gap: 6px; }
-.chart-tip-row strong { font-variant-numeric: tabular-nums; }
-.chart-tip-minor { padding-left: 16px; font-size: 12px; }
-/* A short stroke of the series colour: identity without a filled box. */
-.chart-key { width: 10px; height: 2px; border-radius: 1px; background: var(--chart); }
 
-.chart-table { margin-top: 14px; }
-.chart-table summary {
-  cursor: pointer;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  font-weight: 550;
-  width: max-content;
+.chart-tip .muted {
+  color: #b9c1e2;
 }
-.chart-table summary:hover { color: var(--ink); }
-.chart-table .table-wrap { margin-top: 10px; max-height: 280px; overflow-y: auto; }
+
+.chart-tip-start {
+  transform: translateX(-12px);
+}
+
+.chart-tip-end {
+  transform: translateX(calc(-100% + 12px));
+}
+
+.chart-tip-head {
+  margin-bottom: 2px;
+  color: #b9c1e2;
+}
+
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart-tip-row strong {
+  font-weight: 600;
+}
+
+.chart-tip-minor {
+  padding-left: 17px;
+}
+
+/* A short stroke of the series colour: identity without a filled box. */
+.chart-key {
+  width: 10px;
+  height: 3px;
+  background: #8aa4ff;
+}
+
+.chart-table {
+  margin-top: 16px;
+}
+
+.chart-table summary {
+  width: max-content;
+  color: var(--ink-3);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.chart-table summary:hover {
+  color: var(--ink);
+}
+
+.chart-table .table-wrap {
+  margin-top: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
 
 /* ---- Sparkline ------------------------------------------------------ */
 
@@ -125,35 +190,69 @@
   display: inline-flex;
   align-items: flex-end;
   gap: 1px;
-  height: 22px;
-  width: 112px;
+  height: 24px;
+  width: 120px;
   vertical-align: middle;
 }
+
 .spark-bar {
   flex: 1 1 0;
   min-width: 1px;
   background: var(--chart);
-  border-radius: 1px 1px 0 0;
 }
+
 /* A day with nothing is a stub on the baseline, not a gap -- a gap reads as
    missing data, and "they did not open the app" is data. */
-.spark-bar.is-empty { height: 2px; background: var(--surface-3); }
+.spark-bar.is-empty {
+  height: 2px;
+  background: var(--surface-3);
+}
 
 /* ---- Share bars ----------------------------------------------------- */
 
-.shares { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.shares {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .share {
   display: grid;
-  grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  padding: 12px 0 11px;
+  border-bottom: 1px solid var(--line);
 }
-.share-label { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.share-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-.share-fill { display: block; height: 100%; background: var(--chart); border-radius: 999px; }
-.share-value { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+.share-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.share-track {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.share-fill {
+  display: block;
+  height: 100%;
+  background: var(--chart);
+}
+
+.share-value {
+  font-weight: 600;
+  white-space: nowrap;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .chart-bar { transition: none; }
+  .chart-bar {
+    transition: none;
+  }
 }

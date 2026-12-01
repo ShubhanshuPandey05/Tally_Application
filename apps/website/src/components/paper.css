@@ -1,0 +1,219 @@
+/*
+ * The paper. Everything on it is in em of the roll's own font size, so one
+ * value scales a page from a postage stamp in the distance to a readable sheet.
+ */
+
+.page {
+  position: relative;
+  height: 44.4em;
+  padding: 2.5em 3.2em 0;
+  background-color: var(--paper);
+  color: var(--print);
+  font-size: 1em;
+  line-height: 1;
+  font-stretch: 84%;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums lining-nums;
+  border-bottom: 0.09em dashed rgb(34 49 143 / 0.34);
+}
+
+/* Sprocket strips, torn off along the dotted line if anybody ever did. */
+.page::before,
+.page::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2.3em;
+  background: radial-gradient(circle at 50% 50%, var(--hole, #101a42) 0 0.36em, transparent 0.4em) 0 0 / 100% calc(44.4em / 21);
+  border-right: 0.07em dashed rgb(34 49 143 / 0.28);
+}
+
+.page::after {
+  inset: 0 0 0 auto;
+  border-right: 0;
+  border-left: 0.07em dashed rgb(34 49 143 / 0.28);
+}
+
+.pg-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  padding-bottom: 1.1em;
+}
+
+.pg-head b {
+  display: block;
+  font-size: 1.2em;
+  font-weight: 650;
+  font-stretch: 96%;
+  letter-spacing: -0.01em;
+}
+
+.pg-head span {
+  display: block;
+  margin-top: 0.55em;
+  color: var(--print-2);
+}
+
+.pg-head > div:last-child {
+  text-align: right;
+}
+
+.pg-head .pg-copy {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.92em;
+  padding-top: 0.2em;
+}
+
+.pg-row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 0.8em;
+  height: 2em;
+  padding: 0 0.4em;
+  white-space: nowrap;
+}
+
+.pg-row > span {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+}
+
+.pg-cols {
+  height: 2.2em;
+  border: solid var(--print);
+  border-width: 0.09em 0;
+  font-weight: 600;
+}
+
+.pg-body {
+  position: relative;
+  margin-top: 0.4em;
+  /* The music ruling: bars every two lines, printed with the stationery. */
+  background: repeating-linear-gradient(var(--paper-bar) 0 4em, transparent 4em 8em);
+}
+
+.pg-tall .pg-row {
+  height: 2.46em;
+}
+
+.pg-tall {
+  background: repeating-linear-gradient(var(--paper-bar) 0 2.46em, transparent 2.46em 4.92em);
+}
+
+.pg-day {
+  grid-template-columns: 4.5em minmax(0, 1fr) 3.8em 5.1em 6.4em;
+}
+
+.pg-day > span:last-child,
+.pg-debt > span:not(:first-child),
+.pg-stock > span:not(:first-child),
+.pg-cust > span:not(:first-child),
+.pg-sum > span:last-child {
+  text-align: right;
+}
+
+.pg-debt {
+  grid-template-columns: minmax(0, 1fr) 4em 8em 8em;
+}
+
+.pg-stock {
+  grid-template-columns: minmax(0, 1fr) 6em 6em 7.6em;
+}
+
+.pg-cust {
+  grid-template-columns: minmax(0, 1fr) 5em 10em;
+}
+
+.pg-sum {
+  grid-template-columns: 1fr auto;
+}
+
+.pg-total {
+  height: 2.5em;
+  margin-top: 0.4em;
+  border-top: 0.09em solid var(--print);
+  font-weight: 650;
+}
+
+/* A finished total is ruled twice. Every accountant reads that as "closed". */
+.pg-total > span:last-child::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -0.06em;
+  width: 100%;
+  height: 0.3em;
+  border: solid var(--print);
+  border-width: 0.09em 0;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+}
+
+.pg-total > span:last-child {
+  overflow: visible;
+}
+
+.page.is-on .pg-total > span:last-child::after {
+  transform: none;
+  transition: transform 0.5s 0.95s var(--ease);
+}
+
+.pg-cont {
+  border-top-style: dashed;
+  color: var(--print-2);
+  font-weight: 450;
+}
+
+.pg-cont > span:last-child::after {
+  display: none;
+}
+
+/* ---------- the highlighter ---------- */
+
+.is-marked::before,
+.pg-colmark {
+  content: '';
+  position: absolute;
+  inset: 0.14em -0.35em 0.1em -0.25em;
+  background: var(--sun);
+  border-radius: 0.2em 0.7em 0.35em 0.5em / 0.6em 0.3em 0.7em 0.25em;
+  transform: scaleX(0) rotate(-0.25deg);
+  transform-origin: 0 50%;
+}
+
+.pg-colmark {
+  inset: -0.2em -0.1em -0.2em auto;
+  width: 8em;
+  transform: scaleY(0) rotate(0.2deg);
+  transform-origin: 50% 0;
+}
+
+.page.is-on .is-marked::before {
+  transform: scaleX(1) rotate(-0.25deg);
+  transition: transform 0.6s calc(0.25s + var(--i, 0) * 0.16s) var(--ease);
+}
+
+.page.is-on .pg-colmark {
+  transform: scaleY(1) rotate(0.2deg);
+  transition: transform 0.8s 0.25s var(--ease);
+}
+
+.is-marked > span {
+  font-weight: 600;
+}
+
+.pg-row i {
+  font-style: normal;
+  font-size: 0.8em;
+  color: var(--print-2);
+}
+
+.is-marked i,
+.pg-total i {
+  color: inherit;
+}

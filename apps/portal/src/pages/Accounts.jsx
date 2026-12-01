@@ -11,7 +11,7 @@ import {
   useLoad,
   useToast,
 } from '../components/ui.jsx';
-import { fmtAgo, fmtDate, initials } from '../format.js';
+import { fmtAgo, fmtDate } from '../format.js';
 import AccountDrawer from './AccountDrawer.jsx';
 import './accounts.css';
 
@@ -118,9 +118,6 @@ export default function Accounts({ me, onCounts }) {
     <>
       <div className="page-head">
         <h1>Accounts</h1>
-        <p className="muted">
-          Manage your businesses, review signups, and keep every subscription on track.
-        </p>
       </div>
 
       <section className="card accounts-card">
@@ -193,18 +190,15 @@ export default function Accounts({ me, onCounts }) {
                     onClick={() => setParam('open', account.id)}
                   >
                     <td>
-                      <div className="row">
-                        <span className="business-avatar">{initials(account.name)}</span>
-                        <div className="stack">
+                      <div className="stack">
                         <button type="button" className="account-name" onClick={(event) => { event.stopPropagation(); setParam('open', account.id); }}>{account.name}</button>
-                        <span className="dim" style={{ fontSize: 12 }}>
+                        <span className="account-who">
                           {account.admins[0]
                             ? [account.admins[0].email, account.admins[0].phone]
                                 .filter(Boolean)
                                 .join(' · ')
                             : 'no admin has signed in yet'}
                         </span>
-                        </div>
                       </div>
                     </td>
                     <td><StatusPill account={account} /></td>
@@ -238,7 +232,7 @@ export default function Accounts({ me, onCounts }) {
             </table>
           </div>
         )}
-        <div className="accounts-footer"><span>{accounts.loading ? 'Updating accounts…' : accounts.error ? 'Accounts unavailable' : `Showing ${accounts.data?.length || 0} accounts${accounts.data?.length === 200 ? ' · Refine your search to find more' : ''}`}</span><span>Select a business to manage its account <Icon name="arrow" size={13} /></span></div>
+        <div className="accounts-footer"><span>{accounts.loading ? 'Updating accounts…' : accounts.error ? 'Accounts unavailable' : `${accounts.data?.length || 0} ${accounts.data?.length === 1 ? 'account' : 'accounts'}${accounts.data?.length === 200 ? ', the first 200. Search to find more.' : ''}`}</span><span>Open a row to manage it</span></div>
       </section>
 
       {selected ? (

@@ -1,0 +1,200 @@
+.entry {
+  padding: clamp(88px, 11vw, 168px) 0 clamp(72px, 9vw, 136px);
+  overflow: clip;
+}
+
+.entry-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+
+.entry-copy .lead {
+  margin-top: 28px;
+}
+
+.entry-copy b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.entry-note {
+  margin-top: 20px;
+  max-width: 36em;
+  color: var(--ink-3);
+}
+
+.entry-scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+
+.entry-phone {
+  --pw: clamp(236px, 22.5vw, 330px) !important;
+}
+
+/* ---------- the slip ---------- */
+
+.slip {
+  position: absolute;
+  right: 0;
+  bottom: 9%;
+  width: min(412px, 68%);
+  padding: 26px 28px 22px;
+  background: var(--paper);
+  color: var(--print);
+  font-stretch: 92%;
+  box-shadow: 0 34px 60px -26px rgb(14 20 48 / 0.4), 0 2px 5px rgb(14 20 48 / 0.1);
+}
+
+/* Torn off the pad along its perforation. */
+.slip::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0 auto;
+  height: 8px;
+  background: radial-gradient(circle at 50% 0, transparent 4.4px, var(--paper) 4.8px) 50% 0 / 13px 8px repeat-x;
+}
+
+.slip-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1.5px solid var(--print);
+}
+
+.slip-head b {
+  display: block;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.slip-head span {
+  font-size: 16px;
+  color: var(--print-2);
+}
+
+.slip-head .slip-stamp {
+  align-self: center;
+  padding: 6px 11px 3px;
+  border: 2.5px solid currentColor;
+  border-radius: 5px;
+  font-size: 17px;
+  font-weight: 700;
+  font-stretch: 108%;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b3364a;
+  rotate: -5deg;
+  animation: stamp 0.42s var(--ease);
+}
+
+.slip.is-approved .slip-stamp {
+  color: #1c7a58;
+  rotate: 3deg;
+}
+
+@keyframes stamp {
+  from {
+    scale: 1.7;
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+.slip-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0 7px;
+  border-bottom: 1px solid rgb(34 49 143 / 0.2);
+}
+
+.slip-lines dd {
+  font-weight: 600;
+}
+
+.slip-narr {
+  padding: 10px 0 18px;
+  font-size: 16px;
+  color: var(--print-2);
+}
+
+.slip-bal {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 12px 7px;
+  background: var(--paper-bar);
+  font-size: 19px;
+}
+
+.slip-bal b {
+  font-weight: 700;
+}
+
+.is-approved .slip-bal {
+  background: var(--sun);
+  transition: background 0.4s;
+}
+
+.slip-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 18px;
+  border: 1.5px solid var(--print);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.slip-switch button {
+  min-height: 46px;
+  padding: 3px 8px 0;
+  border: 0;
+  background: none;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  transition: background 0.2s, color 0.2s;
+}
+
+.slip-switch button:hover {
+  background: rgb(34 49 143 / 0.08);
+}
+
+.slip-switch button[aria-pressed='true'] {
+  background: var(--print);
+  color: #fff;
+}
+
+@media (max-width: 980px) {
+  .entry-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry-scene {
+    max-width: 620px;
+  }
+}
+
+@media (max-width: 620px) {
+  .entry-phone {
+    --pw: 62vw !important;
+  }
+
+  .slip {
+    position: relative;
+    bottom: auto;
+    width: 100%;
+    margin-top: -62vw;
+    padding: 22px 20px 20px;
+  }
+}

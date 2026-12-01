@@ -1,144 +1,245 @@
-.meter { display: flex; flex-direction: column; gap: 4px; min-width: 68px; }
+/* ---------- the list ---------- */
 
-.meter-text { font-size: 13px; font-variant-numeric: tabular-nums; }
-.meter-text.is-full { color: var(--stop); font-weight: 650; }
+.accounts-tabs {
+  padding: 8px var(--in) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.accounts-tabs .seg button {
+  margin-bottom: -1px;
+}
+
+.accounts-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px var(--in);
+}
+
+.accounts-search {
+  position: relative;
+  flex: 0 1 340px;
+  color: var(--ink-3);
+}
+
+.accounts-search > .icon {
+  position: absolute;
+  left: 13px;
+  top: 11px;
+}
+
+.accounts-search .input {
+  padding-left: 40px;
+}
+
+.accounts-toolbar .select {
+  max-width: 250px;
+}
+
+.accounts-card .data {
+  min-width: 940px;
+}
+
+.accounts-card table.data th {
+  border-top: 1px solid var(--line);
+}
+
+.account-name {
+  font-size: 17px;
+}
+
+.account-who {
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.accounts-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px var(--in);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 92px;
+}
+
+.meter-text {
+  white-space: nowrap;
+}
+
+.meter-text.is-full {
+  font-weight: 600;
+}
 
 .meter-track {
-  height: 3px;
+  width: 42px;
+  height: 6px;
   border-radius: 2px;
   background: var(--surface-3);
   overflow: hidden;
 }
-.meter-fill { display: block; height: 100%; background: var(--accent); }
-/* A ceiling that is reached is not a warning colour by accident: it is the
-   state in which the customer cannot add the next thing and will ring up. */
-.meter-fill.is-full { background: var(--stop); }
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--chart);
+}
+
+/* A ceiling that is reached is drawn solid: it is the state in which the
+   customer cannot add the next thing and will ring up. Ink rather than red,
+   because every one-company trial is at its ceiling and nothing is wrong. */
+.meter-fill.is-full {
+  background: var(--ink);
+}
 
 .dot {
   display: inline-block;
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
   border-radius: 50%;
-  margin-right: 7px;
-  vertical-align: middle;
+  vertical-align: 0;
 }
-.dot-ok  { background: var(--ok); }
-.dot-off { background: var(--off); opacity: .55; }
 
-/* ---- Drawer ------------------------------------------------------ */
+.dot-ok {
+  background: var(--ok);
+}
+
+.dot-off {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--off);
+}
+
+/* ---------- one account ---------- */
 
 .drawer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border-top: 1.5px solid var(--rule);
+  border-bottom: 1px solid var(--line);
 }
 
 .fact {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  background: var(--surface-2);
-  /* Ruled as well as filled. On the light skin the fill is the page's own
-     grey, so a fact placed straight on the page had no edge at all. */
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  gap: 1px;
+  padding: 13px 14px 10px 0;
 }
+
 .fact-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: 15px;
   color: var(--ink-3);
 }
-.fact-value { font-size: 13.5px; font-weight: 550; }
+
+.fact-value {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.modal .drawer-grid {
+  border-top-width: 1px;
+}
+
+.content > .drawer-grid {
+  padding-inline: var(--in);
+}
 
 .admin-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 0;
+  gap: 12px;
+  padding: 12px 0 10px;
   border-bottom: 1px solid var(--line);
 }
-.admin-row:last-child { border-bottom: 0; }
+
+.admin-row:last-child {
+  border-bottom: 0;
+}
 
 .notes-log {
-  white-space: pre-wrap;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  background: var(--surface-2);
-  border-radius: var(--r-sm);
-  padding: 10px 12px;
-  max-height: 160px;
+  max-height: 180px;
+  padding: 14px 16px 12px;
   overflow-y: auto;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  white-space: pre-wrap;
 }
 
 .secret {
-  font-family: var(--mono);
-  font-size: 15px;
-  letter-spacing: .04em;
-  background: var(--surface-2);
-  border: 1px dashed var(--line);
+  padding: 14px 16px;
   border-radius: var(--r-sm);
-  padding: 12px 14px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 17px;
+  letter-spacing: 0.02em;
   word-break: break-all;
   user-select: all;
 }
 
-/* The two forms on Settings, side by side where there is room. */
-.settings-forms {
+/* ---------- choosing a plan ---------- */
+
+.plan-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 420px));
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
 }
 
-/* Row actions on a table: small, and never wrapping under each other. */
-.row-actions { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: nowrap; }
-
-/* ---- Plan picker --------------------------------------------------- */
-.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 .plan-card {
-  display: grid; gap: 4px; text-align: left; padding: 12px 14px;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--surface, transparent);
-  color: inherit; font: inherit; cursor: pointer;
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
 }
-.plan-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.plan-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
-.plan-price { font-size: 15px; font-variant-numeric: tabular-nums; }
 
-/* Account workspace */
-.accounts-tabs { padding: 6px 22px 0; border-bottom: 1px solid var(--line); }
-.accounts-tabs .seg { padding: 0; gap: 22px; background: transparent; border-radius: 0; }
-.accounts-tabs .seg button { padding: 17px 1px 15px; border-radius: 0; border-bottom: 2px solid transparent; font-size: 12px; }
-.accounts-tabs .seg button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); background: transparent; box-shadow: none; }
-.accounts-toolbar { display: flex; align-items: center; gap: 12px; padding: 20px 22px; flex-wrap: wrap; }
-.accounts-search { position: relative; flex: 0 1 300px; color: var(--ink-3); }
-.accounts-search > .icon { position: absolute; left: 12px; top: 11px; }
-.accounts-search .input { padding-left: 38px; background: var(--surface-2); }
-.accounts-toolbar .select { max-width: 250px; }
-.accounts-card .data { min-width: 900px; }
-.account-name { border: 0; background: none; text-align: left; padding: 0; color: var(--ink); cursor: pointer; font-size: 12px; font-weight: 600; }
-.account-name:hover { color: var(--accent); }
-.accounts-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 17px 22px; font-size: 11px; color: var(--ink-3); border-top: 1px solid var(--line); }
-.accounts-footer > span:last-child { display: flex; align-items: center; gap: 7px; }
-.meter-track { height: 4px; margin-top: 3px; }
-.fact { padding: 16px 18px; background: var(--surface); border-radius: 9px; }
-.fact-label { font-size: 10px; letter-spacing: .04em; font-weight: 550; }
-.fact-value { margin-top: 4px; font-size: 14px; }
-.admin-row { padding: 14px 0; }
-.notes-log { padding: 14px; }
-.plan-card { padding: 17px; border-radius: 9px; gap: 8px; }
-.plan-card.is-selected { box-shadow: 0 0 0 1px var(--accent); }
-@media (max-width: 600px) {
-  .accounts-toolbar { padding: 16px; gap: 10px; }
-  .accounts-search { flex-basis: 100%; }
-  .accounts-search > .icon { top: 13px; }
-  .accounts-toolbar > .grow { display: none; }
-  .accounts-toolbar .select { flex: 1; max-width: none; min-width: 0; }
-  .accounts-tabs { padding: 0 16px; }
-  .accounts-tabs .seg { gap: 20px; }
-  .accounts-footer { padding: 16px; }
-  .accounts-footer > span:last-child { display: none; }
-  .drawer-grid { grid-template-columns: minmax(0, 1fr); }
+.plan-card:hover {
+  border-color: var(--ink-3);
+}
+
+.plan-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.plan-price {
+  font-size: 24px;
+  font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 760px) {
+  .accounts-search {
+    flex-basis: 100%;
+  }
+
+  .accounts-toolbar > .grow {
+    display: none;
+  }
+
+  .accounts-toolbar .select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .accounts-footer > span:last-child {
+    display: none;
+  }
 }

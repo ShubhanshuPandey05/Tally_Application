@@ -15,18 +15,18 @@
 
 export const PUBLISHED = {
   connector: {
-    version: '0.11.0',
-    file: 'BizectorConnector-Setup-0.11.0.exe',
-    url: '/downloads/BizectorConnector-Setup-0.11.0.exe',
-    size_bytes: 49521121,
-    sha256: '45a1bc16af4a48f8aa7576de4f96c60816f214438e4c19fa68d1184ac428ee3f',
+    version: '0.12.0',
+    file: 'BizectorConnector-Setup-0.12.0.exe',
+    url: '/downloads/BizectorConnector-Setup-0.12.0.exe',
+    size_bytes: 49458810,
+    sha256: '64a459d80adbbd567a5c4459b38552ae6be7d7a47d24f4cd57f55403ca8bc5ae',
   },
   android: {
-    version: '0.14.0',
-    file: 'Bizector-0.14.0.apk',
-    url: '/downloads/Bizector-0.14.0.apk',
-    size_bytes: 38437504,
-    sha256: 'f9c8c252739ff79c4faba71a68653d8bbd57d1dbf430f6020f495048a56ee761',
+    version: '0.15.0',
+    file: 'Bizector-0.15.0.apk',
+    url: '/downloads/Bizector-0.15.0.apk',
+    size_bytes: 39246384,
+    sha256: '24c2c3c42983fcedacca899ed2efa17b367e2f28630adb8b4da3e256ec075803',
   },
 };
 
@@ -34,20 +34,20 @@ export const PUBLISHED = {
 export const SETUP_STEPS = [
   {
     n: '1',
-    title: 'Turn on Tally’s gateway',
+    title: 'Let Tally answer',
     body:
-      'In TallyPrime: F1 → Settings → Connectivity → Client/Server configuration. Set “TallyPrime acts as” to Both, port 9000. Once, on the PC where Tally runs.',
+      'In TallyPrime: F1, Settings, Connectivity, Client/Server configuration. Set “TallyPrime acts as” to Both, on port 9000.',
   },
   {
     n: '2',
-    title: 'Install the connector',
+    title: 'Install the connector and sign in',
     body:
-      'Run the installer on that same PC. It asks for nothing — no admin rights, no keys to type — and starts again at every logon.',
+      'On that same PC, with the email you registered in the app. Away from the PC? Scan the code its window shows, from anywhere.',
   },
   {
     n: '3',
-    title: 'Scan the code it shows',
+    title: 'Choose your companies',
     body:
-      'The connector opens a window with a code in it. In the app: Tally PCs → Add a PC → point the camera at it. Then link the companies you want to see; the first sync pulls history in chunks so your Tally stays usable while it runs.',
+      'Any company open in Tally. History is read in small slices with pauses between them, so billing carries on while it fills in.',
   },
 ];

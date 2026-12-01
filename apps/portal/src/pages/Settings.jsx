@@ -10,16 +10,15 @@ export default function Settings({ me, onUpdated }) {
     <>
       <div className="page-head">
         <h1>Settings</h1>
-        <p className="muted">Manage your profile, security, and workspace preferences.</p>
-      </div>
+              </div>
 
       <section className="card card-pad row" style={{ gap: 14 }}>
-        <span className="avatar" style={{ width: 44, height: 44, fontSize: 15 }}>
+        <span className="avatar">
           {initials(me.full_name, me.email)}
         </span>
         <div className="stack grow">
-          <strong style={{ fontSize: 15 }}>{me.full_name || me.email}</strong>
-          <span className="muted" style={{ fontSize: 13 }}>{me.email}</span>
+          <strong>{me.full_name || me.email}</strong>
+          <span className="muted">{me.email}</span>
         </div>
         <Pill tone={me.role === 'owner' ? 'accent' : 'off'}>
           {me.role === 'owner' ? 'Owner' : 'Partner'}
@@ -105,7 +104,7 @@ function ChangeName({ me, onDone }) {
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <span className="hint">Shown in the sidebar and on the Partners list.</span>
+        <span className="hint">Shown beside your decisions and on the Partners list.</span>
       </label>
       <label className="field">
         <span className="label">Email</span>

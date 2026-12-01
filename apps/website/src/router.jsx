@@ -32,16 +32,21 @@ export function useRoute() {
 
 export function navigate(to) {
   const [pathname, hash = ''] = to.split('#');
+  // Within a page a jump glides, so the reader keeps their bearings. To another
+  // page it does not: gliding would scroll the new page past them from wherever
+  // the old one happened to be.
+  const behavior = (pathname || '/') === currentPath() ? 'smooth' : 'instant';
+
   window.history.pushState({}, '', to);
   window.dispatchEvent(new Event('tf:navigate'));
 
   if (hash) {
     // Let the new page paint before hunting for the anchor.
     requestAnimationFrame(() => {
-      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById(hash)?.scrollIntoView({ behavior });
     });
-  } else if (pathname !== window.location.pathname || !hash) {
-    window.scrollTo({ top: 0 });
+  } else {
+    window.scrollTo({ top: 0, behavior });
   }
 }
 

@@ -1,35 +1,48 @@
 .usage-body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  transition: opacity .15s;
+  gap: 34px;
+  transition: opacity 0.15s;
 }
-.usage-body.is-stale { opacity: .55; }
 
-.usage-card-head { margin-bottom: 22px; }
-.usage-sub { font-size: 12.5px; }
+.usage-body.is-stale {
+  opacity: 0.55;
+}
+
+.usage-card-head {
+  margin-bottom: 26px;
+}
 
 .usage-note {
-  margin: -4px 0 0;
-  font-size: 12.5px;
+  margin: -14px var(--in) 0;
   color: var(--ink-3);
 }
 
-/* Most-active table and the versions card side by side where there is room
+/* Most-active table and the versions list side by side where there is room
    for both; stacked below that, because a squeezed table is worse than a
    longer page. */
 .usage-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr);
+  gap: 36px;
   align-items: start;
 }
-@media (max-width: 1100px) {
-  .usage-split { grid-template-columns: minmax(0, 1fr); }
+
+.usage-versions {
+  padding-bottom: 8px;
+}
+
+@media (max-width: 1180px) {
+  .usage-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .usage-account {
   font-weight: 600;
   text-decoration: none;
 }
-.usage-account:hover { color: var(--accent); }
+
+.usage-account:hover {
+  color: var(--accent-text);
+}

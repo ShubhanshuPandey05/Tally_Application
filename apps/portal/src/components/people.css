@@ -3,66 +3,90 @@
   flex-direction: column;
   gap: 14px;
 }
-.people-usage .is-stale { opacity: .55; transition: opacity .15s; }
-.people-usage .seg button { padding: 3px 9px; font-size: 12px; }
+
+.people-usage .is-stale {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.people-usage .seg {
+  gap: 18px;
+}
+
+.people-usage .seg button {
+  padding: 3px 0 2px;
+  font-size: 16px;
+}
 
 .people {
   list-style: none;
-  margin: 16px 0 0;
+  margin: 18px 0 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  border-top: 1px solid var(--rule);
 }
 
 .person {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  padding: 12px 14px;
-  background: var(--surface);
+  padding: 16px 0 14px;
+  border-bottom: 1px solid var(--line);
 }
+
 /* Somebody who has not opened the app in the whole window is the finding on
    this screen -- but not an alarm, so it is quieter rather than coloured. */
-.person.is-quiet { background: var(--surface-2); }
+.person.is-quiet .person-head strong,
+.person.is-quiet .person-facts dd {
+  color: var(--ink-3);
+}
 
-.person-head { display: flex; align-items: center; gap: 12px; }
-.person-sub { font-size: 12px; }
+.person-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person-sub {
+  font-size: 15px;
+}
 
 .person-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
   gap: 8px 14px;
   margin: 12px 0 0;
 }
+
 .person-facts dt {
-  font-size: 11px;
+  font-size: 15px;
   color: var(--ink-3);
-  font-weight: 600;
-}
-.person-facts dd {
-  margin: 1px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
-.person-devices { margin-top: 8px; }
-.person-devices .btn { padding-left: 4px; }
-.person-devices-none { margin: 10px 0 0; font-size: 12px; }
+.person-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.person-devices {
+  margin-top: 8px;
+}
+
+.person-devices .btn {
+  padding-left: 0;
+}
+
+.person-devices-none {
+  margin: 10px 0 0;
+  font-size: 15px;
+}
 
 .devices {
   list-style: none;
   margin: 6px 0 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12.5px;
+  font-size: 15px;
 }
+
 .devices li {
   display: flex;
-  gap: 10px;
-  padding: 6px 10px;
-  background: var(--surface-2);
-  border-radius: var(--r-sm);
+  gap: 12px;
+  padding: 8px 0 6px;
+  border-top: 1px solid var(--line);
 }

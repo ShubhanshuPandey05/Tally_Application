@@ -1,69 +1,51 @@
-.faq-list {
-  margin-top: 32px;
-  border-radius: var(--radius);
-  background: var(--card);
-  overflow: hidden;
+.faq {
+  padding: clamp(80px, 10vw, 148px) 0;
 }
 
-.faq-item + .faq-item {
-  border-top: 1px solid var(--line);
-}
-
-.faq-item > button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 18px 20px;
-  background: none;
-  border: 0;
-  text-align: left;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.faq-item > button i {
-  flex: none;
+.faq-grid {
   display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--pill);
-  background: var(--surface);
-  position: relative;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 40px clamp(32px, 6vw, 96px);
+  align-items: start;
 }
 
-.faq-item > button i::before,
-.faq-item > button i::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  height: 1.8px;
-  border-radius: 2px;
-  background: var(--ink-2);
+.faq-head h2 {
+  font-size: clamp(34px, 3.9vw, 56px);
 }
 
-.faq-item > button i::after {
-  transform: rotate(90deg);
-  transition: transform 0.18s ease;
-}
-
-.faq-item.is-open > button i::after {
-  transform: rotate(0deg);
-}
-
-.faq-answer {
-  padding: 0 20px 20px;
-  max-width: 68ch;
-  color: var(--muted);
-  font-size: 15.5px;
-}
-
-.faq-foot {
+.faq-head p {
   margin-top: 22px;
-  font-size: 14.5px;
-  color: var(--muted);
+  color: var(--ink-2);
+}
+
+.faq dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px clamp(28px, 4vw, 64px);
+}
+
+.faq dt {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.26;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.faq dd {
+  margin-top: 9px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 1000px) {
+  .faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .faq dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
 }

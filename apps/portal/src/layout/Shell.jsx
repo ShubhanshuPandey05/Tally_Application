@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
-import { initials } from '../format.js';
+import Logo from '../components/Logo.jsx';
+import Palette from './Palette.jsx';
 import './shell.css';
 
 const SECTIONS = [
-  { label: 'Workspace', items: [
-    { to: '/', icon: 'overview', label: 'Overview', end: true },
-    { to: '/accounts', icon: 'accounts', label: 'Accounts' },
-    { to: '/sales', icon: 'sales', label: 'Sales' },
-    { to: '/usage', icon: 'usage', label: 'Usage analytics' },
-    { to: '/partners', icon: 'partners', label: 'Partners', owner: true },
-  ] },
-  { label: 'Support & monitoring', items: [
-    { to: '/logs/backend', icon: 'server', label: 'Server logs', owner: true },
-    { to: '/logs/connector', icon: 'connector', label: 'Connector logs' },
-    { to: '/activity', icon: 'activity', label: 'Activity' },
-  ] },
+  [
+    { to: '/', label: 'Overview', end: true },
+    { to: '/accounts', label: 'Accounts' },
+    { to: '/sales', label: 'Sales' },
+    { to: '/usage', label: 'Usage analytics' },
+    { to: '/partners', label: 'Partners', owner: true },
+  ],
+  [
+    { to: '/logs/connector', label: 'Connector logs' },
+    { to: '/logs/backend', label: 'Server logs', owner: true },
+    { to: '/activity', label: 'Activity' },
+  ],
 ];
 const SKINS = ['light', 'dim', 'dark'];
 const LABELS = { light: 'Light', dim: 'Dim', dark: 'Dark' };
@@ -25,56 +26,73 @@ function readSkin() {
   try {
     const stored = localStorage.getItem('bizector.portal.theme');
     return SKINS.includes(stored) ? stored : 'light';
-  } catch { return 'light'; }
+  } catch {
+    return 'light';
+  }
 }
 
-function ThemeToggle() {
+function Skins() {
   const [skin, setSkin] = useState(readSkin);
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', skin);
-    try { localStorage.setItem('bizector.portal.theme', skin); } catch { /* Tab only. */ }
+    try {
+      localStorage.setItem('bizector.portal.theme', skin);
+    } catch {
+      /* Private window: the choice lasts as long as the tab. */
+    }
   }, [skin]);
-  const next = SKINS[(SKINS.indexOf(skin) + 1) % SKINS.length];
   return (
-    <button type="button" className="btn btn-ghost theme-toggle"
-      title={`Switch to ${LABELS[next]} theme`} aria-label={`Theme: ${LABELS[skin]}`}
-      onClick={() => setSkin(next)}>
-      <Icon name={skin === 'light' ? 'sun' : 'moon'} /><span>{LABELS[skin]} mode</span>
-    </button>
+    <div className="skins" role="group" aria-label="Theme">
+      {SKINS.map((name) => (
+        <button key={name} type="button" aria-pressed={name === skin} onClick={() => setSkin(name)}>
+          {LABELS[name]}
+        </button>
+      ))}
+    </div>
   );
 }
 
 export default function Shell({ me, pending, onSignOut, children }) {
   const owner = me.role === 'owner';
   const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const searchRef = useRef(null);
+  const [finding, setFinding] = useState(false);
   const sidebarRef = useRef(null);
   const location = useLocation();
-  const navigate = useNavigate();
-  const current = SECTIONS.flatMap((group) => group.items).find((item) => item.to === location.pathname);
-  const title = current?.label || 'Settings';
+  const pages = SECTIONS.flat().filter((item) => !item.owner || owner);
+  const title = pages.find((item) => item.to === location.pathname)?.label || 'Settings';
 
-  useEffect(() => { setOpen(false); }, [location.pathname, location.search]);
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname, location.search]);
+
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 881px)');
-    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
     desktop.addEventListener('change', closeOnDesktop);
     return () => desktop.removeEventListener('change', closeOnDesktop);
   }, []);
-  useEffect(() => { document.title = `${title} · Bizector`; }, [title]);
+
+  useEffect(() => {
+    document.title = `${title} · Bizector`;
+  }, [title]);
+
   useEffect(() => {
     function shortcut(event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        searchRef.current?.focus();
+        // Not over a dialog: an account half-edited underneath would lose its
+        // place in the tab order and, on navigation, its unsaved changes.
+        if (!document.querySelector('.modal')) setFinding(true);
       }
     }
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     const previous = document.activeElement;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -82,11 +100,19 @@ export default function Shell({ me, pending, onSignOut, children }) {
     function onKey(event) {
       if (event.key === 'Escape') setOpen(false);
       if (event.key !== 'Tab') return;
-      const nodes = [...sidebarRef.current.querySelectorAll('a, button')].filter((node) => node.getClientRects().length);
+      const nodes = [...sidebarRef.current.querySelectorAll('a, button')].filter(
+        (node) => node.getClientRects().length,
+      );
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      }
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     }
     window.addEventListener('keydown', onKey);
     return () => {
@@ -96,70 +122,106 @@ export default function Shell({ me, pending, onSignOut, children }) {
     };
   }, [open]);
 
-  function findAccount(event) {
-    event.preventDefault();
-    navigate(`/accounts${search.trim() ? `?q=${encodeURIComponent(search.trim())}` : ''}`);
-    setSearch('');
-    searchRef.current?.blur();
-  }
+  const find = () => {
+    setOpen(false);
+    setFinding(true);
+  };
 
   return (
     <div className={`shell${open ? ' is-open' : ''}`}>
-      <a href="#main-content" className="skip-link">Skip to content</a>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
       <aside className="sidebar" ref={sidebarRef} id="main-navigation" aria-label="Main navigation">
-        <Link to="/" className="brand" aria-label="Bizector home">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="brand-mark" width="36" height="36" />
-          <strong>Bizector<span>PARTNER DESK</span></strong>
+        <Link to="/" className="brand" aria-label="Bizector Partner Desk, overview">
+          <Logo height={25} />
+          <span>Partner Desk</span>
         </Link>
-        <div className="workspace-label">
-          <span className="workspace-icon"><Icon name="building" size={19} /></span>
-          <div className="stack grow"><strong>{owner ? 'Admin workspace' : 'Partner workspace'}</strong><span>{owner ? 'Platform management' : 'Your account portfolio'}</span></div>
-          <Icon name="partners" size={16} />
-        </div>
-        <nav className="nav" aria-label="Workspace">
-          {SECTIONS.map((section) => (
-            <div className="nav-section" key={section.label}>
-              <span className="nav-group">{section.label}</span>
-              {section.items.filter((item) => !item.owner || owner).map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.end}
-                  className={({ isActive }) => `nav-item${isActive ? ' is-active' : ''}`}>
-                  <Icon name={item.icon} /><span className="grow">{item.label}</span>
-                  {item.to === '/accounts' && pending > 0 ? <span className="nav-badge">{pending}</span> : null}
-                </NavLink>
-              ))}
+
+        <button type="button" className="find" onClick={find}>
+          <Icon name="search" size={17} />
+          Find an account
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <nav className="nav" aria-label="Desk">
+          {SECTIONS.map((items) => (
+            <div className="nav-section" key={items[0].to}>
+              {items
+                .filter((item) => !item.owner || owner)
+                .map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) => `nav-item${isActive ? ' is-active' : ''}`}
+                  >
+                    <span className="grow">{item.label}</span>
+                    {item.to === '/accounts' && pending > 0 ? (
+                      <span className="nav-badge" title={`${pending} waiting for a decision`}>
+                        {pending}
+                      </span>
+                    ) : null}
+                  </NavLink>
+                ))}
             </div>
           ))}
         </nav>
+
         <div className="side-bottom">
-          <NavLink to="/settings" className={({ isActive }) => `nav-item${isActive ? ' is-active' : ''}`}>
-            <Icon name="settings" /><span>Settings</span>
+          <NavLink
+            to="/settings"
+            className={({ isActive }) => `nav-item${isActive ? ' is-active' : ''}`}
+          >
+            Settings
           </NavLink>
-          <ThemeToggle />
+          <Skins />
         </div>
+
         <div className="side-foot">
           <Link to="/settings" className="profile-link">
-            <span className="avatar">{initials(me.full_name, me.email)}</span>
-            <span className="stack grow"><strong className="truncate">{me.full_name || me.email}</strong><span className="dim">{owner ? 'Platform owner' : 'Partner'}</span></span>
+            <strong>{me.full_name || me.email}</strong>
+            <span>{owner ? 'Owner' : 'Partner'}</span>
           </Link>
-          <button type="button" className="btn btn-ghost icon-button" onClick={onSignOut} aria-label="Sign out" title="Sign out"><Icon name="logout" /></button>
+          <button type="button" className="side-out" onClick={onSignOut}>
+            Sign out
+          </button>
         </div>
       </aside>
-      <button type="button" className="drawer-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />
+
+      <button
+        type="button"
+        className="drawer-scrim"
+        aria-label="Close menu"
+        onClick={() => setOpen(false)}
+      />
+
       <div className="main" inert={open ? '' : undefined}>
         <header className="topbar">
-          <button type="button" className="btn btn-ghost icon-button menu-button" aria-label="Menu" aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(true)}><Icon name="menu" /></button>
-          <div className="breadcrumb"><span>Workspace</span><Icon name="chevron" size={13} /><strong>{title}</strong></div>
-          <form className="global-search" onSubmit={findAccount} role="search">
-            <Icon name="search" size={17} />
-            <input ref={searchRef} aria-label="Search accounts" placeholder="Search accounts…" value={search} onChange={(event) => setSearch(event.target.value)} />
-            <kbd>Ctrl K</kbd>
-          </form>
-          {pending > 0 ? <Link to="/accounts?status=pending" className="topbar-alert" title="Review pending accounts"><Icon name="clock" size={16} /><span>{pending} pending</span></Link> : null}
-          <Link to="/settings" className="avatar topbar-avatar" aria-label="Your settings">{initials(me.full_name, me.email)}</Link>
+          <Link to="/" className="brand" aria-label="Bizector Partner Desk, overview">
+            <Logo height={23} />
+          </Link>
+          <button type="button" className="topbar-btn" aria-label="Find an account" onClick={find}>
+            <Icon name="search" size={20} />
+          </button>
+          <button
+            type="button"
+            className="topbar-btn"
+            aria-expanded={open}
+            aria-controls="main-navigation"
+            onClick={() => setOpen(true)}
+          >
+            Menu
+            {pending > 0 ? <span className="nav-badge">{pending}</span> : null}
+          </button>
         </header>
-        <main className="content" id="main-content" tabIndex={-1}>{children}</main>
-        <footer className="app-footer"><span>Bizector <span className="footer-dot">·</span> Partner Desk</span><span>Your workspace. A clearer picture.</span></footer>
+        <main className="content" id="main-content" tabIndex={-1}>
+          {children}
+        </main>
       </div>
+
+      {finding ? <Palette pages={pages} onClose={() => setFinding(false)} /> : null}
     </div>
   );
 }

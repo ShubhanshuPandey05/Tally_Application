@@ -1,0 +1,94 @@
+.phone {
+  --pw: 300px;
+  position: relative;
+  width: var(--pw);
+  padding: calc(var(--pw) * 0.026);
+  border-radius: calc(var(--pw) * 0.158);
+  background: #05070f;
+  box-shadow:
+    inset 0 0 0 calc(var(--pw) * 0.005) #39415f,
+    inset 0 0 0 calc(var(--pw) * 0.012) #0b0f1d,
+    0 calc(var(--pw) * 0.1) calc(var(--pw) * 0.22) calc(var(--pw) * -0.04) rgb(3 6 20 / 0.62);
+}
+
+.phone-glass {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--pw) * 0.133);
+  background: #fff;
+}
+
+.phone-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--pw) * 0.1);
+  padding: calc(var(--pw) * 0.02) calc(var(--pw) * 0.085) 0;
+  font-size: calc(var(--pw) * 0.043);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #101114;
+}
+
+.phone-bar.is-dark {
+  background: #08090b;
+  color: #fff;
+}
+
+.phone-bar svg {
+  height: calc(var(--pw) * 0.032);
+}
+
+.phone-view {
+  position: relative;
+  aspect-ratio: 780 / 1520;
+  overflow: hidden;
+  background: #fff;
+}
+
+.phone-view img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transform: translateY(1.2%);
+  transition: opacity 0.45s ease, transform 0.7s var(--ease);
+}
+
+.phone-view img.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* The highlighter, on glass. It multiplies, so the figure under it stays the
+   app's own ink instead of being painted over. */
+.phone-mark {
+  position: absolute;
+  background: var(--sun);
+  mix-blend-mode: multiply;
+  border-radius: 0.2em 0.5em 0.3em 0.4em / 0.5em 0.3em 0.5em 0.3em;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.25s ease;
+}
+
+.phone-mark.is-ring {
+  mix-blend-mode: normal;
+  background: none;
+  border: calc(var(--pw) * 0.009) solid var(--sun);
+  border-radius: calc(var(--pw) * 0.03);
+  clip-path: inset(0 100% 0 0);
+  transform: none;
+  transition: clip-path 0.25s ease;
+}
+
+.phone-mark.is-on {
+  transform: scaleX(1);
+  transition: transform 0.6s 0.75s var(--ease);
+}
+
+.phone-mark.is-ring.is-on {
+  clip-path: inset(0);
+  transition: clip-path 0.6s 0.75s var(--ease);
+}

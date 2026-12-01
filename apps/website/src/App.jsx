@@ -22,12 +22,15 @@ export default function App() {
   useEffect(() => {
     document.title =
       route === '/docs'
-        ? 'Setup guide — Bizector'
-        : 'Bizector — your TallyPrime numbers, on your phone';
+        ? 'Setup guide, Bizector'
+        : 'Bizector: your TallyPrime, on your phone';
   }, [route]);
 
   return (
     <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <Nav />
       {route === '/docs' ? <Docs /> : <Home />}
       <Footer />

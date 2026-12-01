@@ -57,7 +57,7 @@ export function LevelPill({ level }) {
   // signal, and the only levels worth spotting in a scroll are the top two.
   if (tone === 'plain') return <span className="dim mono">{level}</span>;
   return (
-    <span className={`pill pill-${tone} pill-plain mono`} style={{ fontSize: 11 }}>
+    <span className={`pill pill-${tone} pill-plain mono`}>
       {level}
     </span>
   );
@@ -120,7 +120,7 @@ export function Segmented({ options, value, onChange, ariaLabel }) {
 
 /* ---- Modal ------------------------------------------------------- */
 
-export function Modal({ title, subtitle, onClose, children, footer, wide = false }) {
+export function Modal({ title, subtitle, onClose, children, footer, wide = false, side = false }) {
   const dialog = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -151,7 +151,7 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
 
   return (
     <div
-      className="scrim"
+      className={`scrim${side ? ' scrim-side' : ''}`}
       onMouseDown={(event) => {
         // mousedown on the scrim itself, not a click: a drag that starts inside
         // the dialog and ends outside it is a text selection, and closing the
@@ -160,7 +160,7 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
       }}
     >
       <div
-        className="modal"
+        className={`modal${side ? ' modal-side' : ''}`}
         ref={dialog}
         tabIndex={-1}
         role="dialog"

@@ -1,60 +1,53 @@
 /*
- * Design tokens and primitives.
+ * The bill book.
  *
- * White page, soft grey for anything that is a container rather than content,
- * near-black for the one card per screen that has to be looked at first, and a
- * single blue for action. Structure comes from radius and from the grey, not
- * from borders everywhere and not from colour.
+ * Every shop that uses Tally has also used a multi-copy bill book: a deep blue
+ * carbon, a yellow duplicate, and the mark a pen leaves through both. Those
+ * are the product's own logo colours, and the product is the same arrangement:
+ * Tally keeps the original, the phone carries the copy. So the palette is
+ * carbon, paper and a highlighter, and nothing else is colourful.
  *
- * The same tokens exist in the Flutter app (apps/mobile/lib/src/app/theme.dart).
- * If a value changes here it changes there: a customer moves between the site
- * and the app in the same afternoon, and two nearly-identical blues read as a
- * mistake rather than as a family.
+ *   carbon  the ground behind the paper. Opening, connection, footer.
+ *   paper   the duplicate. Only ever an actual sheet, never a background tint.
+ *   sun     the highlighter. It marks the thing being answered, and the one
+ *           action on a carbon ground. Nothing else is yellow.
+ *   blue    the app's action colour, on white.
  */
 
 :root {
-  /* Ground */
-  --page: #ffffff;
-  /* Containers: segmented tracks, icon tiles, progress rails, quiet sections. */
-  --surface: #f4f5f7;
-  --surface-2: #eceef2;
-  --card: #ffffff;
-  /* The one dark card. Used sparingly -- it is how a screen says "start here". */
-  --ink-card: #15171c;
+  --carbon: #0c1433;
+  --carbon-2: #141e49;
+  --carbon-3: #24306a;
+  --on-carbon: #ffffff;
+  --on-carbon-2: #b9c1e2;
+  --on-carbon-3: #8791bd;
+  --carbon-line: rgb(185 193 226 / 0.2);
 
-  /* Ink */
-  --ink: #101114;
-  --ink-2: #3b3d45;
-  --muted: #6b6e78;
-  --faint: #9aa0ab;
+  --paper: #fff3d4;
+  --paper-bar: #ffe9b8;
+  --print: #22318f;
+  --print-2: #5560a8;
 
-  /* Lines. Thin and cool; most separation is done with the grey instead. */
-  --line: #e8e9ed;
-  --line-strong: #d9dbe1;
+  --sun: #fec131;
+  --butter: #ffe3a0;
 
-  /* Action */
-  --accent: #2d5bff;
-  --accent-ink: #1e3fcc;
-  --accent-soft: #eaefff;
+  --white: #ffffff;
+  --mist: #f3f4f8;
+  --ink: #0e1430;
+  --ink-2: #434a68;
+  --ink-3: #666d8b;
+  --line: #dfe2ec;
+  --line-2: #c5cada;
 
-  /* Status. Small pips and figures only. */
-  --ok: #12805c;
-  --warn: #b8720a;
-  --bad: #c4314b;
+  --blue: #2d5bff;
+  --blue-ink: #1f45d6;
 
-  /* Category tints for icon tiles. */
-  --tile-blue: #2d5bff;
-  --tile-green: #17a06b;
-  --tile-amber: #e08a15;
-  --tile-violet: #7c4dff;
-  --tile-rose: #e0447a;
+  --display: 'Anek Latin', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Geometry */
-  --radius: 20px;
-  --radius-sm: 12px;
-  --radius-xs: 10px;
-  --pill: 999px;
-  --shell: 1080px;
+  --gutter: clamp(20px, 4.4vw, 72px);
+  --shell: 1440px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: light;
 }
@@ -67,33 +60,68 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: 84px;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--white);
   color: var(--ink);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  letter-spacing: -0.005em;
+  font-family: var(--display);
+  font-size: 18px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
 h2,
 h3,
-h4 {
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
   margin: 0;
-  font-weight: 700;
-  line-height: 1.12;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+/* Wide for the headings, so a heading and a row of figures are never mistaken
+   for each other even though they are the same family. */
+h1,
+h2 {
+  font-stretch: 112%;
+  line-height: 1.02;
   letter-spacing: -0.028em;
 }
 
+h2 {
+  font-size: clamp(34px, 4.4vw, 64px);
+}
+
+h3 {
+  font-size: 21px;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+}
+
 p {
-  margin: 0;
+  text-wrap: pretty;
 }
 
 a {
@@ -106,259 +134,161 @@ button {
   cursor: pointer;
 }
 
-::selection {
-  background: var(--accent-soft);
+img {
+  display: block;
+  max-width: 100%;
 }
 
-/* Figures line up in a column, the same rule the app follows. Not a monospace
-   face -- tabular Inter keeps the numbers in the voice of the rest of the page,
-   and a column of amounts still aligns. */
+::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.on-carbon :focus-visible {
+  outline-color: var(--sun);
+}
+
+@media (pointer: fine) {
+  html {
+    scrollbar-color: #a7aecb transparent;
+  }
+}
+
+.shell {
+  width: min(100%, calc(var(--shell) + 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
 .num {
   font-variant-numeric: tabular-nums;
 }
 
-/* Filenames, checksums and commands. Monospace here is information, not style:
-   it says "this is a literal string you may have to compare". */
 .code {
-  font-family: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
-  font-size: 0.86em;
+  font-family: var(--mono);
+  font-size: 0.82em;
   overflow-wrap: anywhere;
 }
 
-/* ---------- layout ---------- */
-
-.shell {
-  width: min(100% - 40px, var(--shell));
-  margin-inline: auto;
+.on-carbon {
+  background: var(--carbon);
+  color: var(--on-carbon);
 }
 
-.shell-narrow {
-  width: min(100% - 40px, 780px);
-  margin-inline: auto;
+.lead {
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.46;
+  color: var(--ink-2);
+  max-width: 34em;
 }
 
-section {
-  padding: clamp(56px, 8vw, 100px) 0;
+.on-carbon .lead {
+  color: var(--on-carbon-2);
 }
 
-/* A section that is a resting place rather than a wall of text: soft grey,
-   full-bleed, no border. */
-.band {
-  background: var(--surface);
+.link {
+  color: var(--blue-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgb(45 91 255 / 0.4);
+  transition: text-decoration-color 0.2s;
 }
 
-/* ---------- section headings ---------- */
-
-.label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: var(--pill);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  margin-bottom: 20px;
+.link:hover {
+  text-decoration-color: currentColor;
 }
 
-.band .label {
-  background: var(--card);
+.on-carbon .link {
+  color: var(--butter);
+  text-decoration-color: rgb(255 227 160 / 0.4);
 }
 
-.head h2 {
-  font-size: clamp(28px, 3.6vw, 42px);
-  max-width: 20ch;
-}
-
-.head p {
-  color: var(--muted);
-  margin-top: 14px;
-  max-width: 58ch;
-  font-size: 17px;
-}
-
-/* ---------- buttons ---------- */
+/* ---------- actions ---------- */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 22px;
-  border-radius: var(--pill);
-  border: 1px solid transparent;
-  font-size: 15px;
+  gap: 12px;
+  min-height: 54px;
+  padding: 2px 24px 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
   font-weight: 600;
+  letter-spacing: -0.005em;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background 0.2s, transform 0.2s var(--ease);
 }
 
-.btn-primary {
-  background: var(--ink);
-  color: #fff;
+.btn:hover {
+  background: #222b57;
 }
 
-.btn-primary:hover {
-  background: #000;
+.btn:active {
+  transform: translateY(1px);
 }
 
-.btn-accent {
-  background: var(--accent);
-  color: #fff;
-}
-
-.btn-accent:hover {
-  background: var(--accent-ink);
-}
-
-.btn-ghost {
-  background: var(--surface);
+.btn-sun {
+  background: var(--sun);
   color: var(--ink);
 }
 
-.btn-ghost:hover {
-  background: var(--surface-2);
+.btn-sun:hover {
+  background: #ffd05f;
 }
 
-.card .btn-ghost,
-.band .btn-ghost {
-  background: var(--surface);
-  border-color: var(--line);
-}
-
-.btn[aria-disabled='true'] {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--faint);
-  cursor: default;
-  pointer-events: none;
-}
-
-.btn-sm {
-  height: 38px;
-  padding: 0 16px;
-  font-size: 14px;
-}
-
-/* ---------- links in prose ---------- */
-
-.link {
-  color: var(--accent-ink);
+.btn small {
+  font-size: 15px;
   font-weight: 500;
-  text-decoration: none;
-  border-bottom: 1px solid var(--accent-soft);
+  opacity: 0.72;
 }
 
-.link:hover {
-  border-bottom-color: var(--accent);
-}
-
-/* ---------- surfaces ---------- */
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.band .card {
-  border-color: transparent;
-}
-
-/* The rounded-square icon tile the whole design leans on. Colour goes here and
-   almost nowhere else, which is what keeps a page with six categories on it
-   from looking like a paint chart. */
-.tile {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: var(--radius-xs);
-  background: var(--tile-blue);
-  color: #fff;
-}
-
-.tile svg {
-  width: 19px;
-  height: 19px;
-}
-
-.tile-green {
-  background: var(--tile-green);
-}
-.tile-amber {
-  background: var(--tile-amber);
-}
-.tile-violet {
-  background: var(--tile-violet);
-}
-.tile-rose {
-  background: var(--tile-rose);
-}
-.tile-ink {
-  background: var(--ink);
-}
-.tile-quiet {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.chip {
+/* A quiet second action: a line under words, not a second box. */
+.act {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 30px;
-  padding: 0 13px;
-  border-radius: var(--pill);
-  background: var(--surface);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.chip-accent {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  min-height: 44px;
   font-weight: 600;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.82em) / 100% 1.5px no-repeat;
+  transition: background-size 0.35s var(--ease);
 }
 
-/* ---------- utilities ---------- */
-
-.meta {
-  color: var(--muted);
-  font-size: 13.5px;
+.act:hover {
+  background-size: 30% 1.5px;
 }
 
-/*
- * A grid or flex child defaults to `min-width: auto`, so it refuses to shrink
- * below the widest thing inside it. One `white-space: pre` code block then
- * widens its column, its grid, and the whole document, and every section on the
- * page scrolls sideways on a phone.
- */
-.hero-grid > *,
-.feat-grid > *,
-.sec-grid > *,
-.dl-grid > *,
-.access-grid > *,
-.docs-layout > *,
-.flow > *,
-.dl-card > *,
-.steps > * {
-  min-width: 0;
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--sun);
+  color: var(--ink);
+  border-radius: 6px;
+  transform: translateY(-160%);
 }
 
-img,
-svg,
-pre,
-table {
-  max-width: 100%;
+.skip:focus {
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  body {
+    font-size: 17px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -369,7 +299,7 @@ table {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

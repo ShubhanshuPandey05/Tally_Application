@@ -1,4 +1,3 @@
-import Icon from './Icon.jsx';
 import './security.css';
 
 /*
@@ -6,62 +5,62 @@ import './security.css';
  * comes off this page before the release goes out -- a security page that has
  * drifted is worse than no security page.
  */
-const ITEMS = [
-  {
-    title: 'There is no write path',
-    body:
-      'The connector builds Tally export requests and nothing else. An import request cannot be constructed, and unknown instructions are refused rather than guessed at.',
-  },
-  {
-    title: 'Nothing is exposed on your PC',
-    body:
-      'No inbound port, no port forwarding, no static IP. The connector holds an outbound connection open and that is the only route in.',
-  },
-  {
-    title: 'Passwords are hashed with Argon2id',
-    body:
-      'Sign-in tokens are short-lived, and the refresh token that renews them is single-use. Replaying a spent one revokes the whole chain, on the assumption that replay means it leaked.',
-  },
-  {
-    title: 'Pairing secrets are encrypted at rest',
-    body:
-      'The key lives outside the database, so a copy of the database on its own yields no credential that can connect anything.',
-  },
-  {
-    title: 'One business cannot see another',
-    body:
-      'Asking for a company that is not yours returns “not found”, never “forbidden”. The difference matters: “forbidden” confirms the identifier exists.',
-  },
-  {
-    title: 'Reads are recorded',
-    body:
-      'In a read-only product the sensitive act is the read, so every one is logged with who asked, for what, and when.',
-  },
+const ENTRIES = [
+  [
+    'Somebody on the internet tries to reach Tally',
+    'No port is opened to the internet. The connector only dials out, over TLS, and it is the only part of Bizector that talks to Tally.',
+  ],
+  [
+    'Our database is copied',
+    'Each company’s books are sealed with AES-256-GCM under that company’s own key, and that key is locked by one that never leaves AWS KMS. The copy opens nothing.',
+  ],
+  [
+    'An entry from a phone upsets the books',
+    'Unless the shop PC is set otherwise it arrives optional, and touches no balance until somebody approves it inside TallyPrime.',
+  ],
+  [
+    'An entry is booked twice',
+    'A write is never retried. If Tally’s reply is lost the app says so, and asks you to look in the Day Book.',
+  ],
+  [
+    'A member of staff sees too much',
+    'Access is given company by company, then by report, ledger group and stock group. It is enforced on the server, not hidden on the screen.',
+  ],
+  [
+    'A shop PC is sold or stolen',
+    'Re-pair it from the app. The old credential stops working at once, and your companies and history stay.',
+  ],
+  [
+    'A password is guessed or leaked',
+    'Passwords are hashed with Argon2id and sign-ins are rate limited. A reset signs out every device.',
+  ],
+  [
+    'Another customer asks for your company',
+    'They are told it does not exist. Every request is checked against the business that owns the data, and recorded.',
+  ],
 ];
 
 export default function Security() {
   return (
-    <section id="security">
-      <div className="shell">
-        <div className="head">
-          <span className="label">Security</span>
-          <h2>Six decisions taken before the first screen was built.</h2>
-          <p>
-            Each of these is expensive to retro-fit — most would mean asking every
-            customer to re-pair every PC — so none of them was left for later.
+    <section className="sec" id="security">
+      <div className="shell sec-grid">
+        <div className="sec-head">
+          <h2>For every risk, a contra entry.</h2>
+          <p className="lead">
+            Your books are the most private thing your business owns. This is what stands against
+            each way they could go wrong.
           </p>
         </div>
 
-        <div className="sec-grid">
-          {ITEMS.map((item) => (
-            <div className="sec-item" key={item.title}>
-              <span className="tile tile-green">
-                <Icon name="check" />
-              </span>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </div>
+        <div className="sec-book" role="table" aria-label="Risks and what answers them">
+          <div className="sec-row sec-cols" role="row">
+            <span role="columnheader">Dr. What could go wrong</span>
+            <span role="columnheader">Cr. What is done about it</span>
+          </div>
+          {ENTRIES.map(([risk, answer]) => (
+            <div className="sec-row" role="row" key={risk}>
+              <b role="cell">{risk}</b>
+              <p role="cell">{answer}</p>
             </div>
           ))}
         </div>

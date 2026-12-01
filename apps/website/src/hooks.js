@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react';
 
 import { PUBLISHED } from './data/downloads.js';
 
-/** True once the page has scrolled past `offset` — used to line the header. */
-export function useScrolled(offset = 8) {
-  const [scrolled, setScrolled] = useState(false);
+/** Whether a media query matches, kept live. */
+export function useMedia(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > offset);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [offset]);
-  return scrolled;
+    const list = window.matchMedia(query);
+    const onChange = () => setMatches(list.matches);
+    onChange();
+    list.addEventListener('change', onChange);
+    return () => list.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
 }
 
 /**
@@ -65,8 +66,8 @@ export function shortHash(sha256) {
  * `null` and `0` are different answers and the caller must be able to tell them
  * apart: zero businesses is a fact worth printing, and "we could not ask" is
  * not. So a failed, disabled or unreachable endpoint leaves this null and the
- * hero simply does not draw the row — it never falls back to zeros, which would
- * be inventing the most damaging number on the page.
+ * line is simply not drawn — it never falls back to zeros, which would be
+ * inventing the most damaging number on the page.
  */
 export function useStats() {
   const [stats, setStats] = useState(null);

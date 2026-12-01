@@ -1,32 +1,100 @@
+.sec {
+  padding: clamp(88px, 10vw, 156px) 0;
+}
+
 .sec-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 40px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 48px clamp(32px, 6vw, 96px);
+  align-items: start;
 }
 
-.sec-item {
-  display: flex;
-  gap: 14px;
-  padding: 18px;
-  border-radius: var(--radius);
-  background: var(--surface);
+.sec-head {
+  position: sticky;
+  top: 116px;
 }
 
-.sec-item h3 {
-  font-size: 16px;
+.sec-head h2 {
+  font-size: clamp(34px, 3.9vw, 56px);
+}
+
+.sec-head .lead {
+  margin-top: 24px;
+}
+
+.sec-book {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 5px double var(--ink);
+}
+
+.sec-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.sec-row:last-child {
+  border-bottom: 0;
+}
+
+.sec-row > * {
+  padding: 20px 28px 17px 0;
+}
+
+/* The rule down the middle of a ledger folio. */
+.sec-row > :last-child {
+  padding-left: 28px;
+  padding-right: 0;
+  border-left: 1px solid var(--line-2);
+}
+
+.sec-cols {
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.sec-cols > * {
+  padding-block: 12px 9px;
+}
+
+.sec-row b {
+  font-size: 19px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1.32;
+  text-wrap: balance;
 }
 
-.sec-item p {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 15px;
+.sec-row p {
+  color: var(--ink-2);
 }
 
-@media (max-width: 880px) {
+@media (max-width: 1000px) {
   .sec-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sec-head {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .sec-cols {
+    display: none;
+  }
+
+  .sec-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sec-row > *,
+  .sec-row > :last-child {
+    padding: 18px 0 0;
+    border-left: 0;
+  }
+
+  .sec-row > :last-child {
+    padding: 4px 0 16px;
   }
 }

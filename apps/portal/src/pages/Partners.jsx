@@ -79,7 +79,7 @@ export default function Partners({ me }) {
                         </span>
                         <div className="stack">
                           <strong>{partner.full_name || partner.email}</strong>
-                          <span className="dim" style={{ fontSize: 12 }}>{partner.email}</span>
+                          <span className="dim">{partner.email}</span>
                         </div>
                       </div>
                     </td>

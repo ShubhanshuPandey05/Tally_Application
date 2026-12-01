@@ -5,10 +5,10 @@ import '../components/docs.css';
 
 const TOC = [
   ['before', 'Before you start'],
-  ['tally', '1 · Turn on Tally’s gateway'],
+  ['tally', '1 · Let Tally answer'],
   ['account', '2 · Create your account'],
   ['connector', '3 · Install the connector'],
-  ['pc', '4 · Scan the code'],
+  ['pc', '4 · Connect the PC'],
   ['companies', '5 · Choose your companies'],
   ['verify', 'Checking it works'],
   ['bulk', 'Several shops at once'],
@@ -26,15 +26,19 @@ const TOC = [
 const TROUBLE = [
   [
     'The app says “Waiting for approval”',
-    'Your account exists but has not been activated yet. Nothing is wrong with the install. Write to us and we will turn it on.',
+    'Your account was made without a mobile number, or has already used its trial. Add the number when the app asks, or write to us and we will turn it on.',
+  ],
+  [
+    'Signing in on the PC is refused',
+    'Only an admin of the account can connect a PC, and not while still on a temporary password. Sign in to the app first and change it there.',
   ],
   [
     'The code on the PC will not scan',
-    'Wipe the screen, turn the monitor brightness up, and hold the phone about a hand’s width away. If the code has been on screen a long time it may have expired — press “Show a new code” on that page.',
+    'Wipe the screen, turn the monitor brightness up, and hold the phone about a hand’s width away. If the code has been on screen a long time it may have expired — press “Show a new code” in that window.',
   ],
   [
-    'The connector page shows no code and says it cannot reach Bizector',
-    'That PC has no internet, or is pointed at the wrong server. The page prints the address it is dialling; the connection is the thing to fix, not the pairing.',
+    'The connector’s window says it cannot reach Bizector',
+    'That PC has no internet, or something on its network is blocking it. The connection is the thing to fix, not the pairing.',
   ],
   [
     'The pairing screen stays on “Waiting for the PC…”',
@@ -81,15 +85,13 @@ export default function Docs() {
   const { connector, android } = useManifest();
 
   return (
-    <main>
+    <main id="main">
       <div className="docs-hero">
         <div className="shell">
-          <span className="label">Setup guide</span>
-          <h1>Getting Bizector running.</h1>
+          <h1>Setting up Bizector</h1>
           <p>
-            Five steps, done once — on the PC where TallyPrime already runs, and on the
-            phone you will use. About fifteen minutes, most of which is the first sync
-            running by itself.
+            Five steps, done once: on the PC where TallyPrime already runs, and on the phone
+            you will use. Most of the time is the first sync, which runs by itself.
           </p>
         </div>
       </div>
@@ -113,7 +115,7 @@ export default function Docs() {
                 is the machine the connector goes on — usually the billing PC.
               </li>
               <li>
-                <b>An Android phone.</b> Android 8.0 or later. There is no iPhone app
+                <b>An Android phone.</b> Android 6.0 or later. There is no iPhone app
                 yet.
               </li>
               <li>
@@ -133,7 +135,7 @@ export default function Docs() {
               prompt and a shop owner can run it without calling anybody.
             </div>
 
-            <p style={{ marginTop: 22 }}>
+            <p>
               Both downloads are on the{' '}
               <Link className="link" to="/#download">
                 download page
@@ -144,7 +146,7 @@ export default function Docs() {
           </section>
 
           <section id="tally">
-            <h2>1 · Turn on Tally’s gateway</h2>
+            <h2>1 · Let Tally answer</h2>
             <p>
               TallyPrime can answer requests from other programs on the same machine,
               but the setting is off out of the box. On the PC where Tally runs:
@@ -173,18 +175,15 @@ export default function Docs() {
           <section id="account">
             <h2>2 · Create your account</h2>
             <p>
-              Install the app on your phone and tap <b>Create account</b>. It asks for
-              your business name, your name, an email address and a password.
+              Install the app on your phone and tap <b>Create account</b>. It asks for your
+              business name, your name, an email address, a mobile number and a password. If a
+              Tally partner gave you a code, enter it here.
             </p>
             <div className="docs-callout">
-              <b>New accounts start switched off.</b>
-              Yours is created with no Tally PCs, no companies and no extra users until
-              we activate it, and the app will say it is waiting for approval. That is
-              the normal state on day one, not an error. Email{' '}
-              <a className="link" href={`mailto:${CONTACT_EMAIL}`}>
-                {CONTACT_EMAIL}
-              </a>{' '}
-              and we will set it up with you.
+              <b>Your trial has not started yet.</b>
+              The seven free days are counted from the day you link your first company, not
+              from today. Until then the app opens on a sample company, so you can look round
+              before you get to the shop PC. The trial covers one company and two people.
             </div>
           </section>
 
@@ -200,22 +199,27 @@ export default function Docs() {
             </p>
             <p>
               The wizard asks for nothing. Setup copies the program in, registers it to
-              start at every logon, starts it straight away, and then opens the
-              connector’s own page — the one showing a square code. Leave that on
-              screen.
+              start at every logon, starts it straight away, and opens the connector’s own
+              window. Leave that on screen.
             </p>
             <p>
               You can reopen it at any time from <b>Start</b> → <b>Bizector</b> →{' '}
-              <b>Bizector Connector</b>. It is the page that answers most questions
+              <b>Bizector Connector</b>. It is the window that answers most questions
               about this computer: whether it is talking to us, whether TallyPrime is
               answering, which companies it feeds and who can see them.
             </p>
           </section>
 
           <section id="pc">
-            <h2>4 · Scan the code</h2>
+            <h2>4 · Connect the PC</h2>
             <p>
-              Once the account is active, on your phone go to <b>Account</b> →{' '}
+              <b>If you are at the PC,</b> sign in on the connector’s window with the email and
+              password you registered with. That is all: the PC keeps no password, only a
+              credential of its own, so changing your password later does not disconnect it.
+            </p>
+            <p>
+              <b>If you are somewhere else,</b> ask whoever is there to press the link that
+              shows a code and send you a photo of it. On your phone go to <b>Account</b> →{' '}
               <b>Tally PCs</b> → <b>Add a PC</b>.
             </p>
             <ol>
@@ -260,10 +264,9 @@ export default function Docs() {
               PC is usually your billing counter. The dashboard fills in as it goes.
             </p>
             <div className="docs-callout">
-              <b>You will see the financial year that is open in Tally.</b>
-              TallyPrime only exposes the open company’s current period over its
-              gateway, so earlier years genuinely cannot be read. We would rather say so
-              here than let you find out from a chart that stops.
+              <b>Every financial year is read, from the first day of your books.</b>
+              The newest comes first and the older ones fill in behind it. Cash and stock
+              balances are always today’s, because that is how Tally reports them.
             </div>
           </section>
 

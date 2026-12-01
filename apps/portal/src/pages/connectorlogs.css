@@ -1,41 +1,61 @@
 .picker {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) minmax(180px, 1fr) minmax(140px, 0.8fr) minmax(200px, 1.6fr);
+  gap: 14px;
+  padding-inline: var(--in);
 }
-.picker .field { min-width: 190px; }
-.picker .field.grow { flex: 1 1 220px; }
 
-/* The machine cards. Present as well as the dropdown, not instead of it:
-   the dropdown is how you pick when you already know which PC, and these
-   are how you find out which one is the problem. */
+/* The machines. Present as well as the dropdown, not instead of it: the
+   dropdown is how you pick when you already know which PC, and these are how
+   you find out which one is the problem. */
 .pc-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 12px;
+  padding-inline: var(--in);
 }
 
 .pc-card {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  text-align: left;
-  padding: 12px 14px;
-  border-radius: var(--r-md);
+  gap: 6px;
+  padding: 16px 18px 13px;
   border: 1px solid var(--line);
+  border-radius: var(--r-md);
   background: var(--surface);
   color: inherit;
-  cursor: pointer;
   font: inherit;
-  font-size: 12px;
-  box-shadow: var(--shadow-1);
-  transition: border-color .12s, box-shadow .12s;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
 }
-.pc-card:hover { border-color: var(--ink-3); }
-.pc-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.pc-card:hover {
+  border-color: var(--ink-3);
+}
+
 .pc-card.is-active {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent), var(--shadow-1);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
-.pc-card strong { font-size: 13.5px; }
+
+.pc-card strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.pc-card .pill-wait {
+  margin-left: 0;
+}
+
+@media (max-width: 1080px) {
+  .picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

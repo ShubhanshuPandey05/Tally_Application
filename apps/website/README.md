@@ -19,9 +19,10 @@ npm run preview  # serve the build
 src/
   App.jsx                 chrome + which page
   router.jsx              two routes, thirty lines, no dependency
-  hooks.js                scroll state, release manifest, live stats, formatting
-  styles/base.css         tokens, buttons, panels, section headings
+  hooks.js                media queries, release manifest, live stats, formatting
+  styles/base.css         tokens, type, buttons
   data/site.js            contact address, the report list
+  data/ledger.js          the sample books printed on the paper (generated)
   data/downloads.js       fallback release facts + the three setup steps
   pages/Home.jsx          the pitch
   pages/Docs.jsx          the setup guide
@@ -35,7 +36,7 @@ fallback would 404 it.
 ## Everything on the page has to be true
 
 This site was rewritten once because it was not. It claimed seventeen reports
-(there are ten), eighteen dashboard widgets, a dashboard that opens in 0.4
+(there were ten at the time), eighteen dashboard widgets, a dashboard that opens in 0.4
 seconds, store listings that did not exist, and three price tiers nobody had
 agreed to. Marketing copy that outruns the build is not optimism; it is the
 first support ticket.
@@ -51,14 +52,20 @@ before that resolves and for a dev server with no manifest, and it describes the
 tree. If a fetch fails the page still offers the download; it just stops
 claiming a version.
 
-**The hero's figures come from the database.** `useStats()` fetches
-`/v1/public/stats` — four aggregate counts, no names, no identifiers. `null` and
-`0` are kept apart deliberately: zero businesses is a fact worth printing, and
-"we could not ask" is not, so a failed or disabled endpoint drops the row rather
-than falling back to zeros. In production Caddy serves the site and the API from
-one hostname so the request is same-origin; `vite.config.js` proxies `/v1` in
-development so that stays true there. Turn the endpoint off with
-`BIZECTOR_PUBLIC_STATS_ENABLED=false` and the row disappears with no rebuild.
+**Live counts come from the database, and wait until they mean something.**
+`useStats()` fetches `/v1/public/stats` — aggregate counts, no names, no
+identifiers — and the closing section prints them once there are twenty-five
+businesses. Below that the line is left out rather than rounded up, and a failed
+or disabled endpoint drops it rather than falling back to zeros. In production
+Caddy serves the site and the API from one hostname so the request is
+same-origin; `vite.config.js` proxies `/v1` in development so that stays true
+there. `BIZECTOR_PUBLIC_STATS_ENABLED=false` removes it with no rebuild.
+
+**The paper adds up.** `data/ledger.js` is not typed by hand. It is the demo
+generator's books for 17 November 2026, the day the screenshots in
+`public/shots` were taken, so the rows marked on the paper sum to the figure on
+the phone beside them to the paisa. Retake the screenshots and regenerate this
+file together. An accountant will add up the column.
 
 **Product claims match the shipped app.** The report list in `data/site.js` is
 the app's report index. The security section states only what the code does. If
@@ -67,47 +74,37 @@ claim that has quietly drifted is worse than no claim.
 
 ## Design
 
-White page, soft grey for anything that *contains* something rather than being
-content, one near-black card per screen, and a single blue for action. Inter
-throughout; IBM Plex Mono only for filenames, checksums and commands, where
-monospace is information rather than style. The same tokens exist in the Flutter
-app (`apps/mobile/lib/src/app/theme.dart`) — change one and change the other,
-because a customer sees both in the same afternoon.
+**The bill book** (decided 2026-12-01). Every shop that uses Tally has used a
+multi-copy bill book: a deep blue carbon, a yellow duplicate, and the mark a pen
+leaves through both. Those are the logo's colours and the product is the same
+arrangement, so the page is built out of it: *Tally keeps the original, you
+carry the copy.*
 
-**The logo** is a symbol beside the name: one circle cut in two, the halves
-slipped against each other, on a black tile. It is double entry drawn as a
-shape -- a debit and a credit, the same size, making a whole. The name sits
-beside it in Sora, heavy `Prime` then light `Analyst`. Two constraints produced
-it and both are worth keeping:
+- **Carbon, paper, highlighter.** Carbon is the ground behind the paper. Paper
+  is only ever an actual sheet, never a background tint. The highlighter marks
+  the thing being answered, and the one action on a carbon ground.
+- **Ruled, not boxed.** Sections are separated by rules and space. A finished
+  total is ruled twice, as in a ledger. There are no icon tiles and no cards.
+- **One moving thing.** The opening roll of continuous stationery stands up as
+  the reader scrolls and is marked. Nothing else on the page animates on scroll
+  beyond the logo closing once, and somebody who asks for reduced motion gets
+  the same argument as a still page.
+- **Anek Latin**, from Ek Type in Mumbai: one variable family, wide for
+  headings, condensed for rows of figures, with its own rupee sign. Plex Mono
+  only for checksums, paths and commands.
 
-- An earlier mark (bars in a squircle) was the shape half the analytics
-  industry already uses, and a logo that makes a reader think of another product
-  is doing the opposite of its job.
-- The symbol carries **no lettering**. The name shares a word with TallyPrime,
-  and a wordmark in a tile invites setting "Prime" the way theirs is set, which
-  readers would reasonably take for an official Tally Solutions product -- the
-  exact claim the footer on this site disclaims.
+Screens shown on the page are the app's own, in `public/shots`. Do not draw a
+screen the app does not have.
 
-The same two halves are generated by `tools/brand` into `public/favicon.svg`,
-`public/apple-touch-icon.png` and the app's launcher icons. **Both files in
-`public/` are generated — edit `tools/brand` and re-run it, never the output.**
-
-The favicon wears the white tile and the app wears the black one, and they are
-not interchangeable: a browser tab strip is already white, so a black square
-there reads as a hole punched in it, while on a home screen full of colour the
-black square is the one that reads as a piece of software.
-
-The Flutter app paints the same two halves itself rather than loading an image
-or a font, so the mark still appears on the days the shop's connection is down.
-No gradients,
-glows, orbs, emoji or scroll animation: an accounting tool is bought on trust,
-and the visual language of a template landing page works against that.
+**The logo** is drawn by `tools/brand` (`mark.py`, `icon.py`, `generate.py`),
+which writes `public/favicon.svg`, `public/apple-touch-icon.png` and
+`public/mark.svg`. **They are generated: edit `tools/brand` and re-run it, never
+the output.** The lockup in the nav is the brand kit's outlines
+(`components/lockup.js`), so the name never waits for a webfont.
 
 ## Not on the page
 
-- **Pricing.** There is no published price list and no self-service billing —
-  accounts are activated by hand in the management portal. The site says that
-  instead of quoting figures.
+- **Pricing.** There is no published price list and no self-service billing.
+  The site states the trial and that plans are yearly, and quotes no figure.
 - **Store buttons.** The app is not on Google Play and there is no iOS build.
-  The APK is downloaded directly; the iPhone button is a disabled "coming
-  later".
+  The APK is downloaded directly, and the page says there is no iPhone app yet.

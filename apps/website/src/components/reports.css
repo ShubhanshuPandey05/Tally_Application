@@ -1,0 +1,85 @@
+.reports {
+  padding: clamp(80px, 10vw, 152px) 0 clamp(72px, 9vw, 132px);
+}
+
+.reports-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px clamp(32px, 6vw, 96px);
+  align-items: end;
+}
+
+.reports-head h2 {
+  max-width: 12em;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px clamp(28px, 4vw, 64px);
+  margin-top: clamp(48px, 5.5vw, 84px);
+}
+
+.reports-group h3,
+.reports-top h3 {
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: 24px;
+  font-stretch: 108%;
+}
+
+.reports-group li {
+  padding: 15px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reports-group b {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.reports-group span {
+  color: var(--ink-3);
+  font-size: 17px;
+}
+
+.reports-top {
+  margin-top: clamp(40px, 4.5vw, 64px);
+}
+
+/* Set like the index of a book: condensed, in columns, reading down. */
+.reports-top ul {
+  columns: 4 200px;
+  column-gap: clamp(28px, 4vw, 64px);
+  padding-top: 16px;
+}
+
+.reports-top li {
+  padding: 7px 0 5px;
+  font-size: 18px;
+  font-stretch: 90%;
+  break-inside: avoid;
+  color: var(--ink-2);
+}
+
+@media (max-width: 620px) {
+  .reports-top ul {
+    columns: 2;
+    column-gap: 20px;
+  }
+
+  .reports-top li {
+    font-size: 16.5px;
+    font-stretch: 82%;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 900px) {
+  .reports-head,
+  .reports-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

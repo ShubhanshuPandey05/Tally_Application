@@ -147,7 +147,7 @@ function PartnerTable({ data, owner }) {
     <section className="card">
       <div className="card-pad">
         <h2>{owner ? 'By partner' : 'Your sales'}</h2>
-        <span className="muted" style={{ fontSize: 13 }}>
+        <span className="muted">
           Sales in the period. Accounts, trials and renewals due are as of today.
         </span>
       </div>
@@ -186,7 +186,7 @@ function PartnerTable({ data, owner }) {
                     <td key={plan.code} className="right nowrap">
                       {figures.count}
                       {figures.renewals ? (
-                        <span className="dim" style={{ fontSize: 12 }}>
+                        <span className="dim">
                           {' '}
                           ({figures.renewals} renewed)
                         </span>

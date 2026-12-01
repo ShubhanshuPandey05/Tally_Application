@@ -1,64 +1,102 @@
-.foot {
-  padding: 44px 0 36px;
-  background: var(--surface);
+.closing {
+  overflow: clip;
 }
 
-.foot-grid {
+.closing-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 32px;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 32px clamp(32px, 6vw, 96px);
+  align-items: end;
 }
 
-.foot-brand p {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 14.5px;
-  max-width: 40ch;
+.closing h2 {
+  padding-top: clamp(88px, 10vw, 160px);
+  max-width: 10.4em;
+  font-size: clamp(42px, 6vw, 92px);
+  line-height: 0.98;
 }
 
-.foot-col h3 {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  margin-bottom: 12px;
-  letter-spacing: 0;
-}
-
-.foot-col a {
-  display: block;
-  padding: 5px 0;
-  font-size: 14.5px;
-  font-weight: 500;
-  color: var(--ink-2);
-  text-decoration: none;
-}
-
-.foot-col a:hover {
-  color: var(--ink);
-}
-
-.foot-bar {
-  margin-top: 34px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line-strong);
+.closing-acts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 28px;
+  align-items: center;
+  gap: 12px 30px;
+  margin: 40px 0 clamp(80px, 9vw, 132px);
+}
+
+.closing-counts {
+  margin: calc(clamp(80px, 9vw, 132px) * -0.6) 0 clamp(40px, 5vw, 72px);
+  color: var(--on-carbon-2);
+}
+
+/* Cut by the bottom edge on purpose: the counter it is lying on. */
+.closing-phone {
+  justify-self: end;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.closing-phone .phone {
+  --pw: clamp(220px, 23vw, 330px) !important;
+  margin-bottom: calc(var(--pw) * -0.62);
+}
+
+.foot {
+  position: relative;
+  border-top: 1px solid var(--carbon-line);
+  padding: 44px 0 40px;
+}
+
+.foot-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  font-size: 12.5px;
-  color: var(--faint);
+  gap: 32px 64px;
 }
 
-.foot-bar span:last-child {
-  max-width: 62ch;
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  max-width: 46rem;
 }
 
-@media (max-width: 780px) {
-  .foot-grid {
-    grid-template-columns: 1fr 1fr;
+.foot nav a {
+  padding: 4px 0;
+  color: var(--on-carbon-2);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.foot nav a:hover {
+  color: #fff;
+}
+
+.foot-legal {
+  margin-top: 44px;
+  max-width: 58em;
+  font-size: 15.5px;
+  color: var(--on-carbon-3);
+}
+
+@media (max-width: 820px) {
+  .closing-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .foot-brand {
-    grid-column: 1 / -1;
+  .closing-acts {
+    margin-bottom: 8px;
+  }
+
+  .closing-phone {
+    justify-self: center;
+  }
+
+  .closing-phone .phone {
+    --pw: 60vw !important;
+    margin-bottom: -58vw;
   }
 }

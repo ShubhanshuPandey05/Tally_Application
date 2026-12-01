@@ -176,7 +176,7 @@ export default function AccountDrawer({ account, me, partners, onClose, onChange
 
   return (
     <Modal
-      wide
+      side
       title={account.name}
       subtitle={`Signed up ${fmtDate(account.created_at)} · ${fmtAgo(account.created_at)}`}
       onClose={onClose}
@@ -320,8 +320,8 @@ export default function AccountDrawer({ account, me, partners, onClose, onChange
             <div className="admin-row" key={admin.id}>
               <span className="avatar">{initials(admin.full_name, admin.email)}</span>
               <div className="stack grow">
-                <strong style={{ fontSize: 13 }}>{admin.full_name || admin.email}</strong>
-                <span className="dim" style={{ fontSize: 12 }}>
+                <strong>{admin.full_name || admin.email}</strong>
+                <span className="dim">
                   {admin.email}
                   {admin.phone ? (
                     <>
@@ -331,13 +331,13 @@ export default function AccountDrawer({ account, me, partners, onClose, onChange
                   ) : null}
                 </span>
               </div>
-              <span className="dim nowrap" style={{ fontSize: 12 }}>
+              <span className="dim nowrap">
                 {admin.last_login_at ? `last in ${fmtAgo(admin.last_login_at)}` : 'never signed in'}
               </span>
             </div>
           ))
         ) : (
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+          <p className="muted" style={{ margin: 0 }}>
             Nobody has registered as an admin on this account yet.
           </p>
         )}
@@ -432,7 +432,7 @@ export function PlanPicker({ plans, value, onChange }) {
           <span className="plan-price">
             {fmtRupees(plan.price_paise)} <span className="dim">+ 18% GST</span>
           </span>
-          <span className="dim" style={{ fontSize: 12 }}>
+          <span className="dim">
             {fmtRupees(plan.total_paise)} a year in all
           </span>
         </button>

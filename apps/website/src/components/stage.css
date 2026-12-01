@@ -1,0 +1,428 @@
+@property --page {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 5;
+}
+
+@property --t {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ---------- pinned ---------- */
+
+.stage {
+  position: relative;
+  /* one screen to open, TILT to stand the paper up, DWELL for each question */
+  height: calc(100svh + 95svh + 4 * 80svh);
+}
+
+.stage-pin {
+  --sw: min(100vw - 2 * var(--gutter), var(--shell));
+  /* 92 units is the questions, the sheet and the phone side by side. */
+  --u: min(1vw, 1.72svh, calc(var(--sw) / 92));
+  --sx: calc((100vw - var(--sw)) / 2);
+  --t: 0;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+}
+
+.roll-scene {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--u) * 66);
+  perspective-origin: calc(var(--sx) + min(var(--sw) * 0.632, var(--u) * 60)) calc(44% + 6% * var(--t));
+  pointer-events: none;
+}
+
+/* Laid out at one and a half times its reading size and scaled down, so the
+   print stays sharp where the paper comes closest. */
+.roll {
+  --k: 1.5;
+  position: absolute;
+  top: calc(54% - 1.5% * var(--t));
+  /* Held to the copy as well as to the page, so a short wide window does not
+     open a gap between the headline and what it is about. */
+  left: calc(
+    var(--sx) + min(var(--sw) * 0.868, var(--u) * 83) * (1 - var(--t)) + var(--sw) * 0.535 * var(--t)
+  );
+  width: calc(var(--u) * 40 * var(--k));
+  margin-left: calc(var(--u) * -20 * var(--k));
+  font-size: calc(var(--u) * 1.0 * var(--k));
+  transform-origin: 50% 0;
+  transform:
+    rotateX(calc((1 - var(--t)) * 66deg))
+    rotateZ(calc((1 - var(--t)) * 17deg))
+    scale(calc((1.3 - 0.3 * var(--t)) / var(--k)))
+    translateY(calc((var(--page) + 0.5) * -44.4em));
+  transition: --page 1s cubic-bezier(0.5, 0, 0.1, 1);
+  will-change: transform;
+}
+
+/* The distance. Paper goes into carbon rather than ending. */
+.roll-far {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--t));
+  background: linear-gradient(var(--carbon) 8%, rgb(12 20 51 / 0.9) 20%, rgb(12 20 51 / 0) 47%);
+}
+
+.stage-phone {
+  --pw: calc(var(--u) * 22.4) !important;
+  position: absolute;
+  top: 50%;
+  left: calc(
+    var(--sx) + min(var(--sw) * 0.8, var(--u) * 76) * (1 - var(--t)) + var(--sw) * var(--t) - var(--pw) *
+      (0.5 + 0.5 * var(--t))
+  );
+  margin-top: calc(var(--pw) * -1.02 + 34px);
+  transform: perspective(1400px) rotateY(calc((1 - var(--t)) * -13deg)) rotateX(calc((1 - var(--t)) * 3deg))
+    translateY(calc((1 - var(--t)) * 3%));
+}
+
+.stage-copy,
+.stage-ask {
+  position: absolute;
+  top: 72px;
+  bottom: 0;
+  left: var(--sx);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stage-copy {
+  width: min(43vw, calc(var(--u) * 41));
+  opacity: clamp(0, calc(1 - var(--t) * 2.6), 1);
+  transform: translateY(calc(var(--t) * -70px));
+}
+
+[data-phase='flat'] .stage-copy {
+  visibility: hidden;
+}
+
+.stage-copy h1 {
+  font-size: calc(var(--u) * 5.75);
+  line-height: 0.96;
+  max-width: 10.5em;
+}
+
+/* The second line is the second copy: it is the yellow one. */
+.stage-copy h1 span,
+.flow-copy h1 span {
+  display: block;
+  color: var(--sun);
+}
+
+.stage-copy .lead {
+  margin-top: calc(var(--u) * 2);
+  max-width: 29em;
+}
+
+.stage-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 30px;
+  margin-top: calc(var(--u) * 2.5);
+}
+
+
+.stage-copy .stage-fine {
+  max-width: 19em;
+}
+
+.stage-fine {
+  margin-top: 20px;
+  font-size: 15px;
+  color: var(--on-carbon-3);
+}
+
+/* ---------- the questions ---------- */
+
+.stage-ask {
+  width: calc(var(--sw) * 0.535 - var(--u) * 22.5);
+  opacity: clamp(0, calc((var(--t) - 0.42) * 2.6), 1);
+  transform: translateY(calc((1 - var(--t)) * 40px));
+}
+
+.stage-ask-head {
+  font-size: calc(var(--u) * 2.2);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  font-stretch: 104%;
+  font-weight: 500;
+  color: var(--on-carbon-2);
+}
+
+.stage-ask ol {
+  margin-top: calc(var(--u) * 1.9);
+  border-top: 1px solid var(--carbon-line);
+}
+
+.stage-ask li {
+  position: relative;
+  border-bottom: 1px solid var(--carbon-line);
+}
+
+.stage-ask button {
+  width: 100%;
+  padding: calc(var(--u) * 1.15) 0 calc(var(--u) * 0.95);
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: calc(var(--u) * 1.9);
+  line-height: 1.18;
+  font-weight: 600;
+  font-stretch: 106%;
+  letter-spacing: -0.016em;
+  color: var(--on-carbon-3);
+  transition: color 0.35s;
+}
+
+.stage-ask button:hover {
+  color: var(--on-carbon-2);
+}
+
+.stage-ask .is-on button {
+  color: #fff;
+}
+
+.stage-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease);
+}
+
+.is-on > .stage-answer {
+  grid-template-rows: 1fr;
+}
+
+.stage-answer p {
+  overflow: hidden;
+  font-size: max(16px, calc(var(--u) * 1.22));
+  line-height: 1.46;
+  color: var(--on-carbon-2);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.is-on > .stage-answer p {
+  padding-bottom: calc(var(--u) * 1.4);
+  opacity: 1;
+  transition-delay: 0.2s;
+}
+
+/* ---------- unpinned ---------- */
+
+.flow {
+  --u: 2.15vw;
+  --sw: 100vw;
+  --sx: 0px;
+  overflow: clip;
+}
+
+.flow-copy {
+  padding-top: 112px;
+}
+
+.flow-copy h1 {
+  font-size: clamp(44px, 12.2vw, 92px);
+  line-height: 0.96;
+}
+
+.flow-copy .lead {
+  margin-top: 22px;
+}
+
+.flow-copy .stage-acts {
+  margin-top: 28px;
+}
+
+.flow-copy,
+.flow-steps {
+  position: relative;
+  z-index: 1;
+}
+
+.flow-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  height: 142vw;
+  margin-top: -2vw;
+}
+
+.flow-scene .roll {
+  left: 54%;
+  top: 62%;
+  --k: 1;
+}
+
+.flow-scene .roll-far {
+  background: linear-gradient(var(--carbon) 4%, transparent 46%, transparent 82%, var(--carbon));
+}
+
+.flow-scene .stage-phone {
+  --pw: 56vw !important;
+  left: 50%;
+  top: 8%;
+  margin: 0 0 0 -28vw;
+}
+
+.flow-steps {
+  padding-top: 32px;
+  padding-bottom: 84px;
+}
+
+.flow-steps article {
+  padding-top: 44px;
+  margin-top: 44px;
+  border-top: 1px solid var(--carbon-line);
+}
+
+.flow-steps h3 {
+  font-size: 27px;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+}
+
+.flow-steps article > p {
+  margin-top: 10px;
+  max-width: 36em;
+  color: var(--on-carbon-2);
+}
+
+/* The sheet, cut down to the lines being talked about, and the screen that
+   shows the same figure laid over its foot. */
+.flow-pair {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 26px;
+  overflow: clip;
+}
+
+.flow-page {
+  width: 100%;
+}
+
+.flow-page .page {
+  height: auto;
+  padding: 20px 34px 74px;
+  font-size: 15.5px;
+  font-stretch: 80%;
+  border-bottom: 0;
+}
+
+.flow-page .pg-head > div:last-child {
+  flex: none;
+}
+
+.flow-page .pg-head > div:last-child span {
+  font-size: 0.86em;
+}
+
+.flow-page .pg-head span:last-child,
+.flow-page .pg-head b {
+  font-size: 1em;
+}
+
+.flow-page .page::before,
+.flow-page .page::after {
+  width: 24px;
+  background-size: 100% 26px;
+}
+
+.flow-page .pg-day {
+  grid-template-columns: minmax(0, 1fr) 7em;
+}
+
+.flow-page .pg-cust {
+  grid-template-columns: minmax(0, 1fr) 2.6em 7em;
+}
+
+.flow-page .pg-day > span:nth-child(1),
+.flow-page .pg-day > span:nth-child(3),
+.flow-page .pg-day > span:nth-child(4),
+.flow-page .pg-stock > span:nth-child(3),
+.flow-page .pg-debt > span:nth-child(3) {
+  display: none;
+}
+
+.flow-page .pg-stock {
+  grid-template-columns: minmax(0, 1fr) 4.6em 6.6em;
+}
+
+.flow-page .pg-debt {
+  grid-template-columns: minmax(0, 1fr) 2.6em 7em;
+}
+
+.flow-page .pg-colmark {
+  width: 7em;
+}
+
+.flow-page .pg-body:not(.pg-tall) .pg-row:nth-child(-n + 8) {
+  display: none;
+}
+
+.flow-page .pg-tall .pg-row:nth-child(n + 8) {
+  display: none;
+}
+
+.flow-pair .phone {
+  --pw: min(66vw, 330px) !important;
+  margin: -52px 0 calc(var(--pw) * -0.74);
+}
+
+@media (min-width: 640px) and (max-width: 980px) {
+  .flow {
+    --u: 1.5vw;
+  }
+
+  .flow-scene {
+    height: 92vw;
+  }
+
+  .flow-scene .stage-phone {
+    --pw: 36vw !important;
+    margin-left: -18vw;
+  }
+
+  .flow-pair {
+    height: 640px;
+  }
+}
+
+/* ---------- reduced motion, on a wide screen ---------- */
+
+.stage.is-still {
+  height: 100svh;
+  min-height: 560px;
+}
+
+.is-wide .flow-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(32px, 5vw, 80px);
+}
+
+.is-wide .flow-pair {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.is-wide .flow-page {
+  flex: 1;
+  min-width: 0;
+}
+
+.is-wide .flow-pair .phone {
+  --pw: clamp(170px, 14vw, 220px) !important;
+  margin: 44px 0 24px -14px;
+}
