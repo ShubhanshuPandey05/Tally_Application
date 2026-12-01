@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-01T07:29:11+00:00",
+  "generated_at": "2026-12-01T10:09:23+00:00",
   "connector": {
     "version": "0.12.0",
     "file": "BizectorConnector-Setup-0.12.0.exe",
@@ -10,16 +10,5 @@
     "mandatory": false,
     "min_supported_version": "0.1.0",
     "notes": "The connector is now Bizector, with a new name, icon and server. It installs as a new program, so connect this computer once after installing."
-  },
-  "android": {
-    "version": "0.15.0",
-    "file": "Bizector-0.15.0.apk",
-    "url": "/downloads/Bizector-0.15.0.apk",
-    "sha256": "24c2c3c42983fcedacca899ed2efa17b367e2f28630adb8b4da3e256ec075803",
-    "size_bytes": 39246384,
-    "mandatory": false,
-    "min_supported_version": "0.1.0",
-    "notes": "The app is now Bizector, with a new name, icon and server. It installs as a new app: uninstall the old Prime Analyst app. Needs Android 6.0 or newer.",
-    "build_number": 16
   }
 }

@@ -31,7 +31,7 @@ class UpdateRepository {
   /// Delegates to the domain rather than deciding again: the HTTP interceptor
   /// asks the same question to decide what version to declare, and two answers
   /// that could disagree would mean the backend judging a build against one
-  /// platform's floor while the app fetched another platform's artefact.
+  /// platform's floor while the app described another platform's release.
   ///
   /// Previously read `dart:io`'s `Platform`, which does not exist on web -- and
   /// `run.py release` builds a web target.
@@ -70,7 +70,4 @@ class UpdateRepository {
       return null;
     }
   }
-
-  /// Absolute URL of the artefact, resolved against the manifest's own address.
-  Uri downloadUri(AppRelease release) => Uri.parse(_manifestUrl).resolve(release.url);
 }

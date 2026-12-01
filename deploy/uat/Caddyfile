@@ -10,7 +10,7 @@
 #
 #   /v1/*        the API and the connector WebSocket
 #   /portal/*    the management portal (staff and channel partners only)
-#   /downloads/* the connector installer and the Android APK
+#   /downloads/* the connector installer
 #   everything   the marketing/download site
 
 {$UAT_DOMAIN} {
@@ -65,7 +65,7 @@
 		file_server
 	}
 
-	# --- Installer and APK ------------------------------------------------
+	# --- Installer --------------------------------------------------------
 	# Served straight off disk. `browse` is deliberately off: the directory
 	# listing would advertise every build ever dropped there.
 	handle /downloads/* {

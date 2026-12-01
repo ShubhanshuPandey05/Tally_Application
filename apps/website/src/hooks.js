@@ -32,11 +32,16 @@ export function useManifest() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!live || !data) return;
-        // Only take a section that has the three fields a download row needs.
+        // Only take a connector that has the three fields a download row needs.
         const next = { ...PUBLISHED };
-        for (const key of ['connector', 'android']) {
-          const entry = data[key];
-          if (entry?.version && entry?.url && entry?.size_bytes) next[key] = entry;
+        const { connector, android } = data;
+        if (connector?.version && connector?.url && connector?.size_bytes) {
+          next.connector = connector;
+        }
+        // Present only once the app is live on Google Play. An older manifest's
+        // entry named a file on this site, and is not taken.
+        if (android?.version && android.url?.startsWith('https://play.google.com/')) {
+          next.android = android;
         }
         setManifest(next);
       })

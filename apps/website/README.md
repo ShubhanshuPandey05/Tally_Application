@@ -106,5 +106,11 @@ the output.** The lockup in the nav is the brand kit's outlines
 
 - **Pricing.** There is no published price list and no self-service billing.
   The site states the trial and that plans are yearly, and quotes no figure.
-- **Store buttons.** The app is not on Google Play and there is no iOS build.
-  The APK is downloaded directly, and the page says there is no iPhone app yet.
+- **An APK.** The app is installed and updated from Google Play only. The link
+  appears when the manifest carries an Android entry, which is when
+  `play_version` is set in `deploy/release-policy.json`; until then the page
+  says it is coming. There is no iOS build.
+
+`/privacy` and `/delete-account` are the addresses Google Play lists. Their text
+is the app's own (`legal_documents.dart`), copied into `data/legal.json` by
+`test/legal_test.dart`; edit it there.

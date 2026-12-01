@@ -1,5 +1,5 @@
 import { useManifest, mb } from '../hooks.js';
-import { CONTACT_EMAIL } from '../data/site.js';
+import { CONTACT_EMAIL, PLAY_URL } from '../data/site.js';
 import { Link } from '../router.jsx';
 import '../components/docs.css';
 
@@ -136,12 +136,19 @@ export default function Docs() {
             </div>
 
             <p>
-              Both downloads are on the{' '}
+              The connector is on the{' '}
               <Link className="link" to="/#download">
                 download page
-              </Link>{' '}
-              — connector v{connector.version} ({mb(connector.size_bytes)}) and app v
-              {android.version} ({mb(android.size_bytes)}).
+              </Link>
+              , version {connector.version} ({mb(connector.size_bytes)}). The app comes from{' '}
+              {android ? (
+                <a className="link" href={PLAY_URL}>
+                  Google Play
+                </a>
+              ) : (
+                'Google Play'
+              )}
+              .
             </p>
           </section>
 
@@ -175,7 +182,7 @@ export default function Docs() {
           <section id="account">
             <h2>2 · Create your account</h2>
             <p>
-              Install the app on your phone and tap <b>Create account</b>. It asks for your
+              Install the app from Google Play and tap <b>Create account</b>. It asks for your
               business name, your name, an email address, a mobile number and a password. If a
               Tally partner gave you a code, enter it here.
             </p>
@@ -336,9 +343,8 @@ export default function Docs() {
 
             <h3>The app</h3>
             <p>
-              The app tells you when a newer version exists, under <b>Account</b>. The
-              download starts on its own, then Android shows its own install
-              confirmation, which no app is allowed to skip.
+              It updates from Google Play, like any other app. When a newer version is out,
+              the app says so and takes you to its page there.
             </p>
 
             <h3>Removing the connector</h3>

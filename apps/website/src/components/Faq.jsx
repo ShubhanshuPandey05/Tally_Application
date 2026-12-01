@@ -32,7 +32,7 @@ const ITEMS = [
   },
   {
     q: 'Is there an iPhone app?',
-    a: 'Not yet. Android today, downloaded from this site.',
+    a: 'Not yet. Android only for now, from Google Play.',
   },
 ];
 

@@ -21,13 +21,9 @@ export const PUBLISHED = {
     size_bytes: 49458810,
     sha256: '64a459d80adbbd567a5c4459b38552ae6be7d7a47d24f4cd57f55403ca8bc5ae',
   },
-  android: {
-    version: '0.15.0',
-    file: 'Bizector-0.15.0.apk',
-    url: '/downloads/Bizector-0.15.0.apk',
-    size_bytes: 39246384,
-    sha256: '24c2c3c42983fcedacca899ed2efa17b367e2f28630adb8b4da3e256ec075803',
-  },
+  // Null until the app is live on Google Play, which is the only place it is
+  // installed from. The manifest says when: see useManifest().
+  android: null,
 };
 
 /** The three things a customer does, in order. */

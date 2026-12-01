@@ -20,9 +20,9 @@ come out of that:
     exactly this, and using a distinct one keeps "your app is too old" from
     being indistinguishable from "your request was wrong" in a log or a metric.
 
-The error body carries the full release entry, so the app can start downloading
-immediately from the same response that refused it, rather than fetching a
-manifest to find out where to go.
+The error body carries the full release entry, so the app can say what changed
+from the same response that refused it. Where the update comes from is not in
+question: the app updates from Google Play only.
 
 Ordering note: this runs *outside* authentication, because an app too old to be
 served is one whose login should also be refused -- otherwise the only path that
@@ -137,7 +137,7 @@ class ClientVersionMiddleware(BaseHTTPMiddleware):
                 "code": "update_required",
                 "message": (
                     "This version of Bizector can no longer read your data "
-                    "correctly. Please install the update to continue."
+                    "correctly. Please update it to continue."
                 ),
                 # Not retryable: retrying the same request from the same build
                 # can only fail again, and the app's retry loop would otherwise

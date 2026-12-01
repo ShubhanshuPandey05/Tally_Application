@@ -11,9 +11,12 @@ import '../domain/legal_documents.dart';
 /// Reachable signed out, from the sign-up screen, so it depends on nothing
 /// but the document it is given: no account, no company, no network.
 class LegalScreen extends StatelessWidget {
-  const LegalScreen({super.key, required this.document});
+  const LegalScreen({super.key, required this.document, this.action});
 
   final LegalDocument document;
+
+  /// Something to do about it, under the text.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,10 @@ class LegalScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   for (final String paragraph in section.paragraphs)
                     _Paragraph(text: paragraph, style: body),
+                ],
+                if (action != null) ...<Widget>[
+                  const SizedBox(height: 24),
+                  action!,
                 ],
               ],
             ),

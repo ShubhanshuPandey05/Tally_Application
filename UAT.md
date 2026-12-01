@@ -167,14 +167,13 @@ remember:
 | Path | Served by |
 |---|---|
 | `/v1/*` | the API and the connector WebSocket |
-| `/downloads/*` | the connector installer and the Android APK |
+| `/downloads/*` | the connector installer |
 | everything else | the download site (`apps/website`) |
 
 ### Build the artefacts
 
-**The APK is the one that matters.** `run.py release` also produces an `.aab`,
-but an app bundle **cannot be installed on a phone** — it is a Play Store upload
-format. A pilot downloading from your own site needs the APK.
+The app is installed from Google Play only. `run.py release` builds the `.aab` to
+upload there; testers get it from Play's internal testing track.
 
 ```powershell
 # Windows, because PyInstaller and Inno Setup do not cross-compile
@@ -182,23 +181,18 @@ python run.py connector
 # -> apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe
 
 python run.py release https://uat-bizector.jsrprimesolution.com
-# -> apps\mobile\build\app\outputs\flutter-apk\app-release.apk
+# -> apps\mobile\build\app\outputs\bundle\release\Bizector-<version>.aab
 ```
 
 The API URL is compiled into the app. Get it wrong and the build points at
 somebody's laptop, which you find out about from users.
 
-> The APK is **debug-signed** (see DEPLOYMENT.md C3). That is fine for
-> sideloading a pilot — it installs — but it cannot go to the Play Store, and
-> Android will warn the user about an unknown source.
-
 ### Publish them
 
-Copy both into `deploy/uat/downloads/`, named exactly as the site links them:
+Copy the installer into `deploy/uat/downloads/`, named exactly as the site links it:
 
 ```bash
 cp BizectorConnector-Setup-0.1.0.exe  deploy/uat/downloads/
-cp app-release.apk                     deploy/uat/downloads/Bizector-0.1.0.apk
 ```
 
 The names come from `apps/website/src/data/downloads.js`. If you bump a version
@@ -214,7 +208,7 @@ installed, and there is no "remember to run npm" step whose failure mode is a
 blank page.
 
 Rebuild the stack after changing anything under `apps/website/`, including the
-version strings in `downloads.js`. Dropping a **new installer or APK** into
+version strings in `downloads.js`. Dropping a **new installer** into
 `downloads/` needs no rebuild at all — that directory is a bind mount.
 
 ### Verify
@@ -222,15 +216,14 @@ version strings in `downloads.js`. Dropping a **new installer or APK** into
 ```bash
 curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/
 curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/BizectorConnector-Setup-0.1.0.exe
-curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/Bizector-0.1.0.apk
 curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/
-# 200, 200, 200, 404  <- the last one is correct: no directory listing
+# 200, 200, 404  <- the last one is correct: no directory listing
 ```
 
 ### Before you show it to anyone
 
 The invented pricing and the dead store buttons are gone; the site now states
-early access and links the APK directly. Two things are worth checking on the
+early access and links to Google Play once the app is live there. Two things are worth checking on the
 deployed host rather than assumed:
 
 - **`/downloads/manifest.json` must be reachable from the site's origin.** The
@@ -304,7 +297,7 @@ Only `uat.env` never travels through git:
 | | Travels via git? | |
 |---|---|---|
 | Backend, connector, website **source** | yes | rebuilt by compose |
-| Installer `.exe` and `.apk` | yes — committed under `deploy/uat/downloads/` | built on Windows |
+| Installer `.exe` | yes — committed under `deploy/uat/downloads/` | built on Windows |
 | `uat.env` | **no** — gitignored | created once on the host |
 
 Committing the binaries keeps the deploy to one command, at roughly 60 MB per
@@ -324,7 +317,6 @@ docker compose --env-file uat.env up -d --build
 python run.py connector
 python run.py release https://uat-bizector.jsrprimesolution.com
 copy apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe deploy\uat\downloads\
-copy apps\mobile\build\app\outputs\flutter-apk\app-release.apk deploy\uat\downloads\Bizector-0.1.0.apk
 git add deploy/uat/downloads && git commit -m "publish 0.1.0 artefacts" && git push
 ```
 
@@ -339,7 +331,7 @@ That rebuilds the API and the site, re-runs any new migrations before the API
 starts, and leaves the database and the published artefacts alone. `uat.env`
 survives because it was never in git.
 
-The `.exe` / `.apk` arrive with the pull. Caddy serves that directory as a bind
+The `.exe` arrives with the pull. Caddy serves that directory as a bind
 mount, so new binaries are live immediately — no rebuild, no restart.
 
 ### Check it landed
@@ -433,7 +425,7 @@ Do not read a clean UAT as production readiness:
 
 ```
                        ┌── /v1/*        ──▶ api :8000 ──▶ db :5432
-Phone   ──HTTPS──▶ Caddy ── /downloads/* ──▶ installer + APK   (1 worker)
+Phone   ──HTTPS──▶ Caddy ── /downloads/* ──▶ installer         (1 worker)
                    :443 └── /*           ──▶ website (static)
 Shop PC ──WSS──────┘
    └── connector ──▶ TallyPrime 127.0.0.1:9000   (never exposed)

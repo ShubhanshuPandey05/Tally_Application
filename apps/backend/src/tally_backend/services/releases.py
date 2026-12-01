@@ -9,9 +9,10 @@ Now the backend reads the same manifest and answers the question inline -- on
 every HTTP response to the app, and on every WebSocket frame to a connector.
 Nothing polls, and a deploy reaches the fleet within one heartbeat.
 
-The manifest stays the single source of truth on purpose. It is generated from
-the bytes actually staged for download, so its checksums cannot disagree with
-the files being served; duplicating the version numbers into environment
+The manifest stays the single source of truth on purpose. Its connector entry is
+generated from the bytes actually staged for download, so its checksum cannot
+disagree with the file being served; its Android entry is the version live on
+Google Play, and is absent until there is one. Duplicating the version numbers into environment
 variables would create a second place to forget on release day, and the symptom
 -- a floor that locks out clients over a build that was never published -- locks
 people out of their own accounting data.

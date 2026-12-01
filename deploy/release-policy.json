@@ -24,6 +24,12 @@
     "the app until taken (mobile). Reserve it for security fixes and wire",
     "breaks; a shop that gets an unrequested restart mid-day remembers it.",
     "",
+    "play_version is the app version live on Google Play, typed by a person when",
+    "Google's review finishes, and null until the first one is. The app is",
+    "installed and updated from Play only, so this is what phones are told",
+    "about; nothing is announced while it is null. The website reads the same",
+    "entry to know whether to link to Play.",
+    "",
     "Note for the connector: mandatory -- or being below the floor -- installs",
     "even where the operator set auto_update:false. That setting means 'do not",
     "interrupt my shop for routine releases', not 'leave me on a build that",
@@ -35,8 +41,9 @@
     "notes": "The connector is now Bizector, with a new name, icon and server. It installs as a new program, so connect this computer once after installing."
   },
   "android": {
+    "play_version": null,
     "mandatory": false,
     "min_supported_version": "0.1.0",
-    "notes": "The app is now Bizector, with a new name, icon and server. It installs as a new app: uninstall the old Prime Analyst app. Needs Android 6.0 or newer."
+    "notes": ""
   }
 }

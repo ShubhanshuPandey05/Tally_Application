@@ -1,19 +1,27 @@
 /// What the update manifest says, and what the app should do about it.
 ///
 /// The manifest is a static JSON file written by `python run.py publish`, served
-/// from the same host as the API at `/downloads/manifest.json`. It is generated
-/// from the artefacts actually staged for download, so the version and checksum
-/// here always describe a file that exists.
+/// from the same host as the API at `/downloads/manifest.json`. Its Android
+/// entry is the version that is live on Google Play, which is the only place
+/// this app is installed or updated from.
 library;
 
 import 'package:flutter/foundation.dart';
 
+/// Where the app is installed and updated from: its own Google Play listing.
+///
+/// Compiled in rather than read from the manifest. Play forbids an app from
+/// updating itself from anywhere else, and a constant means no server response
+/// can ever send somebody to a package that is not ours.
+final Uri playStoreListing = Uri.parse(
+  'https://play.google.com/store/apps/details?id=com.jsrprimesolution.bizector',
+);
+
 /// Which manifest key describes the build this app was compiled as.
 ///
-/// Only Android publishes a downloadable artefact: iOS cannot be updated outside
-/// the App Store, and web reloads itself. Null for those, and null is
-/// load-bearing in both places it is read -- it stops the app advertising an APK
-/// to a platform that could not install it, and stops the backend judging such a
+/// Only Android is on a store today, and web reloads itself. Null for the rest,
+/// and null is load-bearing in both places it is read -- it stops the app
+/// offering Google Play to a platform without it, and stops the backend judging such a
 /// build against the Android floor and refusing it with 426.
 ///
 /// Derived from [defaultTargetPlatform] rather than `dart:io`'s `Platform`
@@ -69,10 +77,6 @@ int compareVersions(String a, String b) {
 class AppRelease {
   const AppRelease({
     required this.version,
-    required this.url,
-    required this.sha256,
-    required this.sizeBytes,
-    required this.file,
     this.buildNumber,
     this.mandatory = false,
     this.minSupportedVersion = '0.0.0',
@@ -80,17 +84,9 @@ class AppRelease {
   });
 
   final String version;
-
-  /// Relative to the manifest (`/downloads/Bizector-0.2.0.apk`), so one
-  /// manifest works behind whatever hostname a deployment happens to use.
-  final String url;
-  final String sha256;
-  final int sizeBytes;
-  final String file;
   final int? buildNumber;
 
-  /// The update installs without asking (connector) or blocks the app until
-  /// taken (here). Reserved for security fixes and wire breaks.
+  /// The update blocks the app until taken. Reserved for security fixes and wire breaks.
   final bool mandatory;
 
   /// The floor. Below this the app cannot talk to the backend correctly and
@@ -100,31 +96,17 @@ class AppRelease {
 
   factory AppRelease.fromJson(Map<String, Object?> json) {
     final Object? version = json['version'];
-    final Object? url = json['url'];
-    if (version is! String || url is! String) {
-      throw const FormatException('manifest entry is missing version or url');
+    if (version is! String || version.isEmpty) {
+      throw const FormatException('manifest entry is missing its version');
     }
     return AppRelease(
       version: version,
-      url: url,
-      sha256: (json['sha256'] as String? ?? '').toLowerCase(),
-      sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,
-      file: json['file'] as String? ?? '',
       buildNumber: (json['build_number'] as num?)?.toInt(),
       mandatory: json['mandatory'] as bool? ?? false,
       minSupportedVersion: json['min_supported_version'] as String? ?? '0.0.0',
       notes: json['notes'] as String? ?? '',
     );
   }
-
-  String get sizeLabel => '${(sizeBytes / 1e6).toStringAsFixed(1)} MB';
-
-  /// Whether enough is known to actually fetch this build.
-  ///
-  /// False for a release assembled from response headers alone. The UI uses it
-  /// to choose between offering a download button and telling the user where to
-  /// go -- an "Install" button that cannot resolve a URL is worse than no button.
-  bool get isDownloadable => url.isNotEmpty;
 
   /// A release known only by version, from the advisory response headers.
   ///
@@ -140,10 +122,6 @@ class AppRelease {
   }) {
     return AppRelease(
       version: version,
-      url: '',
-      sha256: '',
-      sizeBytes: 0,
-      file: '',
       mandatory: mandatory,
       minSupportedVersion: minSupportedVersion,
     );
@@ -182,7 +160,7 @@ class UpdateObservation {
   final UpdateAction action;
 
   /// The full release entry, when we have it. Null when only headers have been
-  /// seen -- enough to know an update exists, not enough to download it.
+  /// seen -- enough to know an update exists, not enough to say what is in it.
   final AppRelease? release;
 
   bool get hasUpdate => action != UpdateAction.none;

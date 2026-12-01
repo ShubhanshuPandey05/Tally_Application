@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
 /*
- * A two-page router in thirty lines, rather than a dependency.
+ * A small router in thirty lines, rather than a dependency.
  *
- * The site has exactly two documents — the pitch and the setup guide — and both
- * are static. Caddy already serves index.html for any unmatched path
+ * The site has four documents — the pitch, the setup guide, the privacy policy
+ * and account deletion — and all are static. Caddy already serves index.html for any unmatched path
  * (`try_files {path} /index.html`), so /docs survives a refresh and a shared
  * link. That, plus the History API, is the whole requirement.
  */

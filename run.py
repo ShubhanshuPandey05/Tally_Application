@@ -22,15 +22,18 @@ Production:
     preflight   Refuse-to-deploy checks against the current environment
     image       Build the backend container image
     connector   Build the Windows connector installer (Windows only)
-    release     Build the signed-ready app bundles
+    release     Build the app bundle for Google Play, and the web build
     publish     Regenerate the update manifest from the staged artefacts
     prod        Everything above, in order, then commit and push
 
-`connector` and `release` stage their output and publish automatically, and
-publishing mirrors into the directory the production stack serves -- so any of
-the three reaches customers. Run `publish` on its own after editing
-deploy/release-policy.json -- to mark a release mandatory, or to raise the floor
-below which clients refuse to run.
+`connector` stages its installer and publishes automatically, and publishing
+mirrors into the directory the production stack serves -- so it reaches
+customers. Run `publish` on its own after editing deploy/release-policy.json: to
+mark a release mandatory, to raise the floor below which clients refuse to run,
+or to announce an app version once it is live on Google Play.
+
+The app is installed and updated from Google Play only. `release` builds the
+bundle to upload there and stages nothing for download.
 
 `prod` is the release-day command: check, build both artefacts against the
 production API URL, publish, and push. Windows only, because the connector is.
@@ -70,6 +73,8 @@ PROD_DOWNLOADS = ROOT / "deploy" / "prod" / "downloads"
 #: The human half of the manifest: mandatory flags, floors, release notes.
 RELEASE_POLICY = ROOT / "deploy" / "release-policy.json"
 MANIFEST = DOWNLOADS / "manifest.json"
+#: The only place the app is installed or updated from.
+PLAY_LISTING = "https://play.google.com/store/apps/details?id=com.jsrprimesolution.bizector"
 
 # --------------------------------------------------------------------------
 # Production hostnames
@@ -620,17 +625,15 @@ def cmd_publish(_: list[str]) -> int:
 
     policy = json.loads(RELEASE_POLICY.read_text(encoding="utf-8"))
     connector = connector_version()
-    app_version, app_build = mobile_version()
 
     targets = [
-        ("connector", connector, None, f"BizectorConnector-Setup-{connector}.exe"),
-        ("android", app_version, app_build, f"Bizector-{app_version}.apk"),
+        ("connector", connector, f"BizectorConnector-Setup-{connector}.exe"),
     ]
 
     entries: dict[str, object] = {}
     missing: list[str] = []
 
-    for platform, version, build, filename in targets:
+    for platform, version, filename in targets:
         artefact = DOWNLOADS / filename
         if not artefact.is_file():
             missing.append(f"{platform}: {filename}")
@@ -650,16 +653,21 @@ def cmd_publish(_: list[str]) -> int:
             "min_supported_version": rules.get("min_supported_version", version),
             "notes": rules.get("notes", ""),
         }
-        if build is not None:
-            entry["build_number"] = build
         entries[platform] = entry
         print(f"  {platform:<10} {version:<10} {artefact.stat().st_size / 1e6:6.1f} MB  {filename}")
 
     if not entries:
         return usage_error(
-            f"no artefacts found in {DOWNLOADS}\n"
-            "       build them first: `python run.py connector` / `python run.py release <url>`"
+            f"no installer found in {DOWNLOADS}\n"
+            "       build it first: `python run.py connector`"
         )
+
+    play = play_entry(policy.get("android", {}))
+    if play is None:
+        print("  android    not announced -- no play_version in deploy/release-policy.json")
+    else:
+        entries["android"] = play
+        print(f"  android    {play['version']:<10} on Google Play")
 
     manifest = {
         "schema": 1,
@@ -692,6 +700,43 @@ def cmd_publish(_: list[str]) -> int:
     return 0
 
 
+def play_entry(rules: dict[str, object]) -> dict[str, object] | None:
+    """The manifest's Android entry, or None while nothing is live on Play.
+
+    The one version in the manifest a human types, because Google decides when
+    it becomes true: a bundle sits in review for hours or days after it is
+    built. Announcing it from pubspec at build time would send people to a
+    listing with no update on it -- and with a raised floor, would lock them out
+    of their books until the review finished.
+
+    Refused rather than published when it cannot be right: a version newer than
+    this tree is a typo that tells every phone to update for ever, and a floor
+    above what Play offers is one nobody can reach.
+    """
+    version = str(rules.get("play_version") or "")
+    if not version:
+        return None
+
+    def key(value: str) -> tuple[int, ...]:
+        return tuple(int(part) for part in value.split("."))
+
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        sys.exit(f"release-policy.json: play_version {version!r} is not x.y.z")
+    if key(version) > key(mobile_version()[0]):
+        sys.exit(f"release-policy.json: play_version {version} is newer than the app in this tree")
+    floor = str(rules.get("min_supported_version") or "0.0.0")
+    if key(floor) > key(version):
+        sys.exit(f"release-policy.json: the app floor {floor} is above play_version {version}")
+
+    return {
+        "version": version,
+        "url": PLAY_LISTING,
+        "mandatory": bool(rules.get("mandatory", False)),
+        "min_supported_version": floor,
+        "notes": rules.get("notes", ""),
+    }
+
+
 def inno_compiler() -> str | None:
     """Locate ISCC.exe, the Inno Setup command-line compiler.
 
@@ -717,7 +762,7 @@ def inno_compiler() -> str | None:
 
 
 def cmd_release(argv: list[str]) -> int:
-    """Build the app against a real API URL.
+    """Build the app against a real API URL: the Play bundle and the web build.
 
     The URL is required and has no default. A release build that silently
     pointed at a developer's laptop is the kind of mistake you find out about
@@ -760,32 +805,27 @@ def cmd_release(argv: list[str]) -> int:
             "! apps/mobile/firebase.json is missing: this build cannot send SMS codes\n"
             "  or receive notifications. See apps/mobile/firebase.example.json.\n"
         )
-    # apk as well as appbundle: an .aab cannot be installed on a phone. It is
-    # a Play Store upload format, so a pilot that downloads the app from our own
-    # site -- which is how UAT works before any store listing exists -- needs the
-    # apk or it has nothing to install.
-    for target in (["apk"], ["appbundle"], ["web"]):
+    # No APK. The app is installed and updated from Google Play only, and a
+    # tester gets it from Play's internal testing track like everybody else.
+    for target in (["appbundle"], ["web"]):
         if run([flutter, "build", *target, "--release", *defines], cwd=MOBILE) != 0:
             return 1
-    print("\nBuilt in apps/mobile:")
-    print("  build/app/outputs/flutter-apk/app-release.apk   (sideload / website)")
-    print("  build/app/outputs/bundle/release/               (Play Store upload)")
-    print("  build/web/                                      (Flutter web)")
+    version, build_number = mobile_version()
+    folder = MOBILE / "build" / "app" / "outputs" / "bundle" / "release"
+    built = folder / "app-release.aab"
+    if not built.is_file():
+        return usage_error(f"flutter reported success but {built} is missing")
+    # Versioned, because Play refuses a build number it has already seen and
+    # two files called app-release.aab cannot be told apart.
+    bundle = folder / f"Bizector-{version}+{build_number}.aab"
+    shutil.copy2(built, bundle)
 
-    # Renamed on the way out: the APK the site links to, and that the update
-    # manifest names, carries its version. `app-release.apk` would overwrite
-    # the previous release in place and leave every older manifest dangling.
-    version, _ = mobile_version()
-    apk = MOBILE / "build" / "app" / "outputs" / "flutter-apk" / "app-release.apk"
-    if not apk.is_file():
-        return usage_error(f"flutter reported success but {apk} is missing")
-
-    print()
-    staged = DOWNLOADS / f"Bizector-{version}.apk"
-    DOWNLOADS.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(apk, staged)
-    print(f"Staged {staged.relative_to(ROOT)}")
-    return cmd_publish([])
+    print(f"\nFor Google Play: {bundle}")
+    print(f"Web build:       {MOBILE / 'build' / 'web'}")
+    print("\nWhen this version is live on Play, set android.play_version to")
+    print(f'"{version}" in deploy/release-policy.json and run `python run.py publish`.')
+    print("Until then no phone is told about it.")
+    return 0
 
 
 # --------------------------------------------------------------------------
@@ -816,7 +856,7 @@ def mirror_downloads() -> None:
 
     artefacts = [
         p for p in DOWNLOADS.iterdir()
-        if p.is_file() and p.suffix in {".exe", ".apk"}
+        if p.is_file() and p.suffix == ".exe"
     ]
     for artefact in artefacts:
         _copy_artefact(artefact, PROD_DOWNLOADS / artefact.name)

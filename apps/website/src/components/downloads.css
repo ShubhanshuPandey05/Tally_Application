@@ -74,6 +74,11 @@
   white-space: normal;
 }
 
+.dl-soon {
+  font-weight: 500;
+  color: var(--ink);
+}
+
 .dl-qr {
   display: flex;
   align-items: center;

@@ -5,7 +5,7 @@ publish_to: 'none'
 # Must match the APK the site links to and the update manifest names: the
 # updater compares this against the manifest, so a pubspec that disagrees with
 # the shipped artefact makes every client believe it is permanently out of date.
-version: 0.15.0+16
+version: 0.16.0+17
 
 environment:
   sdk: ^3.5.3
@@ -54,9 +54,8 @@ dependencies:
   # a dusty monitor under shop lighting is a scanner nobody uses twice.
   mobile_scanner: ^5.2.3
 
-  # Hands the APK download to the browser. Installing a package from our own
-  # storage would need REQUEST_INSTALL_PACKAGES and a FileProvider; the browser
-  # already owns that flow and shows the prompt users recognise.
+  # Opens the app's Google Play page for an update, and an email to us for an
+  # account deletion request.
   url_launcher: ^6.3.0
 
   # Sharing a voucher or a statement as a document. `pdf` draws it and

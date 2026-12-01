@@ -5,24 +5,28 @@
 /// with no account, no session and possibly no signal. A wording change ships
 /// with a release, and [LegalDocument.updated] says which version they read.
 ///
+/// The website publishes the same privacy policy and deletion page, because
+/// Google Play needs both at a public address. This file is the source:
+/// `test/legal_test.dart` fails when `apps/website/src/data/legal.json` differs
+/// from it, and rewrites it when run with `UPDATE_LEGAL=1` in the environment.
+///
 /// The text describes what the product actually does -- read-mostly, the one
 /// write path through optional vouchers, what the connector sends and what
 /// the server keeps -- so a change to any of those is a change to this file.
 library;
 
-/// The business behind the product. Every value in square brackets is a
-/// placeholder the owner has to supply before release.
+/// The business behind the product, as its owner gave it.
 class LegalDetails {
   const LegalDetails._();
 
   static const String productName = 'Bizector';
-  static const String legalName = '[Company legal name]';
-  static const String address = '[Registered office address]';
-  static const String contactEmail = '[contact email]';
-  static const String grievanceOfficer = '[Grievance Officer name]';
-  static const String grievanceEmail = '[grievance email]';
-  static const String jurisdictionCity = '[City]';
-  static const String serverLocation = '[server location]';
+  static const String legalName = 'JSR Prime Solution';
+  static const String address = 'Udhna, Surat, Gujarat, India';
+  static const String contactEmail = 'gaurav2tally@gmail.com';
+  static const String grievanceOfficer = 'Gaur Kumar Pandey';
+  static const String grievanceEmail = contactEmail;
+  static const String jurisdictionCity = 'Surat';
+  static const String serverLocation = 'Mumbai, India';
 }
 
 class LegalSection {
@@ -56,7 +60,7 @@ const String _us = LegalDetails.legalName;
 
 const LegalDocument termsOfUse = LegalDocument(
   title: 'Terms of Use',
-  updated: '17 October 2026',
+  updated: '1 December 2026',
   intro: 'These terms are an agreement between you and $_us ("we", "us"), the '
       'provider of $_p. They cover the $_p mobile app, its web version, the '
       '$_p Connector for Windows and the services behind them. By creating an '
@@ -79,9 +83,9 @@ const LegalDocument termsOfUse = LegalDocument(
           'sign in and which companies each person can see. Tell us straight '
           'away if you think someone else has used your account; "Sign out on '
           'all devices" in Profile ends every session at once.',
-      'A new account is reviewed before it can connect a Tally PC or add '
-          'people. Until then you can explore a sample company that is not real '
-          'business data.',
+      'A new account may start with a free trial, counted from the day you link '
+          'your first company. Until you link one you can explore a sample '
+          'company that is not real business data.',
     ]),
     LegalSection('3. Connecting TallyPrime', <String>[
       'To show your figures, you install the $_p Connector on the PC that runs '
@@ -130,6 +134,8 @@ const LegalDocument termsOfUse = LegalDocument(
           'agreed with us or with one of our partners. If a subscription lapses '
           'or is suspended, you may lose access to your data in the app until '
           'it is renewed. Your books in TallyPrime are never affected.',
+      'Fees already paid are not refunded when you delete your account or stop '
+          'using $_p before a subscription ends.',
     ]),
     LegalSection('8. Your data', <String>[
       'Your business data stays yours. You give us permission to store and '
@@ -146,7 +152,8 @@ const LegalDocument termsOfUse = LegalDocument(
           'that means you accept the new terms.',
     ]),
     LegalSection('10. Ending the agreement', <String>[
-      'You can stop using $_p at any time and ask us to close your account. We '
+      'You can stop using $_p at any time and ask us to delete your account, as '
+          'described under "Delete your account". We '
           'may suspend or close an account that breaks these terms or puts the '
           'service or other customers at risk. When an account closes we delete '
           'its data as set out in the Privacy Policy.',
@@ -177,7 +184,7 @@ const LegalDocument termsOfUse = LegalDocument(
 
 const LegalDocument privacyPolicy = LegalDocument(
   title: 'Privacy Policy',
-  updated: '17 October 2026',
+  updated: '1 December 2026',
   intro: 'This policy explains what $_p collects, why, where it is kept and '
       'what you can ask us to do with it. It is written to meet the Digital '
       'Personal Data Protection Act, 2023 and the Information Technology Act, '
@@ -185,12 +192,14 @@ const LegalDocument privacyPolicy = LegalDocument(
   sections: <LegalSection>[
     LegalSection('1. What we collect', <String>[
       'About you and your team:',
-      '• your name, email address and business name, and a password we store '
-          'only as a one-way hash;',
+      '• your name, email address, mobile number and business name, and a '
+          'password we store only as a one-way hash;',
       '• who belongs to your account, their role, and which companies each '
           'person can see;',
       '• the devices you sign in on (the app version, platform and a short '
-          'device description), so you can see and end your sessions.',
+          'device description), so you can see and end your sessions;',
+      '• if you allow notifications, the address Google gives your phone for '
+          'receiving them.',
       'From TallyPrime, through the connector on your PC:',
       '• company details, such as name and the years your books cover;',
       '• ledgers, groups, balances, stock items, stock levels, godowns and '
@@ -251,24 +260,30 @@ const LegalDocument privacyPolicy = LegalDocument(
           'product an account uses, never the figures in your books.',
       '• Service providers who host and run our infrastructure for us, under '
           'contracts that let them use it only to provide that service.',
+      '• Google Firebase, which delivers notifications to your phone. A '
+          'notification says that something happened and never carries an '
+          'amount, a party name or a figure. Where we check a mobile number by '
+          'SMS, Firebase also sends that code.',
       '• Authorities, when the law requires us to share it.',
     ]),
     LegalSection('6. How long we keep it', <String>[
       '• Your business data: for as long as the company is connected to your '
           'account. When you remove a company we keep its history so it can be '
-          'brought back if you add it again; ask us and we will delete it.',
+          'brought back if you add it again; ask us and we will delete it. '
+          'When you delete your account, it is all deleted.',
       '• Request records and diagnostic logs: two days.',
       '• Daily activity counts: 180 days.',
       '• Entries waiting to reach a PC that is switched off: seven days, then '
           'they expire.',
-      '• Account details: until the account is closed, and then only as long '
-          'as the law requires.',
+      '• Account details: until the account is deleted. Records of payments '
+          'are kept after that for as long as tax law requires.',
     ]),
     LegalSection('7. Your rights', <String>[
       'You can ask us to:',
       '• tell you what personal data we hold about you and how we use it;',
       '• correct or complete it;',
-      '• delete it, and close your account;',
+      '• delete it, with your account, as described under "Delete your '
+          'account";',
       '• name someone who can exercise these rights for you if you cannot.',
       'You can also withdraw your consent at any time. Write to the Grievance '
           'Officer below. We will reply within 30 days. If you are not '
@@ -287,6 +302,45 @@ const LegalDocument privacyPolicy = LegalDocument(
       LegalDetails.grievanceOfficer,
       '$_us, ${LegalDetails.address}',
       'Email: ${LegalDetails.grievanceEmail}',
+    ]),
+  ],
+);
+
+const LegalDocument accountDeletion = LegalDocument(
+  title: 'Delete your account',
+  updated: '1 December 2026',
+  intro: 'You can ask us at any time to delete your $_p account and the data '
+      'held with it. $_us handles these requests by email.',
+  sections: <LegalSection>[
+    LegalSection('How to ask', <String>[
+      'Write to ${LegalDetails.contactEmail} from the email address you sign in '
+          'with, with the subject "Delete my account". Tell us:',
+      '• your business name and registered mobile number;',
+      '• when to delete: now, or when your current subscription ends.',
+      'Deleting a business account has to be asked for by its admin, because it '
+          'removes everybody on it. Anyone else on the account can ask us to '
+          'delete only their own sign-in.',
+      'We reply to confirm it is really you, and delete within 30 days of that, '
+          'or of the day your subscription ends if you chose to wait.',
+    ]),
+    LegalSection('What is deleted', <String>[
+      '• your sign-in and those of everyone on the account: names, email '
+          'addresses, mobile numbers and passwords;',
+      '• all business data read from TallyPrime: companies, ledgers, stock, '
+          'vouchers and reports, together with the keys that could open any '
+          'backup copy of it;',
+      '• connected Tally PCs, sessions, settings and notification addresses.',
+      'This cannot be undone. Your books in TallyPrime on your own PC are not '
+          'touched. Uninstall the connector from that PC yourself.',
+    ]),
+    LegalSection('What is kept', <String>[
+      '• records of payments, for as long as tax law requires;',
+      '• request records and diagnostic logs, which are removed after two days.',
+    ]),
+    LegalSection('No refund', <String>[
+      'Deleting your account does not give a refund, whichever date you choose. '
+          'Any subscription time left and any extra amount paid are not '
+          'returned. If you choose to delete now, access ends straight away.',
     ]),
   ],
 );

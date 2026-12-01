@@ -106,7 +106,7 @@ void main() {
     test('a platform with no artefact is never stamped at all', () async {
       // The bug this prevents: a version with no platform key gets judged
       // against whichever entry the backend defaults to, so an iOS or web build
-      // could be refused with 426 over an Android APK it cannot install.
+      // could be refused with 426 over an Android version it cannot install.
       final UpdateSignal signal = UpdateSignal();
       final Dio dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
       dio.interceptors.add(
@@ -181,8 +181,8 @@ void main() {
   group('a refused request', () {
     const String body = '''
 {"error":{"code":"update_required","message":"too old","retryable":false,
-"detail":{"update":{"version":"0.3.0","url":"/downloads/Bizector-0.3.0.apk",
-"sha256":"ABC","size_bytes":23583706,"file":"Bizector-0.3.0.apk",
+"detail":{"update":{"version":"0.3.0",
+"url":"https://play.google.com/store/apps/details?id=com.jsrprimesolution.bizector",
 "mandatory":true,"min_supported_version":"0.2.0","notes":"Wire change."}}}}
 ''';
 
@@ -193,7 +193,6 @@ void main() {
       final UpdateObservation observed = result.signal.current!;
       expect(observed.action, UpdateAction.required);
       expect(observed.release?.version, '0.3.0');
-      expect(observed.release?.isDownloadable, isTrue);
       expect(observed.needsDetail, isFalse,
           reason: 'the refusal already described the build');
     });
@@ -282,8 +281,6 @@ void main() {
 
       expect(status.isRequired, isTrue);
       expect(status.release?.version, '0.3.0');
-      expect(status.release?.isDownloadable, isFalse,
-          reason: 'no url was ever supplied, so no download button is offered');
     });
 
     test('the backend saying "none" is up to date', () async {

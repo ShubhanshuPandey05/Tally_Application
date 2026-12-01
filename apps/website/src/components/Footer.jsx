@@ -2,7 +2,7 @@ import Logo from './Logo.jsx';
 import Phone from './Phone.jsx';
 import { Link, useRoute } from '../router.jsx';
 import { useManifest, useStats } from '../hooks.js';
-import { CONTACT_EMAIL } from '../data/site.js';
+import { CONTACT_EMAIL, PLAY_URL } from '../data/site.js';
 import './footer.css';
 
 const SHOT = [
@@ -43,9 +43,11 @@ function Closing() {
             <a className="btn btn-sun" href={connector.url} download>
               Download for Windows
             </a>
-            <a className="act" href={android.url} download>
-              Get the Android app
-            </a>
+            {android ? (
+              <a className="act" href={PLAY_URL}>
+                Get it on Google Play
+              </a>
+            ) : null}
           </div>
           <Counts />
         </div>
@@ -61,7 +63,7 @@ export default function Footer() {
   const route = useRoute();
   return (
     <>
-      {route === '/docs' ? null : <Closing />}
+      {['/docs', '/privacy', '/delete-account'].includes(route) ? null : <Closing />}
       <footer className="foot on-carbon">
         <div className="shell">
           <div className="foot-top">
@@ -76,6 +78,8 @@ export default function Footer() {
               <Link to="/#download">Download</Link>
               <Link to="/docs">Setup guide</Link>
               <Link to="/docs#trouble">Troubleshooting</Link>
+              <Link to="/privacy">Privacy policy</Link>
+              <Link to="/delete-account">Delete your account</Link>
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </nav>
           </div>

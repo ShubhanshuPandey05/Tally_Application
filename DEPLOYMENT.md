@@ -207,12 +207,17 @@ BIZECTOR_SMTP_PASSWORD=<smtp password>
 BIZECTOR_SMTP_FROM=Bizector <no-reply@your-domain>
 ```
 
-**Push notifications.** *Project settings → Service accounts → Generate new
-private key*, and pass the JSON (or a path to it):
+**Push notifications.** Free, with no billing account. In the app,
+`apps/mobile/firebase.json` (see the example beside it). On the server, *Project
+settings → Service accounts → Generate new private key*, flattened to one line
+in `prod.env` -- the containers mount no folder a key file could sit in:
 
 ```bash
-BIZECTOR_FCM_SERVICE_ACCOUNT=/run/secrets/fcm.json
+python3 -c "import json;print('BIZECTOR_FCM_SERVICE_ACCOUNT='+json.dumps(json.load(open('fcm.json'))))" >> prod.env
 ```
+
+Leave `BIZECTOR_FIREBASE_PROJECT_ID` unset unless SMS is paid for: that setting
+is what makes the app ask for a code at signup. Notifications do not need it.
 
 For iPhones, also upload an APNs key under *Project settings → Cloud Messaging*
 and enable Push Notifications in the Xcode project.
@@ -601,10 +606,9 @@ dist/
   assets/…
   downloads/
     BizectorConnector-Setup-0.1.0.exe
-    Bizector-0.1.0.apk
 ```
 
-Copy the signed installer (Part C) and, if you distribute one, the APK into
+Copy the signed installer (Part C) into
 `apps/website/public/downloads/` before running `npm run build` — Vite copies
 `public/` into `dist/` verbatim. Alternatively upload them straight to the host's
 `/downloads` path and point `downloads.js` at your CDN's absolute URLs instead.

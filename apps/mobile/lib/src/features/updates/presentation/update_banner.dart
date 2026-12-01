@@ -73,8 +73,8 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
             ),
           ),
           TextButton(
-            onPressed: () => ref.read(startUpdateProvider)(release),
-            child: const Text('Get it'),
+            onPressed: () => ref.read(openPlayStoreProvider)(),
+            child: const Text('Update'),
           ),
           IconButton(
             onPressed: () => setState(() => _dismissed = true),

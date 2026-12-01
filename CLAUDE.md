@@ -101,12 +101,12 @@ Release side:
 ```powershell
 python run.py preflight                          # refuse-to-deploy checks
 python run.py connector                          # Windows installer (Windows only)
-python run.py release https://api-bizector.jsrprimesolution.com   # app bundles + web (https only)
+python run.py release https://api-bizector.jsrprimesolution.com   # Play bundle + web (https only)
 python run.py publish                            # regenerate the update manifest
 ```
 
-`connector` and `release` stage their artefact and call `publish` automatically.
-Run `publish` alone after editing `deploy/release-policy.json`.
+`connector` stages its installer and calls `publish` automatically. Run `publish`
+alone after editing `deploy/release-policy.json`.
 
 `check` also builds `apps/website` and `apps/portal` when their `node_modules`
 exist, and names the ones it skipped when they do not. Neither has a test suite;
@@ -972,13 +972,24 @@ service without waiting for a corrected manifest to reach every phone;
 `BIZECTOR_PUSH_CONNECTOR_UPDATES=false` falls back to the poll.
 
 Connector installs are genuinely silent (Windows service, `/VERYSILENT`) but wait
-for Tally to go idle first — that wait is not negotiable. **Android cannot
-silently install an APK**; the download starts automatically, the system
-installer's confirmation cannot be suppressed.
+for Tally to go idle first — that wait is not negotiable.
 
-Version strings must match across `tally_connector/__init__.py`,
-`apps/mobile/pubspec.yaml` and `apps/website/src/data/downloads.js`, and the site
-must be rebuilt after changing them.
+**The app is installed and updated from Google Play only** (decided 2026-12-01).
+No APK is built, staged or linked, and the app's update button opens a listing
+compiled into it, never a URL from the server: Play removes an app that updates
+itself any other way. Google decides when a version becomes real, so the
+manifest's Android entry is not taken from pubspec. It is `android.play_version`
+in `release-policy.json`, set by hand once the version is live on Play, and
+`null` announces nothing. The website's Play link follows the same entry.
+
+The privacy policy and account deletion are public at `/privacy` and
+`/delete-account`, the addresses Play lists. Deletion is asked for by email and
+done by a person, now or when the subscription ends, and nothing is refunded.
+The text lives in `legal_documents.dart`; a test keeps the website's copy equal.
+
+The connector's version string must match across `tally_connector/__init__.py`
+and `apps/website/src/data/downloads.js`, and the site must be rebuilt after
+changing it.
 
 ---
 

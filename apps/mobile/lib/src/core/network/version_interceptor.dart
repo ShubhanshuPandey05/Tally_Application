@@ -27,7 +27,7 @@ class VersionInterceptor extends Interceptor {
   final UpdateSignal signal;
 
   /// Manifest key for this build (`android`), or null on a platform that has no
-  /// downloadable artefact. Sent so one backend can serve several clients.
+  /// store listing. Sent so one backend can serve several clients.
   ///
   /// Supplied rather than resolved here so there is exactly one answer to
   /// "which platform am I?" -- see `currentPlatformKey` in the updates domain.
@@ -58,7 +58,7 @@ class VersionInterceptor extends Interceptor {
     final String? key = platform;
     // Both, or neither. A version with no platform would be judged against
     // whichever entry the backend defaults to -- so an iOS or web build could be
-    // refused over an Android APK it has no way to install. Saying nothing means
+    // refused over an Android version it has no way to install. Saying nothing means
     // "no opinion", and the request is served.
     if (key != null && version != null && version.isNotEmpty) {
       options.headers[versionHeader] = version;
@@ -99,8 +99,8 @@ class VersionInterceptor extends Interceptor {
     );
   }
 
-  /// The 426 body carries the whole release entry, so the download can start
-  /// from the response that refused the request rather than after another fetch.
+  /// The 426 body carries the whole release entry, so the screen can say what
+  /// changed without another fetch.
   AppRelease? _releaseFromBody(Object? body) {
     if (body is! Map) return null;
     final Object? error = body['error'];

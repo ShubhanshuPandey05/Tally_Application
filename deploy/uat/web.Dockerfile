@@ -11,7 +11,7 @@
 # separate release cadences: changing the portal must not invalidate the cached
 # `npm ci` for the marketing site, and vice versa.
 #
-# Downloads (the installer and the APK) are deliberately NOT baked in. They are
+# Downloads (the installer) are deliberately NOT baked in. They are
 # large, they are built on Windows, and they change on a different cadence to the
 # site -- so they stay a bind mount.
 

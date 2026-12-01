@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -46,7 +47,7 @@ final FutureProvider<String> currentVersionProvider =
 ///  * **Nothing has been requested yet.** A cold start that has not yet hit the
 ///    API -- or one whose every request failed offline -- has no headers to read.
 ///  * **Headers detected an update but cannot describe it.** They carry versions,
-///    not a URL or a size. One fetch fills that in, and only when there is
+///    not release notes. One fetch fills that in, and only when there is
 ///    genuinely something to show.
 ///
 /// Every failure resolves to "up to date" rather than to an error, because a
@@ -71,7 +72,7 @@ final FutureProvider<UpdateStatus> updateStatusProvider =
 
   // Detected by headers, described by the manifest. A failure here still leaves
   // a usable verdict below -- the app can say "update to 0.2.0" and link out even
-  // without the size and notes.
+  // without the notes.
   final AppRelease? release =
       observed.release ?? await ref.watch(updateRepositoryProvider).fetch();
 
@@ -86,25 +87,20 @@ final FutureProvider<UpdateStatus> updateStatusProvider =
   return UpdateStatus.fromObservation(currentVersion: current, observation: observed);
 });
 
-/// Hands the download to the platform.
+/// Opens the app's Google Play page, where the update is. False if it could not.
 ///
-/// The APK goes to the browser rather than being fetched in-app. Android will
-/// not install a package straight from another app's storage without
-/// `REQUEST_INSTALL_PACKAGES` and a FileProvider -- a permission that also draws
-/// Play Store scrutiny on the appbundle we ship alongside the APK. The browser
-/// already owns this flow: it downloads, Android verifies the signing key on
-/// install, and the user sees the package-installer prompt they recognise.
-///
-/// The install prompt itself cannot be skipped by any app without device-owner
-/// privileges, so the automation worth having is starting the download without
-/// being asked -- which [UpdateGate] does -- not eliminating the confirmation.
-final Provider<Future<bool> Function(AppRelease)> startUpdateProvider =
-    Provider<Future<bool> Function(AppRelease)>((Ref ref) {
-  final UpdateRepository repository = ref.watch(updateRepositoryProvider);
-  return (AppRelease release) async {
-    return launchUrl(
-      repository.downloadUri(release),
-      mode: LaunchMode.externalApplication,
-    );
+/// Play is the only place updates come from: the app downloads no package and
+/// points at none, because Play's policy forbids an app it distributes from
+/// updating itself any other way.
+final Provider<Future<bool> Function()> openPlayStoreProvider =
+    Provider<Future<bool> Function()>((Ref ref) {
+  return () async {
+    try {
+      return await launchUrl(playStoreListing, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // No browser and no Play Store -- rare, but it throws rather than
+      // answering false, and the caller has a line to show either way.
+      return false;
+    }
   };
 });

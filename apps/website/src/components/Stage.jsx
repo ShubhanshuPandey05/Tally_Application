@@ -5,6 +5,7 @@ import Roll, { CustomersPage, DayBookPage, DebtorsPage, StockPage } from './Pape
 import { DAYBOOK } from '../data/ledger.js';
 import { Link } from '../router.jsx';
 import { useManifest, useMedia, mb } from '../hooks.js';
+import { PLAY_URL } from '../data/site.js';
 import './stage.css';
 
 /*
@@ -77,9 +78,11 @@ function Copy() {
         <a className="btn btn-sun" href={connector.url} download>
           Download for Windows <small className="num">{mb(connector.size_bytes)}</small>
         </a>
-        <a className="act" href={android.url} download>
-          Get the Android app
-        </a>
+        {android ? (
+          <a className="act" href={PLAY_URL}>
+            Get it on Google Play
+          </a>
+        ) : null}
       </div>
       <p className="stage-fine">
         Free for seven days, counted from the day you link your first company.

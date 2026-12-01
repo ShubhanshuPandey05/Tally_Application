@@ -5,11 +5,11 @@ Caddy serves this directory at `https://<UAT_DOMAIN>/downloads/`.
 | File | Written by |
 |---|---|
 | `BizectorConnector-Setup-<version>.exe` | `python run.py connector` (Windows) |
-| `Bizector-<version>.apk`                | `python run.py release https://<UAT_DOMAIN>` |
-| `manifest.json`                          | `python run.py publish` (both commands call it) |
+| `manifest.json`                          | `python run.py publish` (`connector` calls it) |
 
-Both build commands stage their artefact here and regenerate the manifest, so
-the normal path needs no copying by hand.
+`connector` stages its installer here and regenerates the manifest, so the
+normal path needs no copying by hand. The app is not here: it is installed and
+updated from Google Play only.
 
 ## manifest.json is what makes an update live
 

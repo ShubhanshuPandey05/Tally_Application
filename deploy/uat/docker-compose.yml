@@ -101,7 +101,7 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # Where the connector installer and the APK are dropped. Kept outside the
+      # Where the connector installer is dropped. Kept outside the
       # site build so publishing a new installer does not mean rebuilding the
       # site -- only the version strings in downloads.js do.
       - ./downloads:/srv/downloads:ro

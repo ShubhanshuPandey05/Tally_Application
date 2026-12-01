@@ -40,15 +40,8 @@ class UpdateGate extends ConsumerWidget {
 
 /// The one screen a user cannot navigate away from.
 ///
-/// Starts the download itself on first build instead of waiting to be asked. The
-/// user has no alternative action available -- the app behind this screen cannot
-/// be served -- so making them press a button first is a step that exists only to
-/// be pressed.
-///
-/// What cannot be automated is the install itself: Android will not install a
-/// package without the user confirming it, whatever an app asks for, short of
-/// device-owner privileges. So the download starts by itself and the system
-/// package installer takes it from there.
+/// Waits to be pressed rather than opening Google Play by itself: being thrown
+/// into another app on launch, with no word why, reads as something gone wrong.
 class UpdateRequiredScreen extends ConsumerStatefulWidget {
   const UpdateRequiredScreen({required this.status, super.key});
 
@@ -59,55 +52,17 @@ class UpdateRequiredScreen extends ConsumerStatefulWidget {
 }
 
 class _UpdateRequiredScreenState extends ConsumerState<UpdateRequiredScreen> {
-  /// Guards against a second launch. This widget rebuilds whenever the update
-  /// providers do, and handing the same URL to the browser on each rebuild would
-  /// open a tab per rebuild.
-  bool _started = false;
-  bool _launching = false;
   bool _failed = false;
 
-  @override
-  void initState() {
-    super.initState();
-    // Deferred by one frame: launching an external application during the first
-    // build of a route is fought over by the framework, and a download that
-    // silently does not start is worse than one that starts a frame late.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
-  }
-
-  Future<void> _start() async {
-    final AppRelease? release = widget.status.release;
-    if (_started || release == null || !release.isDownloadable || !mounted) return;
-    _started = true;
-
-    setState(() {
-      _launching = true;
-      _failed = false;
-    });
-
-    bool ok = false;
-    try {
-      ok = await ref.read(startUpdateProvider)(release);
-    } finally {
-      if (mounted) {
-        setState(() {
-          _launching = false;
-          _failed = !ok;
-        });
-      }
-    }
-  }
-
-  Future<void> _retry() async {
-    _started = false;
-    await _start();
+  Future<void> _open() async {
+    final bool ok = await ref.read(openPlayStoreProvider)();
+    if (mounted) setState(() => _failed = !ok);
   }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final AppRelease? release = widget.status.release;
-    final bool downloadable = release != null && release.isDownloadable;
 
     return Scaffold(
       body: SafeArea(
@@ -134,11 +89,8 @@ class _UpdateRequiredScreenState extends ConsumerState<UpdateRequiredScreen> {
                   // Says why, not just what. "Update required" with no reason
                   // reads as an app being difficult; the real reason is that
                   // this build can no longer read Tally correctly.
-                  downloadable
-                      ? 'This version can no longer read your data correctly. '
-                          'The download has started -- open it to install.'
-                      : 'This version can no longer read your data correctly. '
-                          'Install the latest build to carry on.',
+                  'This version can no longer read your data correctly. '
+                  'Update it on Google Play to carry on.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -159,37 +111,15 @@ class _UpdateRequiredScreenState extends ConsumerState<UpdateRequiredScreen> {
                   ),
                 ],
                 const SizedBox(height: 28),
-                if (downloadable)
-                  FilledButton.icon(
-                    // Still a button, even though the download already started:
-                    // it is how someone who dismissed the browser, or who lost
-                    // the notification, gets a second go.
-                    onPressed: _launching ? null : _retry,
-                    icon: _launching
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(_failed
-                            ? Icons.refresh_rounded
-                            : Icons.download_rounded),
-                    label: Text(
-                      _launching
-                          ? 'Opening the download...'
-                          : _failed
-                              ? 'Try the download again'
-                              : 'Download ${release.version}  ${release.sizeBytes > 0 ? " ·  ${release.sizeLabel}" : ""}',
-                    ),
-                  )
-                else
-                  const Text(
-                    'Open the Bizector website to download the latest version.',
-                    textAlign: TextAlign.center,
-                  ),
+                FilledButton(
+                  onPressed: _open,
+                  child: const Text('Update on Google Play'),
+                ),
                 if (_failed) ...<Widget>[
                   const SizedBox(height: 10),
                   Text(
-                    'Could not open the download. Check your connection.',
+                    'Could not open Google Play. Open it yourself and search '
+                    'for Bizector.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.error,

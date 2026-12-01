@@ -20,6 +20,7 @@ import '../features/entries/domain/entry_draft.dart';
 import '../features/entries/presentation/new_entry_screen.dart';
 import '../features/entries/presentation/pending_entries_screen.dart';
 import '../features/legal/domain/legal_documents.dart';
+import '../features/legal/presentation/delete_account_screen.dart';
 import '../features/legal/presentation/legal_screen.dart';
 import '../features/reports/presentation/daybook_screen.dart';
 import '../features/reports/presentation/godown_screen.dart';
@@ -53,10 +54,12 @@ class Routes {
   static const String signUp = '/sign-up';
   static const String forgotPassword = '/forgot-password';
 
-  /// Readable signed in or out: sign-up links to both, and somebody must be
-  /// able to read what they agree to before they have an account.
+  /// Readable signed in or out: sign-up links to the first two, and somebody
+  /// must be able to read what they agree to before they have an account.
+  /// Deletion stays reachable for an account that has lapsed.
   static const String terms = '/legal/terms';
   static const String privacy = '/legal/privacy';
+  static const String deleteAccount = '/legal/delete-account';
   static const String dashboard = '/';
   static const String reports = '/reports';
   static const String summary = '/summary';
@@ -182,7 +185,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       if (auth.status == AuthStatus.unknown) {
         return location == Routes.splash ? null : Routes.splash;
       }
-      if (location == Routes.terms || location == Routes.privacy) return null;
+      if (location == Routes.terms ||
+          location == Routes.privacy ||
+          location == Routes.deleteAccount) {
+        return null;
+      }
       if (!auth.isSignedIn) {
         return onAuthScreen ? null : Routes.signIn;
       }
@@ -254,6 +261,12 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         parentNavigatorKey: _rootKey,
         builder: (BuildContext context, GoRouterState state) =>
             const LegalScreen(document: privacyPolicy),
+      ),
+      GoRoute(
+        path: Routes.deleteAccount,
+        parentNavigatorKey: _rootKey,
+        builder: (BuildContext context, GoRouterState state) =>
+            const DeleteAccountScreen(),
       ),
       ShellRoute(
         navigatorKey: _shellKey,

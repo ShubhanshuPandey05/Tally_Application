@@ -90,7 +90,7 @@
 		import api_proxy
 	}
 
-	# The connector installer and the APK. `browse` is deliberately off: a
+	# The connector installer. `browse` is deliberately off: a
 	# directory listing would advertise every build ever dropped here.
 	handle /downloads/* {
 		root * /srv

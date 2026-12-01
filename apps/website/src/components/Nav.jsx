@@ -13,7 +13,7 @@ const LINKS = [
 
 /** Whether the bar is over carbon or over white right now. */
 function useTone(route) {
-  const [dark, setDark] = useState(route !== '/docs');
+  const [dark, setDark] = useState(route === '/');
 
   useEffect(() => {
     let frame = 0;

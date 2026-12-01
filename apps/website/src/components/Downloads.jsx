@@ -1,10 +1,10 @@
 import { Link } from '../router.jsx';
 import { useManifest, mb, shortHash } from '../hooks.js';
-import { CONTACT_EMAIL } from '../data/site.js';
+import { CONTACT_EMAIL, PLAY_URL } from '../data/site.js';
 import './downloads.css';
 
 function Artefact({ where, title, needs, artefact, points, action, children }) {
-  const hash = shortHash(artefact.sha256);
+  const hash = shortHash(artefact?.sha256);
   return (
     <article className="dl-row">
       <div className="dl-name">
@@ -22,12 +22,15 @@ function Artefact({ where, title, needs, artefact, points, action, children }) {
             <dt>Needs</dt>
             <dd>{needs}</dd>
           </div>
-          <div>
-            <dt>Version</dt>
-            <dd>
-              {artefact.version}, {mb(artefact.size_bytes)}
-            </dd>
-          </div>
+          {artefact ? (
+            <div>
+              <dt>Version</dt>
+              <dd>
+                {artefact.version}
+                {artefact.size_bytes ? `, ${mb(artefact.size_bytes)}` : null}
+              </dd>
+            </div>
+          ) : null}
           {hash ? (
             <div>
               <dt>SHA-256</dt>
@@ -39,9 +42,7 @@ function Artefact({ where, title, needs, artefact, points, action, children }) {
         </dl>
       </div>
       <div className="dl-act">
-        <a className="btn" href={artefact.url} download>
-          {action}
-        </a>
+        {action}
         {children}
       </div>
     </article>
@@ -71,7 +72,11 @@ export default function Downloads() {
           title="Windows connector"
           needs="Windows 10 or 11, 64-bit, with TallyPrime"
           artefact={connector}
-          action="Download for Windows"
+          action={
+            <a className="btn" href={connector.url} download>
+              Download for Windows
+            </a>
+          }
           points={[
             'Installs for your own user. No administrator rights.',
             'Sign in on the PC, or scan its code from your phone.',
@@ -88,7 +93,15 @@ export default function Downloads() {
           title="Android app"
           needs="Android 6.0 or later"
           artefact={android}
-          action="Download the APK"
+          action={
+            android ? (
+              <a className="btn" href={PLAY_URL}>
+                Get it on Google Play
+              </a>
+            ) : (
+              <p className="dl-soon">Coming to Google Play</p>
+            )
+          }
           points={[
             'Dashboard, every report, and voucher entry.',
             'Light, dim and dark.',
@@ -103,8 +116,8 @@ export default function Downloads() {
 
         <p className="dl-note">
           The installer is not code-signed yet, so Windows warns that the publisher is unknown:
-          choose More info, then Run anyway. Android asks once to allow installs from your browser.
-          Compare the SHA-256 if you want to be sure a file is ours. There is no iPhone app yet.
+          choose More info, then Run anyway. Compare the SHA-256 if you want to be sure the file is
+          ours. The app comes from Google Play only. There is no iPhone app yet.
         </p>
       </div>
     </section>

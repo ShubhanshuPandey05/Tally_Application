@@ -241,6 +241,13 @@ class SettingsScreen extends ConsumerWidget {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push(Routes.privacy),
                   ),
+                  const Divider(indent: 68, height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.person_remove_outlined),
+                    title: const Text('Delete account'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(Routes.deleteAccount),
+                  ),
                 ],
               ),
             ),
@@ -359,14 +366,14 @@ class _UpdateCard extends ConsumerWidget {
                 ],
                 const SizedBox(height: 6),
                 Text(
-                  'You have ${value.currentVersion} · ${release.sizeLabel}',
+                  'You have ${value.currentVersion}',
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: context.mutedColor),
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  onPressed: () => ref.read(startUpdateProvider)(release),
-                  child: const Text('Update'),
+                  onPressed: () => ref.read(openPlayStoreProvider)(),
+                  child: const Text('Update on Google Play'),
                 ),
               ],
             ),
