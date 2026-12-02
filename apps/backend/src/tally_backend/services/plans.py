@@ -29,6 +29,11 @@ PLAN_TERM = timedelta(days=365)
 #: the arithmetic stays in integers.
 GST_PERCENT = 18
 
+#: How close to its end a paid plan counts as "ending soon": the renewals the
+#: Sales page asks somebody to chase, and the accounts a renewal reminder from
+#: the portal goes to. One number, so the two never name different accounts.
+EXPIRING_WITHIN_DAYS = 30
+
 
 class PlanCode(StrEnum):
     STANDARD = "standard"

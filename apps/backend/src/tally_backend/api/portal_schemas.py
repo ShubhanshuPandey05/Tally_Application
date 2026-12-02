@@ -14,6 +14,7 @@ and the usage counters safe to put in one flat object.
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -526,3 +527,104 @@ class AccountUsageResponse(BaseModel):
     series: list[UsageDay]
     people: list[PersonUsage]
     tracking_since: date | None = None
+
+
+# --------------------------------------------------------------------------
+# Notifications
+# --------------------------------------------------------------------------
+
+#: The limits here are loose on purpose. The exact ones -- 65 characters for a
+#: title, 240 for the message -- are checked in ``services.announcements``,
+#: which answers in a sentence instead of a 422 naming a field path.
+_Segment = Literal["everyone", "trial", "ending"]
+_Audience = Literal["everyone", "trial", "ending", "account", "person"]
+
+
+class NotificationTemplateRequest(BaseModel):
+    name: str = Field(max_length=200)
+    title: str = Field(max_length=400)
+    body: str = Field(max_length=1000)
+    #: Who it is usually for. Choosing the template chooses them too.
+    audience: _Segment | None = None
+    admins_only: bool = False
+
+
+class NotificationTemplateResponse(BaseModel):
+    id: str
+    name: str
+    title: str
+    body: str
+    audience: str | None = None
+    admins_only: bool = False
+    #: One of the templates every portal starts with.
+    built_in: bool = False
+    updated_at: UtcDatetime
+
+
+class NotificationTargetRequest(BaseModel):
+    audience: _Audience
+    #: The account, or the person, for the two audiences that name one.
+    target_id: str | None = Field(default=None, max_length=32)
+    admins_only: bool = False
+
+
+class NotificationReach(BaseModel):
+    """Who a send would reach, before it is sent."""
+
+    label: str
+    #: In the audience and able to receive it.
+    people: int
+    #: In the audience at all. The difference is people with no phone that
+    #: can receive one: an older app, notifications refused, never signed in.
+    everyone: int
+    devices: int
+
+
+class SendNotificationRequest(NotificationTargetRequest):
+    title: str = Field(max_length=400)
+    body: str = Field(max_length=1000)
+    #: The template it started from, for the history. Its words are not reread:
+    #: what was sent is what is in ``title`` and ``body``.
+    template_id: str | None = Field(default=None, max_length=32)
+
+
+class NotificationSendResponse(BaseModel):
+    id: str
+    title: str
+    body: str
+    audience: str
+    target_id: str | None = None
+    target_label: str | None = None
+    admins_only: bool = False
+    template_name: str | None = None
+    sent_by_name: str | None = None
+    #: ``sending``, ``sent``, ``failed`` or ``interrupted``.
+    status: str
+    people: int
+    devices: int
+    delivered: int
+    failed: int
+    gone: int
+    created_at: UtcDatetime
+    finished_at: UtcDatetime | None = None
+
+
+class NotificationPerson(BaseModel):
+    """Somebody in an account, for choosing one person to send to."""
+
+    id: str
+    full_name: str | None = None
+    email: str
+    role: str
+    #: Phones that can receive a notification. None means nothing reaches them.
+    devices: int
+
+
+class NotificationCentreResponse(BaseModel):
+    #: False until the server holds a Firebase key. Templates can be written
+    #: either way; nothing can be sent.
+    enabled: bool
+    ending_within_days: int
+    placeholders: list[str]
+    templates: list[NotificationTemplateResponse]
+    sends: list[NotificationSendResponse]

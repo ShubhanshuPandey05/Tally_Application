@@ -34,7 +34,7 @@ from ...db.models import (
     as_utc,
     utc_now,
 )
-from ...services.plans import CATALOGUE
+from ...services.plans import CATALOGUE, EXPIRING_WITHIN_DAYS
 from ...services.trial import is_on_trial
 from ...services.usage import BUSINESS_TZ
 from ..deps import PlatformPrincipalDep, SessionDep
@@ -55,7 +55,6 @@ router = APIRouter(prefix="/portal", tags=["portal"])
 #: slim images ship no tz database, so the named zone failed to import there.
 _IST = BUSINESS_TZ
 
-EXPIRING_WITHIN_DAYS = 30
 
 
 def _financial_year_containing(day: date) -> tuple[date, date]:

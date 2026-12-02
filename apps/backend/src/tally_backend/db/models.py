@@ -462,6 +462,73 @@ class PushDevice(Base):
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
+class NotificationTemplate(Base, TimestampMixin):
+    """A notification an owner sends often enough not to want to type it again.
+
+    The built-in ones are rows like any other, put there at startup by their
+    ``key`` (``services.announcements.ensure_templates``). Removing one sets
+    ``deleted_at`` rather than deleting the row: a missing key is what tells the
+    next start to add it, so a deleted built-in would otherwise come back after
+    every deploy.
+    """
+
+    __tablename__ = "notification_templates"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    #: Names a built-in template; ``None`` for one an owner wrote.
+    key: Mapped[str | None] = mapped_column(String(40), unique=True, nullable=True)
+    name: Mapped[str] = mapped_column(String(80))
+    title: Mapped[str] = mapped_column(String(100))
+    body: Mapped[str] = mapped_column(String(400))
+    #: Who it is usually for -- ``everyone``, ``trial`` or ``ending`` -- so that
+    #: choosing it also chooses them. Empty for one meant for a single account.
+    audience: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    admins_only: Mapped[bool] = mapped_column(Boolean, default=False)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class NotificationSend(Base):
+    """One notification sent from the portal, and how far it got.
+
+    Written before the first message leaves and updated as batches go out, so
+    the record of a send exists even if the process dies halfway through it --
+    see ``services.announcements``. The sender's name and the audience are
+    copied in, and nothing points at another table: a send stays explainable
+    after the person who made it, or the account it went to, is gone.
+    """
+
+    __tablename__ = "notification_sends"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    sent_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    sent_by_name: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    template_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    #: As typed, placeholders and all. Each person got their own rendering.
+    title: Mapped[str] = mapped_column(String(100))
+    body: Mapped[str] = mapped_column(String(400))
+    #: ``everyone``, ``trial``, ``ending``, ``account`` or ``person``.
+    audience: Mapped[str] = mapped_column(String(20))
+    #: The account or person, for the two audiences that name one.
+    target_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    target_label: Mapped[str | None] = mapped_column(String(400), nullable=True)
+    admins_only: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: ``sending``, then ``sent``; ``failed`` when it stopped on an error and
+    #: ``interrupted`` when the server restarted under it. Never resumed: some
+    #: phones already have it, and nothing records which.
+    status: Mapped[str] = mapped_column(String(20), default="sending")
+    people: Mapped[int] = mapped_column(Integer, default=0)
+    devices: Mapped[int] = mapped_column(Integer, default=0)
+    delivered: Mapped[int] = mapped_column(Integer, default=0)
+    failed: Mapped[int] = mapped_column(Integer, default=0)
+    #: Phones FCM says no longer have the app. Counted apart from ``failed``,
+    #: because an uninstall is not something anybody needs to fix.
+    gone: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, index=True
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class RefreshToken(Base):
     """One row per issued refresh token, per device.
 

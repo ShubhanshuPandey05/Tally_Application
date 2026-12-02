@@ -5,4 +5,7 @@
          without the background showing a seam. Same ink as the app's own dark
          surfaces. -->
     <color name="ic_launcher_background">#0E0F11</color>
+    <!-- What Android tints the notification icon with: the app's blue, the
+         lower bowl of the B. -->
+    <color name="notification_accent">#2D5BFF</color>
 </resources>

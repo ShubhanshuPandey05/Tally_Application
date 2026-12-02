@@ -25,6 +25,7 @@ import BackendLogs from './pages/BackendLogs.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
 import ConnectorLogs from './pages/ConnectorLogs.jsx';
 import Overview from './pages/Overview.jsx';
+import Notifications from './pages/Notifications.jsx';
 import Partners from './pages/Partners.jsx';
 import Sales from './pages/Sales.jsx';
 import Settings from './pages/Settings.jsx';
@@ -98,6 +99,10 @@ export default function App() {
           <Route
             path="/partners"
             element={me.role === 'owner' ? <Partners me={me} /> : <Navigate to="/" replace />}
+          />
+          <Route
+            path="/notifications"
+            element={me.role === 'owner' ? <Notifications /> : <Navigate to="/" replace />}
           />
           <Route
             path="/logs/backend"

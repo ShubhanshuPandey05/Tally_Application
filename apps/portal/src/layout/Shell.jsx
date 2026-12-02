@@ -11,6 +11,7 @@ const SECTIONS = [
     { to: '/accounts', label: 'Accounts' },
     { to: '/sales', label: 'Sales' },
     { to: '/usage', label: 'Usage analytics' },
+    { to: '/notifications', label: 'Notifications', owner: true },
     { to: '/partners', label: 'Partners', owner: true },
   ],
   [

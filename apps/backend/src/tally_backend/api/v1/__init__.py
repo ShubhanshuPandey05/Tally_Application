@@ -18,6 +18,7 @@ from . import (
     pairing,
     portal,
     portal_logs,
+    portal_notifications,
     portal_sales,
     portal_usage,
     public,
@@ -51,6 +52,8 @@ api_router.include_router(portal_logs.router)
 api_router.include_router(portal_usage.router)
 #: Plans sold, by partner. Same authority and scoping as the rest of the portal.
 api_router.include_router(portal_sales.router)
+#: Notifications an owner sends to people's phones, and their templates.
+api_router.include_router(portal_notifications.router)
 api_router.include_router(connectors.router)
 api_router.include_router(companies.router)
 api_router.include_router(sync.router)

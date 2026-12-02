@@ -25,6 +25,7 @@ and a browser launch does not belong in the path of every build.
 | iOS | `AppIcon.appiconset/*` | black, full-bleed square |
 | Flutter web | `web/favicon.png`, `web/icons/*` | black tile |
 | Connector window | `windows/runner/resources/app_icon.ico` | black tile |
+| Android notifications | `drawable/ic_stat_bizector.xml` | the B in white, one shape; Android tints it |
 | App (`BrandMark`) | `lib/src/core/widgets/brand_outlines.dart` | outlines, painted in the app |
 | Documents, print | `marketing/bizector-brand/*.svg` | the B, the app icon, and the lockup for light and dark |
 

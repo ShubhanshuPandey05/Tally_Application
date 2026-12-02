@@ -56,6 +56,7 @@ src/
     Overview        who is waiting, then the figures
     Accounts        the list, and AccountDrawer for one account
     Partners        portal access (owner only)
+    Notifications   messages to phones, their templates, what was sent (owner only)
     BackendLogs     the API's own log (owner only)
     ConnectorLogs   what a customer's Tally PC reported
     Activity        the audit trail

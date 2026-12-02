@@ -25,7 +25,7 @@ import asyncio
 import json
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -55,6 +55,27 @@ class SendResult:
 
 #: Sends one message to one token. Swappable so tests can see what was sent.
 Transport = Callable[[str, dict[str, Any]], Awaitable[SendResult]]
+
+
+@dataclass(frozen=True)
+class Delivery:
+    """What a batch of messages came to."""
+
+    delivered: int = 0
+    #: Refused, timed out or raised -- worth a look if it is more than a few.
+    failed: int = 0
+    #: The app is no longer on that phone. Its token has been forgotten.
+    gone: int = 0
+
+
+def build_message(title: str, body: str, data: dict[str, str] | None = None) -> dict[str, Any]:
+    """An FCM message: what the lock screen shows, and what the app routes on."""
+    return {
+        "notification": {"title": title, "body": body},
+        # FCM data values must be strings; the app routes on these.
+        "data": {k: str(v) for k, v in (data or {}).items()},
+        "android": {"priority": "high"},
+    }
 
 
 def load_service_account(value: str | None) -> dict[str, Any] | None:
@@ -88,11 +109,72 @@ class PushService:
         self._access_token: str | None = None
         self._access_expires_at = 0.0
         self._lock = asyncio.Lock()
+        #: One client for every send, opened on the first. A notification to
+        #: everyone is a message per phone, and a fresh TLS handshake to Google
+        #: for each one would make the cost of a broadcast the handshakes.
+        self._client: httpx.AsyncClient | None = None
         self.transport: Transport = self._fcm_send
 
     @property
     def enabled(self) -> bool:
         return self._account is not None
+
+    async def close(self) -> None:
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
+
+    def _http(self) -> httpx.AsyncClient:
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=15.0)
+        return self._client
+
+    async def deliver(
+        self, batch: Sequence[tuple[str, dict[str, Any]]], *, concurrency: int = 16
+    ) -> Delivery:
+        """Send each message to its token, a few at a time. Never raises.
+
+        A token FCM reports as gone belongs to an app that was uninstalled, and
+        is deleted here so the next send does not try it again.
+        """
+        if not batch:
+            return Delivery()
+        if not self.enabled:
+            return Delivery(failed=len(batch))
+
+        gate = asyncio.Semaphore(max(1, concurrency))
+        errors: list[BaseException] = []
+
+        async def send(token: str, message: dict[str, Any]) -> SendResult:
+            async with gate:
+                try:
+                    return await self.transport(token, message)
+                except Exception as error:  # noqa: BLE001 - see the docstring
+                    errors.append(error)
+                    return SendResult(ok=False)
+
+        results = await asyncio.gather(*(send(token, message) for token, message in batch))
+        if errors:
+            # Once per batch, not once per phone: when FCM is down, every send
+            # in a broadcast to everyone fails the same way, and a line each
+            # would bury the log the support view reads.
+            logger.warning(
+                "%d of %d push sends raised; the first: %r", len(errors), len(batch), errors[0]
+            )
+
+        gone = [token for (token, _), result in zip(batch, results, strict=True) if result.gone]
+        if gone:
+            try:
+                async with self._session_factory() as session:
+                    await session.execute(delete(PushDevice).where(PushDevice.token.in_(gone)))
+                    await session.commit()
+            except Exception:
+                logger.exception("could not forget %d push tokens", len(gone))
+
+        delivered = sum(1 for result in results if result.ok)
+        return Delivery(
+            delivered=delivered, failed=len(results) - delivered - len(gone), gone=len(gone)
+        )
 
     async def notify_user(
         self,
@@ -117,27 +199,8 @@ class PushService:
                 )
             if not tokens:
                 return 0
-
-            message = {
-                "notification": {"title": title, "body": body},
-                # FCM data values must be strings; the app routes on these.
-                "data": {k: str(v) for k, v in (data or {}).items()},
-                "android": {"priority": "high"},
-            }
-            sent = 0
-            gone: list[str] = []
-            for token in tokens:
-                result = await self.transport(token, message)
-                if result.ok:
-                    sent += 1
-                elif result.gone:
-                    gone.append(token)
-
-            if gone:
-                async with self._session_factory() as session:
-                    await session.execute(delete(PushDevice).where(PushDevice.token.in_(gone)))
-                    await session.commit()
-            return sent
+            message = build_message(title, body, data)
+            return (await self.deliver([(token, message) for token in tokens])).delivered
         except Exception:
             logger.exception("push notification to %s failed", user_id)
             return 0
@@ -151,12 +214,11 @@ class PushService:
             "https://fcm.googleapis.com/v1/projects/"
             f"{self._account['project_id']}/messages:send"
         )
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.post(
-                url,
-                headers={"Authorization": f"Bearer {access}"},
-                json={"message": {**message, "token": token}},
-            )
+        response = await self._http().post(
+            url,
+            headers={"Authorization": f"Bearer {access}"},
+            json={"message": {**message, "token": token}},
+        )
         if response.status_code == 200:
             return SendResult(ok=True)
         # 404 UNREGISTERED is the documented answer for an uninstalled app;
@@ -189,16 +251,15 @@ class PushService:
                 self._account["private_key"],
                 algorithm="RS256",
             )
-            async with httpx.AsyncClient(timeout=15.0) as client:
-                response = await client.post(
-                    token_uri,
-                    data={
-                        "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
-                        "assertion": assertion,
-                    },
-                )
-                response.raise_for_status()
-                body = response.json()
+            response = await self._http().post(
+                token_uri,
+                data={
+                    "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+                    "assertion": assertion,
+                },
+            )
+            response.raise_for_status()
+            body = response.json()
             self._access_token = body["access_token"]
             # A minute early, so a token is never presented in its last second.
             self._access_expires_at = time.time() + int(body.get("expires_in", 3600)) - 60

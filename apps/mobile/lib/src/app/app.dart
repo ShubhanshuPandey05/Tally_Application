@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/application/auth_features.dart';
+import '../features/notifications/in_app_notice.dart';
 import '../features/notifications/push_registration.dart';
 import '../features/settings/application/theme_controller.dart';
 import '../features/updates/presentation/update_gate.dart';
@@ -21,7 +22,11 @@ class BizectorApp extends ConsumerStatefulWidget {
 }
 
 class _BizectorAppState extends ConsumerState<BizectorApp> {
+  /// For a notification that arrives while the app is open, which has no
+  /// screen of its own to be shown on.
+  final GlobalKey<ScaffoldMessengerState> _messenger = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<RemoteMessage>? _opened;
+  StreamSubscription<RemoteMessage>? _received;
 
   @override
   void initState() {
@@ -31,12 +36,16 @@ class _BizectorAppState extends ConsumerState<BizectorApp> {
       // it is running in the background.
       FirebaseMessaging.instance.getInitialMessage().then(_open).ignore();
       _opened = FirebaseMessaging.onMessageOpenedApp.listen(_open);
+      // And one that arrives while the app is in front, which Android hands
+      // to the app instead of drawing.
+      _received = FirebaseMessaging.onMessage.listen(_show);
     }
   }
 
   @override
   void dispose() {
     _opened?.cancel();
+    _received?.cancel();
     super.dispose();
   }
 
@@ -46,6 +55,21 @@ class _BizectorAppState extends ConsumerState<BizectorApp> {
     // Through the router, so its redirect still decides: a tap on a signed-out
     // phone lands on sign-in, not on somebody's entries.
     if (route != null) ref.read(routerProvider).go(route);
+  }
+
+  void _show(RemoteMessage message) {
+    final RemoteNotification? notification = message.notification;
+    if (notification == null) return;
+    final String? route = routeForNotification(message.data, Routes.pendingEntries);
+    _messenger.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        inAppNotice(
+          title: notification.title,
+          body: notification.body,
+          onOpen: route == null ? null : () => ref.read(routerProvider).go(route),
+        ),
+      );
   }
 
   @override
@@ -69,6 +93,7 @@ class _BizectorAppState extends ConsumerState<BizectorApp> {
       theme: AppTheme.forMode(mode),
       themeMode: ThemeMode.light,
       routerConfig: router,
+      scaffoldMessengerKey: _messenger,
       builder: (BuildContext context, Widget? child) {
         // Financial figures must stay legible at large accessibility text
         // sizes, but an unbounded scale breaks every KPI tile into ellipses.

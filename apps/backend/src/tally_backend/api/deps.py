@@ -47,6 +47,7 @@ from ..db.models import (
 )
 from ..hub import ConnectorHub
 from ..services.access_policy import AccessScope, load_scope
+from ..services.announcements import Announcer
 from ..services.auth import AuthService
 from ..services.dashboard import DashboardService
 from ..services.demo import demo_company_for
@@ -103,9 +104,14 @@ def get_mailer(request: Request) -> Mailer:
     return request.app.state.mailer
 
 
+def get_announcer(request: Request) -> Announcer:
+    return request.app.state.announcer
+
+
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 PhoneVerifierDep = Annotated[PhoneVerifier, Depends(get_phone_verifier)]
 MailerDep = Annotated[Mailer, Depends(get_mailer)]
+AnnouncerDep = Annotated[Announcer, Depends(get_announcer)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 HubDep = Annotated[ConnectorHub, Depends(get_hub)]
 SyncDep = Annotated[SyncCoordinator, Depends(get_sync)]

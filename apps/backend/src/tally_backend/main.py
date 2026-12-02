@@ -26,6 +26,7 @@ from .core.middleware import RateLimitMiddleware, RequestContextMiddleware
 from .core.version_middleware import ADVISORY_HEADERS, ClientVersionMiddleware
 from .db.session import create_all, create_engine, create_session_factory
 from .hub import ConnectorHub
+from .services.announcements import Announcer, ensure_templates
 from .services.connector_logs import ConnectorLogIngest
 from .services.data_keys import DataKeyring
 from .services.demo import ensure_demo_company
@@ -137,6 +138,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         hub.on_attach = queue.drain
         await queue.start()
 
+        # Notifications written in the portal. A send the last process died
+        # under is marked interrupted before anything can list it, and the
+        # built-in templates a release adds appear on its first start.
+        announcer = Announcer(app.state.session_factory, push)
+        app.state.announcer = announcer
+        await announcer.recover()
+        await ensure_templates(app.state.session_factory)
+
         # Both drain buffers that were already filling before the loop existed,
         # so nothing logged during construction or startup is lost.
         log_writer = LogWriter(
@@ -191,6 +200,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     await reseal_task
             await refresher.stop()
             await queue.stop()
+            await announcer.stop()
+            await push.close()
             # Stopped after the refresher so a sweep cannot spawn a backfill
             # into a coordinator that has already shut down.
             await sync.stop()
