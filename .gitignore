@@ -73,3 +73,7 @@ tmp
 # secrets, and `run.py prod` stages with `git add -A`.
 *.bak
 *.bak-*
+
+# The app's Firebase settings. Not secret (they ship inside every copy of the
+# app), but kept out of git so GitHub does not flag the API key in it.
+apps/mobile/firebase.json

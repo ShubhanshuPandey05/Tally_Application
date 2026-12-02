@@ -20,7 +20,15 @@ Future<String?> provePhoneIfNeeded(
   WidgetRef ref,
   String typed,
 ) async {
-  final AuthFeatures features = await ref.read(authFeaturesProvider.future);
+  AuthFeatures features = await ref.read(authFeaturesProvider.future);
+  if (features.phoneVerification == null) {
+    // Unknown because the sign-in screen was opened offline, and that answer
+    // is cached. Asked again before texting anyone: a project without SMS
+    // billing would otherwise put a code sheet in front of a signup the
+    // server never wanted proven, and the code would never arrive.
+    ref.invalidate(authFeaturesProvider);
+    features = await ref.read(authFeaturesProvider.future);
+  }
   if (!features.checksPhone) return null;
   if (!ref.read(firebaseReadyProvider)) {
     if (features.requiresPhoneProof) {
