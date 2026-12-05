@@ -12,7 +12,9 @@ import '../domain/phone.dart';
 /// Prove [typed] with an SMS code before a form that names it is sent.
 ///
 /// Returns the proof to send with the form, or null when there is nothing to
-/// send -- this build has no Firebase, or the server does not check numbers.
+/// send -- this build has no Firebase, the server does not check numbers or
+/// could not be asked, or the person went on without a code where the server
+/// takes a signup without one.
 /// Throws [PhoneProofCancelled] when the person closed the sheet, so the form
 /// stays open rather than going ahead without the step they walked away from.
 Future<String?> provePhoneIfNeeded(
@@ -20,16 +22,18 @@ Future<String?> provePhoneIfNeeded(
   WidgetRef ref,
   String typed,
 ) async {
-  AuthFeatures features = await ref.read(authFeaturesProvider.future);
-  if (features.phoneVerification == null) {
-    // Unknown because the sign-in screen was opened offline, and that answer
-    // is cached. Asked again before texting anyone: a project without SMS
-    // billing would otherwise put a code sheet in front of a signup the
-    // server never wanted proven, and the code would never arrive.
-    ref.invalidate(authFeaturesProvider);
-    features = await ref.read(authFeaturesProvider.future);
-  }
-  if (!features.checksPhone) return null;
+  // Asked afresh, never taken from the answer cached when the app started:
+  // that one can be days old, from before the server's setting changed, or
+  // lost offline. On 2026-12-05 a phone showed this sheet to a signup while
+  // the server was answering "off", and on a project with no SMS billing the
+  // code never came, so nobody could sign up.
+  ref.invalidate(authFeaturesProvider);
+  final AuthFeatures features = await ref.read(authFeaturesProvider.future);
+  // Unknown means the server could not be reached, and then nothing is
+  // texted: a code goes only where the server has said it checks one. The
+  // signup request finds the server or fails on its own, and a server that
+  // does require a proof refuses it in words.
+  if (features.phoneVerification == null || !features.checksPhone) return null;
   if (!ref.read(firebaseReadyProvider)) {
     if (features.requiresPhoneProof) {
       // Saying so here beats sending the form to be refused for a step this
@@ -48,20 +52,36 @@ Future<String?> provePhoneIfNeeded(
     context: context,
     isScrollControlled: true,
     isDismissible: false,
-    builder: (BuildContext context) => _PhoneCodeSheet(phone: phone),
+    builder: (BuildContext context) => _PhoneCodeSheet(
+      phone: phone,
+      canSkip: !features.requiresPhoneProof,
+    ),
   );
   if (token == null) throw const PhoneProofCancelled();
+  if (token == _withoutCode) return null;
   return token;
 }
+
+/// What the sheet answers when the person went on without a code, which only
+/// a server that does not require one allows. Never a real token: those are
+/// long JWTs.
+const String _withoutCode = '';
 
 class PhoneProofCancelled implements Exception {
   const PhoneProofCancelled();
 }
 
 class _PhoneCodeSheet extends ConsumerStatefulWidget {
-  const _PhoneCodeSheet({required this.phone});
+  const _PhoneCodeSheet({required this.phone, required this.canSkip});
 
   final String phone;
+
+  /// The server checks a code when one is sent but takes a signup without
+  /// one. Then a code that cannot be sent, or has not arrived by the time it
+  /// could be sent again, must not be the end of the signup: Firebase refuses
+  /// every send on a project without SMS billing, and an SMS can simply not
+  /// come.
+  final bool canSkip;
 
   @override
   ConsumerState<_PhoneCodeSheet> createState() => _PhoneCodeSheetState();
@@ -224,6 +244,11 @@ class _PhoneCodeSheetState extends ConsumerState<_PhoneCodeSheet> {
               ),
             ],
           ),
+          if (widget.canSkip && !_sending && (_error != null || _wait <= 0))
+            TextButton(
+              onPressed: _checking ? null : () => Navigator.of(context).pop(_withoutCode),
+              child: const Text('Continue without a code'),
+            ),
         ],
       ),
     );

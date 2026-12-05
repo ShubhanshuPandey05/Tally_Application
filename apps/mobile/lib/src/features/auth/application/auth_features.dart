@@ -17,9 +17,10 @@ class AuthFeatures {
   const AuthFeatures({required this.phoneVerification, required this.passwordReset});
 
   /// `off`, `optional` or `required` -- see `/v1/public/config`. Null when the
-  /// server could not be asked, which the forms treat as "prove it if you
-  /// can": a proof the server does not check is set aside, while a missing one
-  /// the server wanted is a refused signup.
+  /// server could not be asked, which the forms treat as "send no code": a
+  /// code nobody asked for is an SMS that may never arrive (a project without
+  /// SMS billing refuses every one), and the signup request finds out for
+  /// itself whether the server wanted a proof.
   final String? phoneVerification;
   final bool passwordReset;
 
