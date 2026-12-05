@@ -15,9 +15,9 @@ export const PLAY_URL =
  * connector installer and the mobile app, so moving it means re-issuing both
  * to everyone who already installed them.
  */
-export const SERVICE_HOST = 'bizector.jsrprimesolution.com';
-export const API_HOST = 'api-bizector.jsrprimesolution.com';
-export const PORTAL_HOST = 'pd-bizector.jsrprimesolution.com';
+export const SERVICE_HOST = 'bizector.com';
+export const API_HOST = 'api.bizector.com';
+export const PORTAL_HOST = 'pd.bizector.com';
 
 /**
  * Reports the app actually ships, grouped and named the way the app names them

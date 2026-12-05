@@ -34,7 +34,7 @@
 ; subfolder of its own rather than scattered through {app}.
 #define WindowDir        "window"
 #define WindowBuild      "..\..\mobile\build\windows\x64\runner\Release"
-#define DefaultBackend   "wss://api-bizector.jsrprimesolution.com/v1/connector"
+#define DefaultBackend   "wss://api.bizector.com/v1/connector"
 
 ; Overridden by the build script (ISCC /DAppVersion=...) so the installer name
 ; cannot drift from tally_connector.__version__.
@@ -53,7 +53,7 @@ AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
 ; Points at the site's setup guide, which is a page that exists. A dead
 ; support link in Add/Remove Programs is found by the one person already stuck.
-AppSupportURL=https://bizector.jsrprimesolution.com/docs
+AppSupportURL=https://bizector.com/docs
 ; Named with the data folder and the scheduled task (tally_connector/install.py):
 ; the setup guide tells people where to look, and all three must agree.
 DefaultDirName={autopf}\Bizector Connector

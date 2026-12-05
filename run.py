@@ -87,9 +87,9 @@ PLAY_LISTING = "https://play.google.com/store/apps/details?id=com.jsrprimesoluti
 # installer and the mobile app, so moving it means re-issuing both to everybody
 # who already installed them.
 # --------------------------------------------------------------------------
-PROD_SITE_HOST = "bizector.jsrprimesolution.com"
-PROD_API_HOST = "api-bizector.jsrprimesolution.com"
-PROD_PORTAL_HOST = "pd-bizector.jsrprimesolution.com"
+PROD_SITE_HOST = "bizector.com"
+PROD_API_HOST = "api.bizector.com"
+PROD_PORTAL_HOST = "pd.bizector.com"
 PROD_API_URL = f"https://{PROD_API_HOST}"
 
 WINDOWS = os.name == "nt"
@@ -769,7 +769,7 @@ def cmd_release(argv: list[str]) -> int:
     from users.
     """
     if not argv:
-        return usage_error("release needs the public API URL, e.g. https://api-bizector.jsrprimesolution.com")
+        return usage_error("release needs the public API URL, e.g. https://api.bizector.com")
 
     api_url = argv[0]
     if not api_url.startswith("https://"):

@@ -77,6 +77,15 @@ names hold installed copies together and must not be renamed casually: a new
 `applicationId` is a second app on the phone rather than an update, and a
 renamed data folder is a connector that has forgotten its pairing.
 
+**The hostnames moved to `bizector.com` on 2026-12-05**: the site on the bare
+name, `api.`, `pd.` (portal) and `uat.`. The `applicationId` stayed
+`com.jsrprimesolution.bizector` -- the app is live on Play under it. The old API
+name, `api-bizector.jsrprimesolution.com`, is still served **in full** beside
+the new one, because every connector installed before the move keeps it in
+`connector.json` across updates and app builds up to 0.16.1 have it compiled in;
+a WebSocket does not follow a redirect, so redirecting it would take the fleet
+offline. The old site and portal names redirect. See `deploy/prod/Caddyfile`.
+
 **Stack:** Python 3.11+ (backend, connector), Flutter 3.24 (mobile), React
 (website, portal). Decided 2026-07-22. Do not propose alternatives.
 
@@ -101,7 +110,7 @@ Release side:
 ```powershell
 python run.py preflight                          # refuse-to-deploy checks
 python run.py connector                          # Windows installer (Windows only)
-python run.py release https://api-bizector.jsrprimesolution.com   # Play bundle + web (https only)
+python run.py release https://api.bizector.com   # Play bundle + web (https only)
 python run.py publish                            # regenerate the update manifest
 ```
 

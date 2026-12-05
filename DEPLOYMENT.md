@@ -31,15 +31,23 @@ compiled artefacts that customers install:
 
 | Hostname | Serves | Example |
 |---|---|---|
-| API | Backend, HTTPS + WebSocket | `api-bizector.jsrprimesolution.com` |
-| Website | Static site + `/downloads` | `bizector.jsrprimesolution.com` |
+| API | Backend, HTTPS + WebSocket | `api.bizector.com` |
+| Website | Static site + `/downloads` | `bizector.com` |
 
-The repository is set up for these two, plus `pd-bizector.jsrprimesolution.com`
-for the portal and `uat-bizector.jsrprimesolution.com` for UAT. They appear in
+The repository is set up for these two, plus `pd.bizector.com`
+for the portal and `uat.bizector.com` for UAT. They appear in
 `apps/connector/installer/bizector-connector.iss`, `run.py`, the app's fallback
 in `app_config.dart` and the website's `site.js` -- change all of them together,
 and before building anything a customer will install: a connector pointed at a
 hostname you don't serve is an installer you have to re-issue.
+
+**The old names stay up.** Until 2026-12-05 these were
+`api-bizector.jsrprimesolution.com`, `bizector.jsrprimesolution.com` and
+`pd-bizector.jsrprimesolution.com`. `deploy/prod/Caddyfile` still answers all
+three: the old API name in full, because connectors installed before the move
+and app builds up to 0.16.1 dial it and a WebSocket does not follow a redirect,
+and the other two as permanent redirects. Keep their DNS records pointing at the
+server for as long as the access log shows anything arriving on them.
 
 ### What you need
 
@@ -160,7 +168,7 @@ BIZECTOR_SECRET_KEYS=<from A2>
 BIZECTOR_DATA_KMS_KEY_ID=<from A2b>
 BIZECTOR_DATA_KMS_REGION=<from A2b>
 BIZECTOR_DATABASE_URL=postgresql+asyncpg://bizector:<password>@db-host:5432/bizector
-BIZECTOR_CORS_ORIGINS=https://bizector.jsrprimesolution.com
+BIZECTOR_CORS_ORIGINS=https://bizector.com
 BIZECTOR_REDIS_URL=            # leave empty for a single instance; see A9
 ```
 
@@ -352,10 +360,10 @@ nginx:
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name api-bizector.jsrprimesolution.com;
+    server_name api.bizector.com;
 
-    ssl_certificate     /etc/letsencrypt/live/api-bizector.jsrprimesolution.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/api-bizector.jsrprimesolution.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/api.bizector.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.bizector.com/privkey.pem;
 
     # The connector's long-lived WebSocket. Must come before the / block.
     location /v1/connector {
@@ -386,7 +394,7 @@ server {
 
 server {
     listen 80;
-    server_name api-bizector.jsrprimesolution.com;
+    server_name api.bizector.com;
     return 301 https://$host$request_uri;
 }
 ```
@@ -419,23 +427,23 @@ partial outage into a total one.
 Smoke test after deploying:
 
 ```bash
-curl -sf https://api-bizector.jsrprimesolution.com/v1/health
+curl -sf https://api.bizector.com/v1/health
 # {"status":"ok"}
 
-curl -sf https://api-bizector.jsrprimesolution.com/v1/ready
+curl -sf https://api.bizector.com/v1/ready
 # {"status":"ok","database":"ok","instance_id":"...","environment":"prod"}
 
 # Must 404 in production -- if this returns docs, ENVIRONMENT is not "prod".
-curl -s -o /dev/null -w '%{http_code}\n' https://api-bizector.jsrprimesolution.com/docs
+curl -s -o /dev/null -w '%{http_code}\n' https://api.bizector.com/docs
 
 # WebSocket endpoint reachable (426/400 is correct for a plain GET; 502 is not).
-curl -s -o /dev/null -w '%{http_code}\n' https://api-bizector.jsrprimesolution.com/v1/connector
+curl -s -o /dev/null -w '%{http_code}\n' https://api.bizector.com/v1/connector
 ```
 
 Then create the first real account and confirm the round trip:
 
 ```bash
-curl -sX POST https://api-bizector.jsrprimesolution.com/v1/auth/register \
+curl -sX POST https://api.bizector.com/v1/auth/register \
   -H 'content-type: application/json' \
   -d '{"email":"owner@example.com","password":"<12+ chars>","org_name":"Acme Traders","full_name":"Owner"}'
 ```
@@ -581,7 +589,7 @@ self-service billing — accounts are activated by hand in the portal — and th
 site says exactly that. Do not reintroduce figures nobody has agreed to.
 
 Also check the support URL in the connector installer
-(`AppSupportURL=https://bizector.jsrprimesolution.com/support`) resolves to a real page on the
+(`AppSupportURL=https://bizector.com/support`) resolves to a real page on the
 site — `/docs` is the obvious target.
 
 ## B2. Build
@@ -644,10 +652,10 @@ serve HTML with a `.exe` name.
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name bizector.jsrprimesolution.com;
+    server_name bizector.com;
 
-    ssl_certificate     /etc/letsencrypt/live/bizector.jsrprimesolution.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/bizector.jsrprimesolution.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/bizector.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/bizector.com/privkey.pem;
 
     root /var/www/bizector;
     index index.html;
@@ -681,8 +689,8 @@ build) or exclude the path: `--exclude downloads/`.
 ## B5. Verify
 
 ```bash
-curl -sI https://bizector.jsrprimesolution.com | head -1
-curl -sI https://bizector.jsrprimesolution.com/downloads/BizectorConnector-Setup-0.1.0.exe | head -1
+curl -sI https://bizector.com | head -1
+curl -sI https://bizector.com/downloads/BizectorConnector-Setup-0.1.0.exe | head -1
 ```
 
 Then open the site and check, in order: the download button hits a real file of
@@ -770,7 +778,7 @@ last one is the SPA fallback, and it is the failure that only shows up later.
 `apps/connector/installer/bizector-connector.iss:27`:
 
 ```
-#define DefaultBackend   "wss://api-bizector.jsrprimesolution.com/v1/connector"
+#define DefaultBackend   "wss://api.bizector.com/v1/connector"
 ```
 
 Change this to your real API hostname. It is a plain `#define`, so an `ISCC /D`
@@ -813,7 +821,7 @@ The API URL is compiled in and has no default — `run.py release` requires it a
 rejects anything that is not `https://`:
 
 ```powershell
-python run.py release https://api-bizector.jsrprimesolution.com
+python run.py release https://api.bizector.com
 # -> apps\mobile\build\app\outputs\bundle\release\   (Android App Bundle)
 # -> apps\mobile\build\web\                          (Flutter web)
 ```

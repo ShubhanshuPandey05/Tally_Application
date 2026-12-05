@@ -4,9 +4,13 @@
 # certificate for each on its own, provided every A record points here and
 # ports 80 and 443 are open.
 #
-#   bizector.jsrprimesolution.com      marketing site + /downloads
-#   api-bizector.jsrprimesolution.com  the API and the connector WebSocket
-#   pd-bizector.jsrprimesolution.com   the management portal
+#   bizector.com      marketing site + /downloads
+#   api.bizector.com  the API and the connector WebSocket
+#   pd.bizector.com   the management portal
+#
+# The product lived under jsrprimesolution.com until 2026-12-05. Those names are
+# still answered here -- the old API name in full, the other two as redirects --
+# for the reasons given at the bottom of this file.
 #
 # ---------------------------------------------------------------------------
 # Why /v1 is proxied on all three, not just on the API host
@@ -53,8 +57,17 @@
 # The API. What connectors and phones dial, and the only name compiled into an
 # installer -- so it is the one hostname that cannot change without re-issuing
 # artefacts to every customer.
+#
+# api-bizector.jsrprimesolution.com is the same API under its old name, and it
+# must be served in full -- never redirected -- for as long as anything dials
+# it. Every connector installed before the move saved that address in
+# connector.json and keeps it across updates (the installer writes backend_url
+# only when pairing), and app builds up to 0.16.1 have it compiled in. A
+# WebSocket client does not follow a redirect, so a redirect here is the whole
+# fleet offline at once. Drop it only once the access log shows nothing still
+# dialling it.
 # ---------------------------------------------------------------------------
-{$BIZECTOR_API_HOST} {
+{$BIZECTOR_API_HOST}, api-bizector.jsrprimesolution.com {
 	encode zstd gzip
 
 	handle /v1/* {
@@ -154,4 +167,37 @@
 		output stdout
 		format console
 	}
+}
+
+# ---------------------------------------------------------------------------
+# Names that only point somewhere else
+# ---------------------------------------------------------------------------
+# www. is what people type when they hear the name said out loud.
+#
+# The two old jsrprimesolution.com names are redirected permanently rather than
+# dropped. Google Play's listing, search results and the support link in
+# Add/Remove Programs on every installed connector all still carry them, and a
+# connector that follows the old site name to an installer goes on following
+# the redirect (httpx, follow_redirects=True). Only the API's old name has to be
+# served in full; see the API block above for why.
+#
+# A portal user who arrives by the old name signs in again on the new one: a
+# browser keeps a sign-in per origin, and that is the right place for it.
+#
+# These names are written out rather than read from prod.env, so a prod.env
+# that still sets BIZECTOR_*_HOST to an old name makes Caddy refuse to start
+# ("ambiguous site definition"). Update prod.env before recreating the stack.
+www.{$BIZECTOR_SITE_HOST} {
+	redir https://{$BIZECTOR_SITE_HOST}{uri} permanent
+	import hardening
+}
+
+bizector.jsrprimesolution.com {
+	redir https://{$BIZECTOR_SITE_HOST}{uri} permanent
+	import hardening
+}
+
+pd-bizector.jsrprimesolution.com {
+	redir https://{$BIZECTOR_PORTAL_HOST}{uri} permanent
+	import hardening
 }

@@ -43,7 +43,7 @@ an ID and a secret for `tally-connector pair`.
 For an unattended rollout across many machines:
 
 ```powershell
-BizectorConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret> /SERVER=wss://api-bizector.jsrprimesolution.com/v1/connector
+BizectorConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret> /SERVER=wss://api.bizector.com/v1/connector
 ```
 
 Each PC needs its **own** pairing. One connector row per machine is what lets
@@ -113,7 +113,7 @@ Both change in real life: a backend moves, or the app reissues a secret because
 the old one was lost. Neither needs a reinstall.
 
 ```powershell
-tally-connector configure --backend-url wss://api-bizector.jsrprimesolution.com/v1/connector
+tally-connector configure --backend-url wss://api.bizector.com/v1/connector
 tally-connector configure --from-file C:\path\to\pairing.txt
 ```
 

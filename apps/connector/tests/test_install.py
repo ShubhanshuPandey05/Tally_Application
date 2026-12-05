@@ -209,14 +209,14 @@ def test_task_status_is_none_when_not_registered() -> None:
 def test_reads_the_installers_pairing_file(tmp_path: Path) -> None:
     path = tmp_path / "pairing.txt"
     path.write_text(
-        "id=cn_123\nsecret=abc123\nbackend_url=wss://api-bizector.jsrprimesolution.com/v1/connector\n",
+        "id=cn_123\nsecret=abc123\nbackend_url=wss://api.bizector.com/v1/connector\n",
         encoding="utf-8",
     )
 
     assert install.read_pairing_file(path) == {
         "id": "cn_123",
         "secret": "abc123",
-        "backend_url": "wss://api-bizector.jsrprimesolution.com/v1/connector",
+        "backend_url": "wss://api.bizector.com/v1/connector",
     }
 
 

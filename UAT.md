@@ -41,7 +41,7 @@ Pick pilot shops you can phone. Not the busiest one.
 |---|---|
 | Host | Linux VM, 2 vCPU / 4 GB, Docker Engine + Compose v2 |
 | Ports | 80 and 443 open to the internet |
-| DNS | An A record for e.g. `uat-bizector.jsrprimesolution.com` pointing at the host |
+| DNS | An A record for e.g. `uat.bizector.com` pointing at the host |
 | Repo | A checkout of this repository on the host |
 
 The domain is not optional. Connectors dial `wss://`, phones use HTTPS, and
@@ -114,13 +114,13 @@ docker compose --env-file uat.env logs migrate
 ## 2. Verify before letting anyone in
 
 ```bash
-curl https://uat-bizector.jsrprimesolution.com/v1/health
+curl https://uat.bizector.com/v1/health
 # {"status":"ok"}
 
-curl https://uat-bizector.jsrprimesolution.com/v1/ready
+curl https://uat.bizector.com/v1/ready
 # {"status":"ok","database":"ok","instance_id":"...","environment":"prod"}
 
-curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/docs
+curl -o /dev/null -w '%{http_code}\n' https://uat.bizector.com/docs
 # 404   <- anything else means ENVIRONMENT is not "prod"
 ```
 
@@ -135,7 +135,7 @@ WebSocket scope. The whole product runs over that socket, so test the upgrade:
 python3 - <<'PY'
 import asyncio, json, websockets
 async def main():
-    async with websockets.connect("wss://uat-bizector.jsrprimesolution.com/v1/connector") as ws:
+    async with websockets.connect("wss://uat.bizector.com/v1/connector") as ws:
         await ws.send(json.dumps({"type":"hello","connector_id":"0"*32,
             "signature":"nope","nonce":"x","timestamp":0,"version":"0.1.0"}))
         print(await ws.recv())
@@ -180,7 +180,7 @@ upload there; testers get it from Play's internal testing track.
 python run.py connector
 # -> apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe
 
-python run.py release https://uat-bizector.jsrprimesolution.com
+python run.py release https://uat.bizector.com
 # -> apps\mobile\build\app\outputs\bundle\release\Bizector-<version>.aab
 ```
 
@@ -214,9 +214,9 @@ version strings in `downloads.js`. Dropping a **new installer** into
 ### Verify
 
 ```bash
-curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/
-curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/BizectorConnector-Setup-0.1.0.exe
-curl -o /dev/null -w '%{http_code}\n' https://uat-bizector.jsrprimesolution.com/downloads/
+curl -o /dev/null -w '%{http_code}\n' https://uat.bizector.com/
+curl -o /dev/null -w '%{http_code}\n' https://uat.bizector.com/downloads/BizectorConnector-Setup-0.1.0.exe
+curl -o /dev/null -w '%{http_code}\n' https://uat.bizector.com/downloads/
 # 200, 200, 404  <- the last one is correct: no directory listing
 ```
 
@@ -252,20 +252,20 @@ deployed host rather than assumed:
 
 **On the shop PC**
 
-3. Download the installer from `https://uat-bizector.jsrprimesolution.com` on the shop PC
+3. Download the installer from `https://uat.bizector.com` on the shop PC
    (built and published in section 3).
 
 4. Run `BizectorConnector-Setup-<version>.exe` and enter the ID, the secret,
    and the server address:
 
    ```
-   wss://uat-bizector.jsrprimesolution.com/v1/connector
+   wss://uat.bizector.com/v1/connector
    ```
 
    Or unattended:
 
    ```powershell
-   BizectorConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret> /SERVER=wss://uat-bizector.jsrprimesolution.com/v1/connector
+   BizectorConnector-Setup.exe /VERYSILENT /ID=<id> /SECRET=<secret> /SERVER=wss://uat.bizector.com/v1/connector
    ```
 
 5. Open TallyPrime **and load the company**. The connector refuses to read a
@@ -315,7 +315,7 @@ docker compose --env-file uat.env up -d --build
 ```powershell
 # on a Windows machine -- then commit them, they are not gitignored
 python run.py connector
-python run.py release https://uat-bizector.jsrprimesolution.com
+python run.py release https://uat.bizector.com
 copy apps\connector\dist\installer\BizectorConnector-Setup-0.1.0.exe deploy\uat\downloads\
 git add deploy/uat/downloads && git commit -m "publish 0.1.0 artefacts" && git push
 ```
@@ -339,7 +339,7 @@ mount, so new binaries are live immediately — no rebuild, no restart.
 ```bash
 docker compose --env-file uat.env ps          # api healthy, migrate exited 0
 docker compose --env-file uat.env logs migrate --tail 5
-curl https://uat-bizector.jsrprimesolution.com/v1/ready
+curl https://uat.bizector.com/v1/ready
 ```
 
 ---

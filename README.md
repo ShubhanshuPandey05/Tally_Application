@@ -63,7 +63,7 @@ python run.py preflight  # refuse-to-deploy checks against the real environment
 python run.py migrate    # alembic upgrade head
 python run.py image      # docker build (context is the repo root)
 python run.py connector  # the Windows connector installer (Windows only)
-python run.py release https://api-bizector.jsrprimesolution.com   # app bundle + web, https only
+python run.py release https://api.bizector.com   # app bundle + web, https only
 ```
 
 `init` generates the secrets rather than leaving them blank because the blank

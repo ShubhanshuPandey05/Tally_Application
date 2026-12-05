@@ -237,7 +237,7 @@ collected once, using the token — the half that was never on screen.
 `PendingClaim.payload()` in `pairing.py` produces the string to encode:
 
 ```json
-{"v":1,"c":"<22-char code>","h":"api-bizector.jsrprimesolution.com"}
+{"v":1,"c":"<22-char code>","h":"api.bizector.com"}
 ```
 
 Whatever draws the QR must:
