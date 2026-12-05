@@ -14,7 +14,7 @@ import 'package:flutter/foundation.dart';
 /// updating itself from anywhere else, and a constant means no server response
 /// can ever send somebody to a package that is not ours.
 final Uri playStoreListing = Uri.parse(
-  'https://play.google.com/store/apps/details?id=com.jsrprimesolution.bizector',
+  'https://play.google.com/store/apps/details?id=com.bizector.app',
 );
 
 /// Which manifest key describes the build this app was compiled as.

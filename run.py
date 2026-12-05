@@ -74,7 +74,7 @@ PROD_DOWNLOADS = ROOT / "deploy" / "prod" / "downloads"
 RELEASE_POLICY = ROOT / "deploy" / "release-policy.json"
 MANIFEST = DOWNLOADS / "manifest.json"
 #: The only place the app is installed or updated from.
-PLAY_LISTING = "https://play.google.com/store/apps/details?id=com.jsrprimesolution.bizector"
+PLAY_LISTING = "https://play.google.com/store/apps/details?id=com.bizector.app"
 
 # --------------------------------------------------------------------------
 # Production hostnames

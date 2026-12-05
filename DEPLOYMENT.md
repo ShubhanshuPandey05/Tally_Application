@@ -191,7 +191,7 @@ Each of these is off until set, and the product works without them.
 
 **SMS codes at signup.** In the Firebase console, create a project and turn on
 *Authentication → Sign-in method → Phone*. Add the Android app
-(`com.jsrprimesolution.bizector`) with the SHA-1 and SHA-256 of the **release** signing
+(`com.bizector.app`) with the SHA-1 and SHA-256 of the **release** signing
 key, and enable the Play Integrity API for the project. Under *Authentication →
 Settings → SMS region policy*, allow India only. Turn on App Check. Then:
 

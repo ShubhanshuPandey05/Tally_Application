@@ -182,7 +182,7 @@ void main() {
     const String body = '''
 {"error":{"code":"update_required","message":"too old","retryable":false,
 "detail":{"update":{"version":"0.3.0",
-"url":"https://play.google.com/store/apps/details?id=com.jsrprimesolution.bizector",
+"url":"https://play.google.com/store/apps/details?id=com.bizector.app",
 "mandatory":true,"min_supported_version":"0.2.0","notes":"Wire change."}}}}
 ''';
 

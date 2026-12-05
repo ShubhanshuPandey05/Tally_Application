@@ -1,4 +1,4 @@
-package com.jsrprimesolution.bizector
+package com.bizector.app
 
 import io.flutter.embedding.android.FlutterActivity
 

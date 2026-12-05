@@ -5,7 +5,7 @@
   "FIREBASE_ANDROID_APP_ID": "1:123456789012:android:abcdef0123456789",
   "FIREBASE_IOS_APP_ID": "1:123456789012:ios:abcdef0123456789",
   "FIREBASE_IOS_API_KEY": "AIza...ios-key-if-different",
-  "FIREBASE_IOS_BUNDLE_ID": "com.jsrprimesolution.bizector",
+  "FIREBASE_IOS_BUNDLE_ID": "com.bizector.app",
   "FIREBASE_WEB_APP_ID": "1:123456789012:web:abcdef0123456789",
   "FIREBASE_WEB_API_KEY": "AIza...web-key-if-different",
   "FIREBASE_AUTH_DOMAIN": "bizector-prod.firebaseapp.com"

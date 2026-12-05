@@ -4,7 +4,7 @@ export const CONTACT_EMAIL = 'gaurav2tally@gmail.com';
 
 /** The only place the app is installed or updated from. */
 export const PLAY_URL =
-  'https://play.google.com/store/apps/details?id=com.jsrprimesolution.bizector';
+  'https://play.google.com/store/apps/details?id=com.bizector.app';
 
 /**
  * The three hostnames the product answers on. They are separate names on one

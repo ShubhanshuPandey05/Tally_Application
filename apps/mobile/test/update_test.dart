@@ -166,7 +166,7 @@ void main() {
       // Play removes an app that updates itself from anywhere else, and no
       // manifest may send people to a package that is not ours.
       expect(playStoreListing.host, 'play.google.com');
-      expect(playStoreListing.queryParameters['id'], 'com.jsrprimesolution.bizector');
+      expect(playStoreListing.queryParameters['id'], 'com.bizector.app');
     });
   });
 }

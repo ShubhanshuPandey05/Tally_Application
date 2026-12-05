@@ -68,23 +68,28 @@ shared package so neither side imports the other — a server deployment must no
 pull in a Windows desktop application.
 
 **The product is Bizector** (renamed 2026-11-29). The rename came with a fresh
-server and only test users, so it went all the way down at once: the Android
-`applicationId` (`com.jsrprimesolution.bizector`), the connector's install
-folder, data folder and scheduled task (`Bizector Connector`), the `BIZECTOR_`
-environment prefix, the Dart package, storage keys, the `X-Bizector-Local`
-header and the hostnames (`*bizector.jsrprimesolution.com`). From here on those
-names hold installed copies together and must not be renamed casually: a new
+server and only test users, so it went all the way down at once: the
+connector's install folder, data folder and scheduled task (`Bizector
+Connector`), the `BIZECTOR_` environment prefix, the Dart package, storage
+keys, the `X-Bizector-Local` header and the hostnames. From here on those names
+hold installed copies together and must not be renamed casually: a new
 `applicationId` is a second app on the phone rather than an update, and a
 renamed data folder is a connector that has forgotten its pairing.
 
-**The hostnames moved to `bizector.com` on 2026-12-05**: the site on the bare
-name, `api.`, `pd.` (portal) and `uat.`. The `applicationId` stayed
-`com.jsrprimesolution.bizector` -- the app is live on Play under it. The old API
-name, `api-bizector.jsrprimesolution.com`, is still served **in full** beside
-the new one, because every connector installed before the move keeps it in
-`connector.json` across updates and app builds up to 0.16.1 have it compiled in;
-a WebSocket does not follow a redirect, so redirecting it would take the fleet
-offline. The old site and portal names redirect. See `deploy/prod/Caddyfile`.
+**Everything moved to `bizector.com` on 2026-12-05.** The hostnames: the site
+on the bare name, `api.`, `pd.` (portal) and `uat.`. And the Android
+`applicationId`, from `com.jsrprimesolution.bizector` to **`com.bizector.app`**,
+which was free to change only because nothing had yet been uploaded to Play.
+It is now the Play listing's permanent identity, and the Firebase Android app
+is registered under it.
+
+The old API name, `api-bizector.jsrprimesolution.com`, is still served **in
+full** beside the new one, because every connector installed before the move
+keeps it in `connector.json` across updates and app builds before 0.16.3 have
+it compiled in; a WebSocket does not follow a redirect, so redirecting it would
+take the fleet offline. The old site and portal names redirect. See
+`deploy/prod/Caddyfile`. JSR Prime Solution remains the legal entity behind the
+product, so it stays in the privacy policy and the store listing.
 
 **Stack:** Python 3.11+ (backend, connector), Flutter 3.24 (mobile), React
 (website, portal). Decided 2026-07-22. Do not propose alternatives.
