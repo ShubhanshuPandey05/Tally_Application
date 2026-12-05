@@ -193,7 +193,9 @@ Each of these is off until set, and the product works without them.
 *Authentication → Sign-in method → Phone*. Add the Android app
 (`com.bizector.app`) with the SHA-1 and SHA-256 of the **release** signing
 key, and enable the Play Integrity API for the project. Under *Authentication →
-Settings → SMS region policy*, allow India only. Turn on App Check. Then:
+Settings → SMS region policy*, allow India only. Do **not** enforce App Check
+for Authentication: the app does not carry the App Check SDK, so enforcing it
+refuses every code. Then:
 
 ```bash
 BIZECTOR_FIREBASE_PROJECT_ID=<project id>
