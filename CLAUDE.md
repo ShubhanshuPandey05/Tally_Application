@@ -843,7 +843,8 @@ and are removed before sign-out.
 
 The app takes Firebase settings from `--dart-define`s (`apps/mobile/firebase.json`,
 passed by `run.py`), not `google-services.json`, so a build without them still
-builds with all three features off. Firebase Auth needs Android `minSdk` 23.
+builds with all three features off. Android `minSdk` is 24: Firebase Auth needs
+23, and Play's automatic protection refuses a bundle below 24 at upload.
 
 ### Portal authority is a second axis
 
